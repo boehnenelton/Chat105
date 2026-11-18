@@ -4,3 +4,4 @@ __pycache__/
 *.lock
 data/temp/
 .server.pid
+dev/screenshots/
