@@ -9,84 +9,84 @@
     {
       "name": "setting_key",
       "type": "string",
-      "field_uuid": "ad0fe3a9-178d-461b-bc24-521891e479ab"
+      "field_uuid": "c1dce912-bbec-4b29-886d-68ca5d4aa36d"
     },
     {
       "name": "setting_value_json",
       "type": "string",
-      "field_uuid": "0c53aed1-e1f8-4445-8731-e154c813212a"
+      "field_uuid": "e284c3eb-3ad2-41a1-a8ef-a3a6bc6202ff"
     },
     {
       "name": "setting_type_label",
       "type": "string",
-      "field_uuid": "44384b2e-954b-471b-896d-ddc53cd34b82"
+      "field_uuid": "f76a9f0a-085d-4d26-8183-fda1cd33230e"
     }
   ],
   "Values": [
     [
-      "19c3f33b-c5fd-4797-889f-680b873a64a8",
+      "fd04a92e-57d2-4e2b-b6e5-637c8705941e",
       "tooling_enabled",
       "false",
       "bool"
     ],
     [
-      "eee955ae-3aad-48c3-9b26-8e821da271fc",
+      "183a50a5-f77e-4cf4-9177-da48e59296e1",
       "active_tooling_system",
       "\"interactions_tools\"",
       "str"
     ],
     [
-      "0e8c5b96-08ff-4186-abcf-480e23849af5",
+      "0c996e89-b12c-4aa3-af23-db68cbcb2f2e",
       "default_provider",
       "\"geminirest\"",
       "str"
     ],
     [
-      "8a89ddb8-4455-499e-b0e8-38f72f26aba4",
+      "fb0d81e6-b532-49a3-81a0-e225ffcaeeaf",
       "default_model",
       "\"gemini-3.1-flash-lite\"",
       "str"
     ],
     [
-      "9fbf51c6-8189-49e7-bf6c-ef47141c2c5a",
+      "58ae81b5-3290-4f10-8d7a-de06dd9c68e0",
       "max_tool_roundtrips",
       "5",
       "int"
     ],
     [
-      "633cd34d-b7cb-429e-8178-2b86c8372cc5",
+      "81751df6-bd23-4ff9-b0bf-fbbcc77a149f",
       "stdout_routing",
       "false",
       "bool"
     ],
     [
-      "6f1109e1-efe9-4b78-a41a-bb7a099a5b83",
+      "fae90d53-0cd7-40a6-9d84-4fce9a8aaa7c",
       "global_pre_parser_enabled",
-      "false",
+      "true",
       "bool"
     ],
     [
-      "71319306-ee79-4efd-bf65-03355ba5329f",
+      "bd6dd939-e017-4071-a43c-916137ebbc12",
       "global_post_parser_enabled",
-      "false",
+      "true",
       "bool"
     ],
     [
-      "94ece484-b1b3-4174-9a3c-f56f71f5f77a",
+      "2ad71ac2-b991-4ed2-b8b3-2c3ce542d2cd",
       "extension_parser_enabled",
       "false",
       "bool"
     ],
     [
-      "b7d4e21a-3c8f-4a61-9d2e-1f5c8a7b3091",
+      "f619f759-bfb7-41ae-b753-bdf81ab24dbc",
       "renderer_enabled",
-      "false",
+      "true",
       "bool"
     ],
     [
-      "c9f1a432-6e7b-4d05-8a3c-2b4e9f1d6042",
+      "be1e434e-0e80-427d-bfed-451e90e876fe",
       "active_renderer",
-      "\"default\"",
+      "\"profile_modular_renderer\"",
       "str"
     ]
   ]
