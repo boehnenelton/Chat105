@@ -17,6 +17,7 @@
      `am start -n com.android.chrome/com.google.android.apps.chrome.Main -d <URL>`
   3. Fall back to `termux-open-url <URL>` (Termux) or `xdg-open <URL>` (desktop).
 - **Managed Background Lifecycle:** Use `server_manager.py` (`start` / `stop` / `restart` / `status` / `tui`) to track `.server.pid` and `server.log`.
+- **Loopback-Only Binding (`127.0.0.1` Mandate):** **NEVER** bind or default Flask (`app.py`, `run_chat.py`, `server_manager.py`, `config/config.json`) to `0.0.0.0`. Local unauthenticated AI chat servers hold live API keys and MUST bind strictly to `127.0.0.1` so they are never exposed on public Wi-Fi.
 
 ## 2. Profile & AI_Core Pipeline Invariant
 - Profiles MUST remain valid BEJSON 105 `AI_Profile_v2` documents under `profiles/*.105.bejson`, read/written via `lib_bejson_AI_Core_profiles.py`.

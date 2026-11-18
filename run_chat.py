@@ -29,7 +29,7 @@ def main() -> None:
         "-p", "--port", type=int, default=5050, help="Port to bind server (default: 5050)"
     )
     parser.add_argument(
-        "-H", "--host", type=str, default="0.0.0.0", help="Host interface (default: 0.0.0.0)"
+        "-H", "--host", type=str, default="127.0.0.1", help="Host interface (default: 127.0.0.1)"
     )
     parser.add_argument(
         "--bg", action="store_true", help="Launch server in background (.server.pid)"

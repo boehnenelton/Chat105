@@ -312,7 +312,7 @@ def api_chat():
 
 
 # ─── Server Entrypoint ────────────────────────────────────────────────────────
-DEFAULT_HOST = os.environ.get("HOST") or app_config.get("host") or "0.0.0.0"
+DEFAULT_HOST = os.environ.get("HOST") or app_config.get("host") or "127.0.0.1"
 DEFAULT_PORT = int(os.environ.get("PORT") or app_config.get("port") or 5050)
 
 if __name__ == "__main__":

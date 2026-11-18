@@ -38,7 +38,16 @@ def test_termux_chrome_dispatch_order():
     print("✓ Termux Chrome am start + termux-open-url fallback order verified")
 
 
+def test_loopback_only_default_host():
+    for fname in ("config/config.json", "app.py", "run_chat.py", "server_manager.py"):
+        src = (REPO_ROOT / fname).read_text(encoding="utf-8")
+        assert "0.0.0.0" not in src, f"{fname} must NEVER default to 0.0.0.0 (use 127.0.0.1)"
+        assert "127.0.0.1" in src, f"{fname} must bind to 127.0.0.1"
+    print("✓ Confirmed strict 127.0.0.1 loopback binding across config, app, and launchers")
+
+
 if __name__ == "__main__":
     test_no_stdlib_webbrowser()
     test_termux_chrome_dispatch_order()
+    test_loopback_only_default_host()
     print("\nAll server_manager regression tests passed!")

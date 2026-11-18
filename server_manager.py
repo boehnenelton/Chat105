@@ -120,7 +120,7 @@ def read_pid() -> Optional[int]:
         return None
 
 
-def start_server(host: str = "0.0.0.0", port: int = 5050, open_browser: bool = True) -> int:
+def start_server(host: str = "127.0.0.1", port: int = 5050, open_browser: bool = True) -> int:
     """Spawn app.py asynchronously, persist .server.pid, and dispatch Chrome."""
     existing = read_pid()
     local_url = f"http://localhost:{port}"
@@ -195,7 +195,7 @@ def show_status(port: int = 5050) -> None:
     print(DIVIDER_49)
 
 
-def run_tui(host: str = "0.0.0.0", port: int = 5050) -> None:
+def run_tui(host: str = "127.0.0.1", port: int = 5050) -> None:
     """57-column interactive portrait TUI menu per design-terminal-menu."""
     while True:
         pid = read_pid()
@@ -236,7 +236,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="TestChat105 Managed Server Lifecycle")
     parser.add_argument("action", nargs="?", choices=["start", "stop", "restart", "status", "open", "tui"], default="tui")
     parser.add_argument("-p", "--port", type=int, default=5050)
-    parser.add_argument("-H", "--host", type=str, default="0.0.0.0")
+    parser.add_argument("-H", "--host", type=str, default="127.0.0.1")
     args = parser.parse_args()
 
     if args.action == "start":
