@@ -14,7 +14,7 @@ from __future__ import annotations
 import argparse
 import os
 import sys
-import webbrowser
+import threading
 from pathlib import Path
 
 # Enforce 49-column terminal layout per Policy §3.8
@@ -32,13 +32,22 @@ def main() -> None:
         "-H", "--host", type=str, default="0.0.0.0", help="Host interface (default: 0.0.0.0)"
     )
     parser.add_argument(
-        "--open", action="store_true", help="Automatically open browser tab"
+        "--bg", action="store_true", help="Launch server in background (.server.pid)"
+    )
+    parser.add_argument(
+        "--no-open", action="store_true", help="Do not launch Chrome / copy URL"
     )
     args = parser.parse_args()
 
     repo_root = Path(__file__).resolve().parent
     if str(repo_root) not in sys.path:
         sys.path.insert(0, str(repo_root))
+
+    from server_manager import dispatch_browser, start_server
+
+    if args.bg:
+        start_server(host=args.host, port=args.port, open_browser=not args.no_open)
+        return
 
     # Set environment variables for app.py
     os.environ["PORT"] = str(args.port)
@@ -47,6 +56,7 @@ def main() -> None:
     from app import app, get_all_profiles
 
     profiles = get_all_profiles()
+    local_url = f"http://localhost:{args.port}"
 
     print(DIVIDER_49)
     print("      BEJSON 105 PROFILE CHAT RUNTIME")
@@ -57,14 +67,11 @@ def main() -> None:
     print(f" Profiles Loaded: {len(profiles)}")
     for p in profiles:
         print(f"  · {p['avatar']} {p['name']} ({p['job']})")
-    print(f" Local URL: http://localhost:{args.port}")
+    print(f" Local URL: {local_url}")
     print(DIVIDER_49)
 
-    if args.open:
-        try:
-            webbrowser.open(f"http://localhost:{args.port}")
-        except Exception:
-            pass
+    if not args.no_open:
+        threading.Timer(0.8, dispatch_browser, args=(local_url,)).start()
 
     app.run(host=args.host, port=args.port, debug=False, threaded=True)
 
