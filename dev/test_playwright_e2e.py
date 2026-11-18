@@ -182,13 +182,36 @@ async def run_e2e_test(port: int = 5055) -> None:
             await page.screenshot(path=str(screenshots_dir / "desktop_chat.png"))
             print("✓ Desktop layout clean (no overflow), screenshot saved")
 
-            # 6. Mobile viewport check
+            # 6. Mobile viewport check + sidebar close button (✕) + profileList scroll
             await page.set_viewport_size({"width": 390, "height": 844})
             await page.wait_for_timeout(300)
             mobile_overflow = await page.evaluate(
                 "() => document.documentElement.scrollWidth > document.documentElement.clientWidth"
             )
             assert not mobile_overflow, "Mobile horizontal overflow detected"
+
+            # Open mobile sidebar via menu-toggle, then close via ✕ button
+            await page.click(".menu-toggle")
+            await page.wait_for_timeout(300)
+            is_open = await page.eval_on_selector("#sidebar", "el => el.classList.contains('open')")
+            assert is_open, "Expected mobile sidebar to open"
+            close_btn_display = await page.eval_on_selector("#sidebarCloseBtn", "el => getComputedStyle(el).display")
+            assert close_btn_display == "flex", f"Expected #sidebarCloseBtn flex on mobile, got {close_btn_display}"
+            await page.screenshot(path=str(screenshots_dir / "mobile_sidebar_open.png"))
+
+            await page.click("#sidebarCloseBtn")
+            await page.wait_for_timeout(300)
+            is_open_after = await page.eval_on_selector("#sidebar", "el => el.classList.contains('open')")
+            assert not is_open_after, "Expected #sidebarCloseBtn (✕) to close sidebar"
+
+            scroll_styles = await page.eval_on_selector(
+                "#profileList",
+                "el => ({ overflowY: getComputedStyle(el).overflowY, minHeight: getComputedStyle(el).minHeight })",
+            )
+            assert scroll_styles["overflowY"] == "auto", f"Expected overflowY auto, got {scroll_styles}"
+            assert scroll_styles["minHeight"] == "0px", f"Expected minHeight 0px, got {scroll_styles}"
+            print("✓ Mobile sidebar close (✕) and profile-list vertical scroll verified")
+
             await page.screenshot(path=str(screenshots_dir / "mobile_chat.png"))
             print("✓ Mobile layout (390x844) clean (no overflow), screenshot saved")
 
