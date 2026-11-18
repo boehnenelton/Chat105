@@ -1,0 +1,38 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "104a",
+  "Format_Creator": "Elton Boehnen",
+  "Project_Name": "TestChat105",
+  "Project_Version": "1.0.0",
+  "Package_Version": "100",
+  "Project_GUID": "GUID_PLACEHOLDER",
+  "Type": "project",
+  "Status": "Active",
+  "Date_Created": "2026-11-18",
+  "Project_Description": "BEJSON 105 Chat and AI interface project utilizing Core, AI_Core, and AI_Extensions.",
+  "Schema_Version": "1.0.0",
+  "Records_Type": [
+    "RootPackage"
+  ],
+  "Fields": [
+    {
+      "name": "change_log",
+      "type": "string"
+    },
+    {
+      "name": "date_changed",
+      "type": "string"
+    },
+    {
+      "name": "change_notes",
+      "type": "string"
+    }
+  ],
+  "Values": [
+    [
+      "Initial project scaffold with Core, AI_Core, and AI_Extensions libraries.",
+      "2026-11-18",
+      "1.0.0: Initialized TestChat105 repository with Core, AI_Core, and AI_Extensions libraries."
+    ]
+  ]
+}
