@@ -4,7 +4,7 @@ Family:          AI_Core
 Module Purpose:  Tier 3 Zero-Dependency HTTP Client for Google Gemini Interactions API
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 3: Service Callers & Security)
 Version:         2.0.0
-Release_Version: 300
+Release_Version: 301
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

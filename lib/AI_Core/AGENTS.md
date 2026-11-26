@@ -1,21 +1,5 @@
 # AGENTS.md - Lib_PY/AI_Core
 
-# URGENT ELTON B INSTRUCTIONS
-- Rename the AI family to AI Core, we will structure the AI Core like the Core libraries family , once complete it will be immutable and projects will copy them into their lib folder and extension libraries will run like plugins . The modular extension libraries will run with the pre anc post processors and the render.
-
-Begin renaming the libraries and the family folder, created a validator and prepare for a plugin registry and schema standardization for plug and play extension modules  from s second family AI_Extensions.
-
-We can start by converting the 104 Profiles over to 15 and building a test module .
-
-A new Test_Clients sub folder should also be created, test clients will have z config file that points to essential libraries. We can build x simple test chat client for now in test Test_Clients/Chat, with config files in Test_Clients/Chat/Config pointing to our core libs family libs and outlr new AI_Core 
-
-AI Core will depend on the main Core family for all BEJSON data handling.
-
-
-
-
-
-
 **Description:** Local standing rules for changes to the AI gateway, created from the 2026-11-17 gap-audit remediation (report: `$ADMIN_REPORTS/Audits/AI_Libraries_Gap_Audit.md`).
 **Author:** Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 **License:** PolyForm-Noncommercial-1.0.0
@@ -43,3 +27,10 @@ AI Core will depend on the main Core family for all BEJSON data handling.
 - **Dispatch surface:** Every AI module offers synchronous and non-blocking dispatch (`dispatch_async`), optional stdout routing (`stdout_routing=True`), and `Name_Case` bindings.
 - **Name_Case exports:** Tier 1-3 classes keep their canonical aliases (`Tooling_Registry`, `AI_Global_Config_Manager`, `Base_Tooling_System`, `Interactions_Tooling_System`, `AI_Dispatcher`, `AI_Translator`, `Gemini_Interactions_Client`, `Gemini_Rest_Client`) and method accessors (`Register_Tooling_System`, `Select_Tooling_System`, `Get_Active_System`, `Enable_Tooling`, `Disable_Tooling`, `Get_Setting`, `Update_Setting`).
 - **Tooling:** Config-gated through `config/ai_global_config.105a.bejson`; no hardcoded application tools in core libraries; tool loops run autonomously and the active system is switchable. Skills: `code-taxonomy-architect`, `cli-ai-standardizer`, `bejson-enforcement-suite-builder`.
+
+## Status (2026-11-20)
+- Done: rename to AI_Core; Core bridge; validator 2.1.0 (allow pragma; scans every `.py`); plugin registry/schema; AI_Extensions (plugins, profile runtime/compiler/abstraction); 105 profiles; Release 301; tests 107 + 21.
+- Open: `Test_Clients/Chat` + Config pointing at Core and AI_Core; freeze AI_Core (run `freeze_manifest_write`, keep the manifest with the family); Standards logging; second provider.
+- Docs: README, ARCHITECTURE, ARCHITECTURE_MAP and NEXT_STEP_PLAN current as of 2026-11-20; the two JPG diagrams predate the plugin layer and bridge (not regenerated).
+- A change to a family file bumps that file's VERSION and RELATIONAL_ID in the same change (profiles and compiler were once edited without one; fixed in 2.0.2 / 1.0.1).
+- New code gets tests in `tests/`; mutation-check at least one (break the code, confirm a test fails).

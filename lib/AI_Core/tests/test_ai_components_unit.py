@@ -4,6 +4,10 @@ Family:          AI_Core
 Purpose:         Comprehensive component-level unit tests for every module in Lib_PY/AI_Core.
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 License:         PolyForm-Noncommercial-1.0.0
+Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
+RELATIONAL_ID:   e2b3a819-c45a-4bf5-a14f-fec71e4857dc
+Release_Version: 301
+Date:            2026-11-24
 """
 from __future__ import annotations
 

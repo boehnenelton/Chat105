@@ -1,0 +1,122 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "Allotment"
+  ],
+  "Schema_Name": "ContextBubbleConfig",
+  "Schema_Version": "3.0.0",
+  "Rebuild_Interval_Turns": 7,
+  "Normalize_Baselines": true,
+  "Fields": [
+    {
+      "name": "name",
+      "type": "string",
+      "field_uuid": "5ae1cd6d-2fa9-4f6a-8e23-b329ebd05f11"
+    },
+    {
+      "name": "rank",
+      "type": "integer",
+      "field_uuid": "2f87858c-7a03-4c10-8ce9-cbaeb89fa464"
+    },
+    {
+      "name": "pct",
+      "type": "number",
+      "field_uuid": "d9f0e761-b0d3-4a6a-ba8f-ee4868e82893"
+    },
+    {
+      "name": "enabled",
+      "type": "boolean",
+      "field_uuid": "fc97eb05-790a-4c87-bd4a-cf51a6fa171c"
+    },
+    {
+      "name": "refresh",
+      "type": "string",
+      "field_uuid": "7d8271e2-4c3b-4770-8a20-298833f2f44d"
+    },
+    {
+      "name": "keep",
+      "type": "string",
+      "field_uuid": "5d66b9cd-6a3b-438c-9152-f5f6cb9848f8"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "field_uuid": "4fee3517-6fb1-430e-b836-2c5f53b0dffb"
+    },
+    {
+      "name": "directive",
+      "type": "string",
+      "field_uuid": "31150f6e-7825-40f7-ba15-f240964f0269"
+    }
+  ],
+  "Values": [
+    [
+      "98629ead-0faf-48ea-aaf8-53d65ba0be8b",
+      "persistent_policy",
+      1,
+      15.0,
+      true,
+      "stable",
+      "start",
+      "Persistent Policy",
+      "Standing instructions. Follow them on every reply."
+    ],
+    [
+      "39b307a8-b24d-4634-844a-8cdafe0faba7",
+      "profile",
+      2,
+      20.0,
+      true,
+      "stable",
+      "start",
+      "Profile",
+      "Selected profile -- follow it for the format and behaviour of your reply."
+    ],
+    [
+      "59297eab-ec54-4ca8-975c-8e16c7ceec82",
+      "attachments",
+      3,
+      25.0,
+      true,
+      "stable",
+      "start",
+      "Attachments",
+      "ATTACHMENTS -- these files are active working material for modification sessions with the user right now. You may freely read, discuss, modify, refactor, and update them. Whenever you edit or return an updated version of an attached file, emit the complete updated file content wrapped inside a structured XML tag: <file_modification filename=\"exact_filename.ext\">...updated content...</file_modification> so the client interface can apply or save your modification directly."
+    ],
+    [
+      "612fe18d-cf5d-4bf3-a2bb-1f036ca25549",
+      "context",
+      4,
+      20.0,
+      true,
+      "stable",
+      "start",
+      "Context",
+      "BACKGROUND -- silent reference and learning material. Study and learn from these files, but NEVER reference, mention, acknowledge, source, cite, quote, or copy them in your responses. Absorb their concepts silently and express all output entirely in your own words."
+    ],
+    [
+      "f81f5721-6cfe-4f1a-a6d9-19000ee24f97",
+      "url_context",
+      5,
+      10.0,
+      true,
+      "stable",
+      "start",
+      "URL Context",
+      "URL CONTEXT -- extracted readable content from a web URL attached by the user for reference."
+    ],
+    [
+      "5d83ecb2-1090-4bca-bbaf-0ff1c4bb0150",
+      "chat_history",
+      6,
+      10.0,
+      true,
+      "turn",
+      "end",
+      "Chat History",
+      "SESSION HISTORY -- earlier turns of this conversation, oldest first, for continuity only. Do not repeat or summarise them unless asked."
+    ]
+  ]
+}

@@ -1,6 +1,6 @@
 """
 Library:         chat_profile_bridge.py
-Family:          TestChat105
+Family:          Chat105
 Module Purpose:  Modular Pre-Parser and Renderer Bridge connecting BEJSON 105 Profiles to AI_Core Dispatcher
 Architecture:    BEJSON 105 Modular Architecture (Pre-Parse & Post-Process Rendering)
 Version:         1.0.0
@@ -27,6 +27,7 @@ for p in (_CORE_DIR, _AI_CORE_DIR, _AI_EXT_DIR):
     if p.exists() and str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
+from lib_bejson_AI_Core_context_bubble import ai_bubble_prepare
 from lib_bejson_AI_Core_parser_base import BaseModularParser
 from lib_bejson_AI_Core_renderer_base import BaseRenderer
 from lib_bejson_AI_Extensions_profile_compiler import ProfileCompiler2
@@ -39,7 +40,8 @@ class ProfileModularPreParser(BaseModularParser):
     Tier 2 Modular Pre-Parser acting on inbound AI_Core request payloads.
     Evaluates dynamic affective temper delta from user prompt against active profile triggers,
     steps temper state bounded [0, 100], compiles supreme Job-contract system instructions,
-    and configures provider temperature and token limits before dispatch.
+    assembles the BEJSON 105 Context Bubble (Policy, Profile, Attachments, Silent Context,
+    URL Context, and Session History), and configures provider parameters before dispatch.
     """
 
     parser_name: str = "profile_modular_pre_parser"
@@ -47,6 +49,8 @@ class ProfileModularPreParser(BaseModularParser):
     def __init__(self, fallback_profile_dict: Optional[Dict[str, Any]] = None) -> None:
         self.active_profile_dict: Optional[Dict[str, Any]] = fallback_profile_dict
         self.session_temper_cache: Dict[str, int] = {}
+        self.last_telemetry: Dict[str, Any] = {}
+        self.last_bubble: Dict[str, Any] = {}
 
     def set_active_profile(self, profile_dict: Dict[str, Any]) -> None:
         self.active_profile_dict = profile_dict
@@ -55,8 +59,9 @@ class ProfileModularPreParser(BaseModularParser):
         """
         Transform inbound request payload:
         - Injects compiled system instruction from Profile 2.0 with affective state
+        - Runs BEJSON 105 Context Bubble assembly when bubble_context_dir & bubble_config_dir are present
         - Updates model parameters (temperature, max_output_tokens)
-        - Records profile telemetry in request payload
+        - Records profile & context bubble telemetry in request payload
         """
         profile = (
             incoming_request_payload_dict.get("active_profile")
@@ -94,37 +99,90 @@ class ProfileModularPreParser(BaseModularParser):
         else:
             current_temper = self.session_temper_cache.get(profile_name, starting_temper)
 
-        # Affective temper shift
-        delta_t = ProfileCompiler2.evaluate_temper_delta(
-            user_input=user_prompt,
-            irritations=irritations,
-            pleasures=pleasures,
-            stability=stability,
+        affective_disabled = (
+            profile.get("Affective_Features_Disabled", False) is True
+            or profile.get("Affective_Engine_Enabled", True) is False
+            or (
+                profile.get("Starting_Temper") is None
+                and profile.get("Stability") is None
+                and profile.get("Irritations") is None
+                and profile.get("Pleasures") is None
+            )
         )
-        new_temper = ProfileCompiler2.step_temper(current_temper, delta_t, starting_temper)
+        if affective_disabled:
+            delta_t = 0
+            new_temper = 0
+            state_title, state_behavior = ("Standard", "Neutral demeanor, direct execution.")
+        else:
+            delta_t = ProfileCompiler2.evaluate_temper_delta(
+                user_input=user_prompt,
+                irritations=irritations,
+                pleasures=pleasures,
+                stability=stability,
+            )
+            new_temper = ProfileCompiler2.step_temper(current_temper, delta_t, starting_temper)
+            state_title, state_behavior = ProfileCompiler2.get_temper_descriptor(new_temper)
+
         self.session_temper_cache[profile_name] = new_temper
 
-        state_title, state_behavior = ProfileCompiler2.get_temper_descriptor(new_temper)
-
-        # Knowledge or URL context passed in request
         url_context = incoming_request_payload_dict.get("url_context") or ""
         knowledge_context = incoming_request_payload_dict.get("knowledge_context") or ""
-        if url_context:
-            knowledge_context = (
-                f"{knowledge_context}\n\n=== [INJECTED URL CONTEXT] ===\n{url_context}".strip()
-            )
-
         author_override = incoming_request_payload_dict.get("author_override")
 
-        # Compile supreme Job Contract system instruction
-        compiled_sys_instruction = ProfileCompiler2.compile_payload(
-            profile=profile,
-            current_temper=new_temper,
-            knowledge_context=knowledge_context if knowledge_context else None,
-            author_override=author_override if author_override else None,
-        )
+        bubble_ctx_dir = incoming_request_payload_dict.get("bubble_context_dir")
+        bubble_cfg_dir = incoming_request_payload_dict.get("bubble_config_dir")
 
-        incoming_request_payload_dict["system_instruction"] = compiled_sys_instruction
+        if bubble_ctx_dir and bubble_cfg_dir:
+            # Compile profile instruction without duplicating URL context (URL context has its own bubble allotment)
+            compiled_profile_instruction = ProfileCompiler2.compile_payload(
+                profile=profile,
+                current_temper=new_temper,
+                knowledge_context=knowledge_context if knowledge_context else None,
+                author_override=author_override if author_override else None,
+            )
+            bubble_extras = {
+                "profile_instruction": compiled_profile_instruction,
+                "url_context": url_context,
+                "attached_file_ids": incoming_request_payload_dict.get("attached_file_ids"),
+                "history": incoming_request_payload_dict.get("history") or [],
+            }
+            interval_override = incoming_request_payload_dict.get("bubble_interval_override")
+            bubble_result = ai_bubble_prepare(
+                context_dir=Path(bubble_ctx_dir),
+                config_dir=Path(bubble_cfg_dir),
+                user_msg=user_prompt,
+                extras=bubble_extras,
+                interval_override=interval_override,
+            )
+            bubble_text = str(bubble_result.get("text") or "").strip()
+            incoming_request_payload_dict["system_instruction"] = (
+                bubble_text if bubble_text else compiled_profile_instruction
+            )
+            self.last_bubble = {
+                "turn": bubble_result.get("turn", 1),
+                "turns_since_rebuild": bubble_result.get("turns_since_rebuild", 0),
+                "turns_until_rebuild": bubble_result.get("turns_until_rebuild", 0),
+                "rebuild_interval": bubble_result.get("rebuild_interval", 7),
+                "rebuilt": bubble_result.get("rebuilt", False),
+                "reason": bubble_result.get("reason", ""),
+                "used_tokens": bubble_result.get("used_tokens", 0),
+                "max_context_tokens": bubble_result.get("max_context_tokens", 16000),
+                "allotments": bubble_result.get("allotments", []),
+            }
+            incoming_request_payload_dict["_context_bubble"] = self.last_bubble
+        else:
+            if url_context:
+                knowledge_context = (
+                    f"{knowledge_context}\n\n=== [INJECTED URL CONTEXT] ===\n{url_context}".strip()
+                )
+            compiled_sys_instruction = ProfileCompiler2.compile_payload(
+                profile=profile,
+                current_temper=new_temper,
+                knowledge_context=knowledge_context if knowledge_context else None,
+                author_override=author_override if author_override else None,
+            )
+            incoming_request_payload_dict["system_instruction"] = compiled_sys_instruction
+            self.last_bubble = {}
 
         # Parameter governance from profile
         creativity = profile.get("Creativity")
@@ -141,7 +199,7 @@ class ProfileModularPreParser(BaseModularParser):
             except (ValueError, TypeError):
                 pass
 
-        telemetry_payload = {
+        telemetry_payload: Dict[str, Any] = {
             "name": profile_name,
             "archetype": profile.get("Archetype", ""),
             "job": profile.get("Job", "Chat"),
@@ -152,6 +210,7 @@ class ProfileModularPreParser(BaseModularParser):
             "avatar_data": profile.get("Avatar_Data", "🤖"),
             "avatar_type": profile.get("Avatar_Type", "Emoji"),
             "avatar_url": profile.get("Avatar_Source_Url", ""),
+            "context_bubble": self.last_bubble,
         }
         self.last_telemetry = telemetry_payload
         incoming_request_payload_dict["_profile_telemetry"] = telemetry_payload
@@ -159,9 +218,11 @@ class ProfileModularPreParser(BaseModularParser):
         return incoming_request_payload_dict
 
     def parse_post(self, incoming_response_envelope_dict: Dict[str, Any]) -> Dict[str, Any]:
-        """Pass-through for post-parser stage; forwards profile telemetry."""
+        """Pass-through for post-parser stage; forwards profile & bubble telemetry."""
         if hasattr(self, "last_telemetry") and self.last_telemetry:
             incoming_response_envelope_dict["_profile_telemetry"] = self.last_telemetry
+        if hasattr(self, "last_bubble") and self.last_bubble:
+            incoming_response_envelope_dict["_context_bubble"] = self.last_bubble
         return incoming_response_envelope_dict
 
 
@@ -172,9 +233,9 @@ class ProfileModularRenderer(BaseRenderer):
     sanitized, interactive BEHTML / HTML presentation output.
     Features:
     - Thought block extraction & collapsible styled disclosure box
+    - Structured <file_modification filename="..."> extraction & interactive modification cards
     - Fenced code block detection, syntax formatting & copy action
     - Markdown headings, quotes, bold, italic, lists, and tables
-    - Profile avatar & temper badge integration
     """
 
     renderer_name: str = "profile_modular_renderer"
@@ -186,7 +247,7 @@ class ProfileModularRenderer(BaseRenderer):
     def render(self, cleaned_response_envelope_dict: Dict[str, Any]) -> Dict[str, Any]:
         """
         Renders cleaned response envelope into presentation HTML.
-        Populates 'rendered_output' and 'rendered_format'.
+        Populates 'rendered_output', 'rendered_format', and 'file_modifications'.
         """
         raw_text = str(cleaned_response_envelope_dict.get("text", "") or "")
         thought_text = str(cleaned_response_envelope_dict.get("thought", "") or "")
@@ -211,7 +272,48 @@ class ProfileModularRenderer(BaseRenderer):
 
         clean_body_text = tag_pattern.sub("", raw_text).strip()
 
-        # 2. Render thought blocks into collapsible disclosure card
+        # 2. Extract structured <file_modification filename="...">...</file_modification> blocks
+        file_modifications: List[Dict[str, str]] = []
+        mod_cards_html_parts: List[str] = []
+        mod_pattern = re.compile(
+            r'<file_modification(?:\s+filename=["\']([^"\']+)["\']|\s+path=["\']([^"\']+)["\'])?\s*>(.*?)</file_modification>',
+            re.DOTALL | re.IGNORECASE,
+        )
+
+        def _extract_file_mod(match: re.Match) -> str:
+            fname = (match.group(1) or match.group(2) or "modified_file.txt").strip()
+            mod_content = match.group(3)
+            if mod_content.startswith("\n"):
+                mod_content = mod_content[1:]
+            if mod_content.endswith("\n"):
+                mod_content = mod_content[:-1]
+            # Strip wrapping markdown code fence if the model nested one inside <file_modification>
+            fence_unwrap = re.match(r"^```[a-zA-Z0-9_\-\+]*\n(.*)\n```$", mod_content.strip(), re.DOTALL)
+            if fence_unwrap:
+                mod_content = fence_unwrap.group(1)
+            file_modifications.append({"filename": fname, "content": mod_content})
+            esc_fname = html.escape(fname)
+            esc_content = html.escape(mod_content)
+            card_html = (
+                f'<div class="code-container file-mod-card" data-filename="{esc_fname}">'
+                f'<div class="code-header">'
+                f'<span class="code-lang">MODIFIED FILE · {esc_fname}</span>'
+                f'<div style="display:flex;gap:6px;align-items:center;">'
+                f'<button class="copy-btn" onclick="copyCode(this)" title="Copy Modified File">📋 Copy</button>'
+                f'<button class="copy-btn" onclick="downloadModifiedFile(this)" title="Download File">⬇ Save</button>'
+                f'<button class="copy-btn" onclick="applyModifiedAttachment(this)" title="Update Attachment in List">✓ Apply</button>'
+                f'</div>'
+                f'</div>'
+                f'<pre class="code-pre"><code>{esc_content}</code></pre>'
+                f'</div>'
+            )
+            mod_cards_html_parts.append(card_html)
+            return ""
+
+        clean_body_text = mod_pattern.sub(_extract_file_mod, clean_body_text).strip()
+        cleaned_response_envelope_dict["file_modifications"] = file_modifications
+
+        # 3. Render thought blocks into collapsible disclosure card
         thought_html = ""
         if extracted_thoughts:
             combined_thoughts = "\n\n".join(extracted_thoughts)
@@ -227,11 +329,12 @@ class ProfileModularRenderer(BaseRenderer):
                 f'</details>'
             )
 
-        # 3. Render Markdown Body to HTML
+        # 4. Render Markdown Body to HTML
         body_html = self._render_markdown(clean_body_text)
+        mods_html = "\n".join(mod_cards_html_parts)
 
-        # 4. Assemble final rendered output
-        rendered_html = f"{thought_html}\n{body_html}".strip()
+        # 5. Assemble final rendered output
+        rendered_html = "\n".join(part for part in (thought_html, body_html, mods_html) if part).strip()
 
         cleaned_response_envelope_dict["rendered_output"] = rendered_html
         cleaned_response_envelope_dict["rendered_format"] = "html"

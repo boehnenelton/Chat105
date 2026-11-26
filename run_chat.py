@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Script:          run_chat.py
-Project:         TestChat105
+Project:         Chat105
 Module Purpose:  CLI Launcher for BEJSON 105 Profile Chat Service
 Architecture:    BEJSON 105 Modern AI Runtime
 Version:         1.0.0

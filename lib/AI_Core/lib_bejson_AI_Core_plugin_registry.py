@@ -7,7 +7,7 @@ Module Purpose:  Plug-and-play registry for AI_Extensions modules. Discovers ext
                  persistent `plugins_enabled` setting; a failing plugin is logged and skipped.
 Architecture:    Tier 2 registry beside ToolingRegistry / ParserRegistry / RendererRegistry.
 Version:         2.0.0
-Release_Version: 300
+Release_Version: 301
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

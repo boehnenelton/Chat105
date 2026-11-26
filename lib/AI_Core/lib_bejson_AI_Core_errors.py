@@ -4,7 +4,7 @@ Family:          AI_Core
 Module Purpose:  Centralized Family Error Code Registry for AI Provider Interfaces & Model Dispatch
 Architecture:    BEJSON 105 Error Registry Standard (Allocated Range: 200 - 249)
 Version:         2.0.0
-Release_Version: 300
+Release_Version: 301
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

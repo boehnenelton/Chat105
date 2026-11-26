@@ -1,0 +1,43 @@
+{
+  "name": "web_ui_decomposer",
+  "description": "Decompose web UI source code (HTML/CSS/JS, Flask/Jinja2 templates, Angular components) into isolated, fully self-contained portable component files. ALWAYS produces: (1) A Decomposition Recipe .md file FIRST — catalog of all components with source selectors, CSS classes, JS dependencies, API stubs, template variable stubs, and build checklist. (2) One self-contained .html file per component (or Blueprint .py + template for Flask output). Each output file has inline styles, embedded scripts, zero external dependencies, and a .component-canvas wrapper. Process: scan source → identify components → build recipe → stub template variables → extract CSS → extract JS → replace fetch() calls with stubs → embed everything. Never output raw source unchanged — every file must be browser-openable standalone. Recipe .md is always delivered before component files.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "source_code": {
+        "type": "string",
+        "description": "The full source code to decompose — HTML, CSS, JS, Jinja2 template, or mixed. Paste the entire file content."
+      },
+      "app_name": {
+        "type": "string",
+        "description": "Name of the source application, used in recipe header and output filenames e.g. 'FlaskExplorer', 'BEJSON_CMS'."
+      },
+      "source_type": {
+        "type": "string",
+        "enum": ["html_css_js", "flask_jinja2", "angular", "mixed"],
+        "description": "What kind of source code is being provided."
+      },
+      "output_format": {
+        "type": "string",
+        "enum": ["vanilla_js", "flask_blueprint"],
+        "description": "Output format. vanilla_js = single .html file per component. flask_blueprint = Blueprint .py + template .html. Default: vanilla_js."
+      },
+      "scope": {
+        "type": "string",
+        "enum": ["all", "specific"],
+        "description": "Decompose all identifiable components (default) or only named ones."
+      },
+      "component_names": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "When scope=specific, list the component names or CSS selectors to extract."
+      },
+      "delivery": {
+        "type": "string",
+        "enum": ["one_per_file", "showcase"],
+        "description": "one_per_file = separate file per component (default). showcase = all components in one multi-section file."
+      }
+    },
+    "required": ["source_code", "source_type"]
+  }
+}

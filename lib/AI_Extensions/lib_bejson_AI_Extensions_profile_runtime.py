@@ -3,7 +3,7 @@ Library:         lib_bejson_AI_Extensions_profile_runtime.py
 Family:          AI_Extensions
 Module Purpose:  Validate, fingerprint, run and sandbox-host the Parser/Renderer code carried inside a 105 AI profile (Parser_Language / Parser / Renderer columns). Stdlib only; python parsers run in an isolated subprocess, javascript in a node vm or the browser sandbox; unapproved code never runs.
 Version:         1.0.2
-Release_Version: 300
+Release_Version: 301
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
@@ -147,8 +147,10 @@ def runtime_validate_python_parser(code: Any) -> List[str]:
     errs = _common_errors(code, "Python parser")
     if errs:
         return errs
+    import unicodedata
+    norm_code = unicodedata.normalize("NFKC", code)
     try:
-        tree = ast.parse(code, mode="exec")
+        tree = ast.parse(norm_code, mode="exec")
     except SyntaxError as exc:
         return [f"Python parser syntax error (line {exc.lineno}): {exc.msg}"]
     entry_ok = False
@@ -189,7 +191,9 @@ def _js_has_entry(code: str, name: str) -> bool:
 
 
 def _js_denied(code: str, what: str) -> List[str]:
-    return [f"{what}: {label} is not allowed" for rx, label in _JS_DENIED if rx.search(code)]
+    import unicodedata
+    norm = unicodedata.normalize("NFKC", code)
+    return [f"{what}: {label} is not allowed" for rx, label in _JS_DENIED if rx.search(code) or rx.search(norm)]
 
 
 def runtime_validate_javascript_parser(code: Any) -> List[str]:
@@ -251,10 +255,17 @@ def runtime_javascript_syntax_error(code: str, timeout: float = 10.0) -> Optiona
         shutil.rmtree(tmpdir, ignore_errors=True)
 
 
-# ── Execution: python parser (isolated subprocess) ────────────────────────────
+# ── Execution: python parser (isolated subprocess with SHA-256 module verification) ─
 _PY_RUNNER = r'''
-import sys, json, builtins
+import sys, json, builtins, hashlib, importlib.util
 cfg = json.loads(sys.argv[1])
+with open(cfg["mod_path"], "rb") as _fh:
+    _mod_bytes = _fh.read()
+if hashlib.sha256(_mod_bytes).hexdigest() != cfg["sha256"]:
+    sys.stdout.write(json.dumps({"ok": False, "error": "SecurityError: parser SHA-256 mismatch"}))
+    sys.exit(1)
+_spec = importlib.util.spec_from_file_location("profile_parser", cfg["mod_path"])
+_mod = importlib.util.module_from_spec(_spec)
 try:
     import resource
     for _n, _v in (("RLIMIT_CPU", cfg["cpu"]), ("RLIMIT_AS", cfg["mem"]),
@@ -277,9 +288,9 @@ def _emit(obj):
     sys.stdout.write(json.dumps(obj))
 try:
     payload = json.loads(sys.stdin.read())
-    ns = {"__builtins__": _safe, "__name__": "profile_parser"}
-    exec(compile(payload["code"], "<profile_parser>", "exec"), ns)
-    fn = ns.get(cfg["entry"])
+    _mod.__dict__["__builtins__"] = _safe
+    _spec.loader.exec_module(_mod)
+    fn = getattr(_mod, cfg["entry"], None)
     if not callable(fn):
         raise RuntimeError(cfg["entry"] + "() is not defined")
     result = fn(payload["raw"])
@@ -309,28 +320,31 @@ def runtime_run_python_parser(
     """
     Runs a Python parser's parse(raw_text) in an isolated child interpreter
     (-I -S, empty environment, scratch cwd, CPU/memory/file-size rlimits,
-    wall-clock timeout, restricted builtins and import allow-list).
+    wall-clock timeout, restricted builtins, import allow-list, and SHA-256
+    verified module file loading).
     Returns {"success": bool, "result": <json value>, "reason": str}.
-
-    NOTE: this contains mistakes and casual abuse; it is not a hard security
-    boundary (CPython cannot offer one in-process). Callers must gate on an
-    approved fingerprint first -- gemini_profiles_run_parser() does.
     """
     errs = runtime_validate_python_parser(code)
     if errs:
         return {"success": False, "reason": "; ".join(errs)}
     if not isinstance(raw_text, str) or len(raw_text) > MAX_INPUT_CHARS:
         return {"success": False, "reason": "raw_text must be a string under the input cap"}
+    tmpdir = tempfile.mkdtemp(prefix="profile_py_")
+    mod_path = f"{tmpdir}/verified_parser.py"
+    code_bytes = code.encode("utf-8")
+    code_sha256 = hashlib.sha256(code_bytes).hexdigest()
+    # ai-core: allow core-io -- temp SHA-256 verified Python parser file in isolated scratch dir
+    with open(mod_path, "wb") as fh:
+        fh.write(code_bytes)
     cfg = {
         "allowed": sorted(PY_ALLOWED_IMPORTS), "safe": list(_PY_SAFE_BUILTINS),
         "entry": PARSER_ENTRY, "mem": int(memory_mb) * 1024 * 1024,
-        "cpu": max(1, int(timeout) + 1),
+        "cpu": max(1, int(timeout) + 1), "mod_path": mod_path, "sha256": code_sha256,
     }
-    tmpdir = tempfile.mkdtemp(prefix="profile_py_")
     try:
         proc = subprocess.run(
             [sys.executable, "-I", "-S", "-c", _PY_RUNNER, json.dumps(cfg)],
-            input=json.dumps({"code": code, "raw": raw_text}),
+            input=json.dumps({"raw": raw_text}),
             capture_output=True, text=True, timeout=timeout, cwd=tmpdir,
             env={"PYTHONIOENCODING": "utf-8"},
         )

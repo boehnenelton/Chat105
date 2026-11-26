@@ -8,7 +8,7 @@ Author:         Elton Boehnen
 Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 Format_Creator: Elton Boehnen
 RELATIONAL_ID:  d528e5a4-de7d-4228-822e-99a93f48db5e
-Release_Version: 300
+Release_Version: 301
 
 CHANGE (2026-10-06): Consolidation re-merge -- the V6-PKG101 silent-exception
 logging fix (14 sites: _read_file_content, mount's sticky-manifest fast
@@ -1303,35 +1303,99 @@ def _mfdb_plan_cascade_delete(
         in_path.discard(key)
 
 
+def _mfdb_journal_path_for(paths: list) -> Optional[str]:
+    for p in paths:
+        if p and os.path.isfile(p) and not p.lower().endswith(".zip"):
+            return f"{os.path.abspath(p)}.mfdb_tx_journal.json"
+    return None
+
+
 def _mfdb_snapshot_files(paths: list) -> dict:
-    """Raw-bytes snapshot of every regular file in `paths` (missing/non-file
-    paths, e.g. a zip-hosted manifest, are skipped)."""
+    """Raw-bytes snapshot of every regular file in `paths`, persisted to an
+    on-disk write-ahead rollback journal (.mfdb_tx_journal.json) before any
+    cascade mutation begins so mid-cascade process termination (SIGKILL) can
+    be recovered automatically."""
+    import base64
     snap = {}
     for path in paths:
         if path not in snap and os.path.isfile(path):
             with open(path, "rb") as fh:
                 snap[path] = fh.read()
+    jpath = _mfdb_journal_path_for(paths)
+    if jpath and snap:
+        try:
+            jdir = os.path.dirname(jpath) or "."
+            fd, tmp = tempfile.mkstemp(dir=jdir, suffix=".journal_tmp")
+            payload = {k: base64.b64encode(v).decode("ascii") for k, v in snap.items()}
+            with os.fdopen(fd, "w", encoding="utf-8") as jfh:
+                json.dump(payload, jfh)
+                jfh.flush()
+                os.fsync(jfh.fileno())
+            os.replace(tmp, jpath)
+        except Exception as exc:
+            logging.debug("[MFDB_CORE] Could not write tx journal %s: %s", jpath, exc)
     return snap
 
 
-def _mfdb_restore_files(snap: dict) -> None:
-    """Atomically put every snapshotted file back byte-for-byte. Best effort per
-    file: a failure on one path is logged and does not stop the others."""
-    for path, data in snap.items():
+def _mfdb_clear_journal(paths: list) -> None:
+    """Removes the on-disk write-ahead rollback journal after a clean commit."""
+    jpath = _mfdb_journal_path_for(paths)
+    if jpath and os.path.exists(jpath):
         try:
-            fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path) or ".", suffix=".rollback")
+            os.unlink(jpath)
+        except OSError:
+            pass
+
+
+def _mfdb_restore_files(snap: dict, paths: Optional[list] = None) -> None:
+    """Atomically put every snapshotted file back byte-for-byte with file and
+    directory fsync, then unlink the write-ahead rollback journal."""
+    for path, data in snap.items():
+        if not isinstance(data, (bytes, bytearray)):
+            continue
+        try:
+            pdir = os.path.dirname(os.path.abspath(path)) or "."
+            fd, tmp = tempfile.mkstemp(dir=pdir, suffix=".rollback")
             try:
                 with os.fdopen(fd, "wb") as fh:
                     fh.write(data)
                     fh.flush()
                     os.fsync(fh.fileno())
                 os.replace(tmp, path)
+                if os.name != "nt":
+                    try:
+                        dfd = os.open(pdir, os.O_RDONLY)
+                        try:
+                            os.fsync(dfd)
+                        finally:
+                            os.close(dfd)
+                    except OSError:
+                        pass
             except Exception:
                 if os.path.exists(tmp):
                     os.unlink(tmp)
                 raise
         except Exception as exc:
             logging.error("[MFDB_CORE] Rollback failed for %s: %s", path, exc)
+    _mfdb_clear_journal(paths or list(snap.keys()))
+
+
+def mfdb_core_recover_journal(manifest_path: str) -> bool:
+    """Recovers an incomplete multi-entity cascade transaction from its on-disk
+    .mfdb_tx_journal.json if a prior process was terminated mid-cascade."""
+    import base64
+    jpath = f"{os.path.abspath(manifest_path)}.mfdb_tx_journal.json"
+    if not os.path.isfile(jpath):
+        return False
+    try:
+        with open(jpath, "r", encoding="utf-8") as jfh:
+            payload = json.load(jfh)
+        snap = {k: base64.b64decode(v.encode("ascii")) for k, v in payload.items()}
+        _mfdb_restore_files(snap, [manifest_path])
+        return True
+    except Exception as exc:
+        logging.error("[MFDB_CORE] Journal recovery failed for %s: %s", jpath, exc)
+        return False
 
 
 def _mfdb_apply_cascade_ops(manifest_path: str, ops: list, deleted: set) -> None:
@@ -1349,13 +1413,7 @@ def _mfdb_cascade_delete_dependents(manifest_path: str, entity_name: str, record
     """Resolves every OTHER row across the MFDB that references
     (entity_name, record_uuid), per each referencing FK's declared
     fk_on_delete. Does NOT delete (entity_name, record_uuid) itself -- the
-    caller does that after this returns cleanly.
-
-    Two-phase: the whole cascade tree is planned in memory first (restrict
-    violations and cycles raise with nothing written), then committed; if the
-    commit itself fails part-way (I/O error, lock timeout) every touched file
-    is restored from a pre-commit snapshot. `visited` is accepted for
-    backward compatibility and ignored (cycle tracking is per-path now)."""
+    caller does that after this returns cleanly."""
     ops: list = []
     deleted: set = set()
     _mfdb_plan_cascade_delete(manifest_path, entity_name, record_uuid, set(), deleted, ops)
@@ -1365,8 +1423,9 @@ def _mfdb_cascade_delete_dependents(manifest_path: str, entity_name: str, record
     snap = _mfdb_snapshot_files(touched)
     try:
         _mfdb_apply_cascade_ops(manifest_path, ops, deleted)
+        _mfdb_clear_journal(touched)
     except Exception:
-        _mfdb_restore_files(snap)
+        _mfdb_restore_files(snap, touched)
         raise
 
 
@@ -1486,9 +1545,10 @@ def mfdb_core_delete_entity_record_105(manifest_path: str, entity_name: str, rec
                 _write_entity_doc(doc, entity_path)
                 if sync_count:
                     _update_manifest_record_count(manifest_path, entity_name, len(doc["Values"]))
+            _mfdb_clear_journal(touched)
         except Exception:
             if snap:
-                _mfdb_restore_files(snap)
+                _mfdb_restore_files(snap, touched)
             raise
         _success = True
         return doc

@@ -2,14 +2,14 @@
   "Format": "BEJSON",
   "Format_Version": "104a",
   "Format_Creator": "Elton Boehnen",
-  "Project_Name": "TestChat105",
-  "Project_Version": "1.0.0",
-  "Package_Version": "100",
+  "Project_Name": "Chat105",
+  "Project_Version": "1.2.0",
+  "Package_Version": "102",
   "Project_GUID": "GUID_PLACEHOLDER",
   "Type": "project",
   "Status": "Active",
   "Date_Created": "2026-11-18",
-  "Project_Description": "BEJSON 105 Chat and AI interface project utilizing Core, AI_Core, and AI_Extensions.",
+  "Project_Description": "Chat105 — BEJSON 105 Profile Chat and AI interface utilizing Core, AI_Core, and AI_Extensions.",
   "Schema_Version": "1.0.0",
   "Records_Type": [
     "RootPackage"
@@ -32,7 +32,17 @@
     [
       "Initial project scaffold with Core, AI_Core, and AI_Extensions libraries.",
       "2026-11-18",
-      "1.0.0: Initialized TestChat105 repository with Core, AI_Core, and AI_Extensions libraries."
+      "1.0.0: Initialized Chat105 repository with Core, AI_Core, and AI_Extensions libraries."
+    ],
+    [
+      "Synced latest libraries_105, added Tier 2 InteractionsSessionCoordinator, Tools & History tabs, solid black contrast theme, and top-floating welcome banner.",
+      "2026-11-26",
+      "1.1.0 / PKG101: Integrated latest libraries_105 Core/AI_Core/AI_Extensions, created lib_bejson_AI_Core_interactions_session.py, fixed AITranslator and AIDispatcher Interactions wire contract & 400/503 recovery, added Tools & History tabs with Tools/web_ui_decomposer, updated UI to solid black text on light gray with #DE2626 emphasis, and made welcomeHero float at top and vanish immediately on Send."
+    ],
+    [
+      "Renamed repository to Chat105, rebranded metadata, synced AI_Core updates back to libraries_105, and added dev/cli_test_interactions.py.",
+      "2026-11-26",
+      "1.2.0 / PKG102: Rebranded TestChat105 -> Chat105, updated registry & GitHub remote, synced AI_Core updates to libraries_105/Lib_PY/AI_Core, and verified CLI + Playwright E2E suites."
     ]
   ]
 }

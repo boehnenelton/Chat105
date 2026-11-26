@@ -4,37 +4,38 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>BEJSON 105 Profile Chat</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%23d26264'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%23DE2626'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
 :root {
   --bg:        #ffffff;
-  --bg2:       #f8f5f2;
-  --bg3:       #f1ece7;
-  --border:    #e2dbd4;
-  --border-hi: #ccc4bc;
-  --red:       #d26264;
-  --red-dim:   rgba(210,98,100,.10);
-  --red-soft:  rgba(210,98,100,.18);
-  --text:      #1c1917;
-  --text-dim:  #9c9189;
-  --text-mid:  #6b625a;
+  --bg2:       #f3f4f6;
+  --bg3:       #e5e7eb;
+  --border:    #d1d5db;
+  --border-hi: #9ca3af;
+  --red:       #DE2626;
+  --red-dim:   rgba(222,38,38,.10);
+  --red-soft:  rgba(222,38,38,.20);
+  --text:      #000000;
+  --text-dim:  #000000;
+  --text-mid:  #000000;
   --serif:     'Lora', Georgia, serif;
   --mono:      'JetBrains Mono', 'Courier New', monospace;
   --r:         8px;
-  --warn-bg:   rgba(210,150,50,.10);
-  --warn-border: rgba(210,150,50,.35);
-  --warn-text: #8a5c0a;
-  --ok-bg:     rgba(80,160,100,.10);
-  --ok-border: rgba(80,160,100,.35);
-  --ok-text:   #2a6a40;
-  --blue:      #4a7fa5;
-  --blue-dim:  rgba(74,127,165,.10);
-  --blue-soft: rgba(74,127,165,.20);
+  --warn-bg:   rgba(210,150,50,.12);
+  --warn-border: rgba(210,150,50,.40);
+  --warn-text: #000000;
+  --ok-bg:     rgba(80,160,100,.12);
+  --ok-border: rgba(80,160,100,.40);
+  --ok-text:   #000000;
+  --blue:      #DE2626;
+  --blue-dim:  rgba(222,38,38,.10);
+  --blue-soft: rgba(222,38,38,.20);
 }
 *,*::before,*::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+input::placeholder, textarea::placeholder { color: #000000; opacity: 1; }
 html, body {
   height: 100%; width: 100%; overflow: hidden;
   font-family: var(--serif);
@@ -52,8 +53,11 @@ html, body {
   border-right: 1px solid var(--border);
   display: flex; flex-direction: column;
   overflow: hidden;
-  transition: transform .25s ease;
+  transition: transform .25s ease, margin-left .25s ease;
   z-index: 20;
+}
+.sidebar.collapsed {
+  margin-left: -280px;
 }
 .sidebar-head {
   padding: 20px 18px 14px; border-bottom: 1px solid var(--border); flex-shrink: 0;
@@ -61,7 +65,7 @@ html, body {
 }
 .sidebar-head-info { min-width: 0; flex: 1; }
 .sidebar-close {
-  display: none; width: 30px; height: 30px; flex-shrink: 0;
+  display: flex; width: 30px; height: 30px; flex-shrink: 0;
   background: transparent; border: 1px solid var(--border); border-radius: var(--r);
   color: var(--text-mid); font-size: .9rem; cursor: pointer;
   align-items: center; justify-content: center; transition: all .15s;
@@ -80,20 +84,6 @@ html, body {
 .wordmark-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--red); flex-shrink: 0; }
 .wordmark-sub { font-family: var(--mono); font-size: .58rem; color: var(--text-dim); letter-spacing: .08em; margin-top: 4px; text-transform: uppercase; }
 
-.model-wrap { padding: 12px 18px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
-.field-label { font-family: var(--mono); font-size: .62rem; letter-spacing: .1em; color: var(--text-dim); text-transform: uppercase; margin-bottom: 6px; font-weight: 500; }
-.model-select {
-  width: 100%; background: var(--bg); border: 1px solid var(--border);
-  color: var(--text); font-family: var(--mono); font-size: .75rem;
-  padding: 8px 28px 8px 10px; border-radius: var(--r); outline: none; cursor: pointer;
-  appearance: none; -webkit-appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%239c9189'/%3E%3C/svg%3E");
-  background-repeat: no-repeat; background-position: calc(100% - 10px) center;
-  transition: border-color .15s;
-}
-.model-select:focus { border-color: var(--red); }
-
-.profiles-head { padding: 14px 18px 8px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
 .profiles-count {
   font-family: var(--mono); font-size: .62rem; color: var(--red);
   background: var(--red-dim); padding: 2px 8px; border-radius: 20px; border: 1px solid var(--red-soft);
@@ -142,6 +132,13 @@ html, body {
 .p-name { font-size: .84rem; font-weight: 600; font-family: var(--serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
 .p-job-badge { font-family: var(--mono); font-size: .52rem; padding: 1px 4px; border-radius: 3px; background: var(--bg3); color: var(--text-mid); border: 1px solid var(--border); }
 .p-arch { font-family: var(--mono); font-size: .62rem; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+.btn-card-edit {
+  background: transparent; border: 1px solid var(--border); border-radius: var(--r);
+  color: var(--text-mid); font-family: var(--mono); font-size: .62rem; padding: 3px 8px;
+  cursor: pointer; transition: all .15s; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+  height: 24px;
+}
+.btn-card-edit:hover { border-color: var(--red); color: var(--red); background: var(--red-dim); }
 
 /* ── Main Chat Area ── */
 .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; position: relative; }
@@ -153,11 +150,12 @@ html, body {
 }
 .header-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; overflow: hidden; }
 .menu-toggle {
-  display: none; width: 34px; height: 34px; flex-shrink: 0; background: transparent;
+  display: flex; width: 34px; height: 34px; flex-shrink: 0; background: transparent;
   border: 1px solid var(--border); border-radius: var(--r);
   color: var(--text-mid); font-size: 1rem; cursor: pointer;
-  align-items: center; justify-content: center;
+  align-items: center; justify-content: center; transition: all .15s;
 }
+.menu-toggle:hover { border-color: var(--red); color: var(--red); }
 .chat-avatar {
   width: 36px; height: 36px; border-radius: 6px;
   background: var(--bg2); border: 1px solid var(--border);
@@ -178,7 +176,7 @@ html, body {
 .temper-dot.zen { background: #4a7fa5; }
 .temper-dot.neutral { background: #50a064; }
 .temper-dot.spiky { background: #d29632; }
-.temper-dot.hostile { background: #d26264; }
+.temper-dot.hostile { background: #DE2626; }
 
 .icon-btn {
   width: 34px; height: 34px; flex-shrink: 0; background: transparent;
@@ -191,22 +189,24 @@ html, body {
 
 /* Messages Container */
 .messages-container {
-  flex: 1; overflow-y: auto; padding: 24px 20px;
-  display: flex; flex-direction: column; gap: 20px;
-  background: var(--bg);
+  flex: 1; overflow-y: auto; padding: 12px 20px 24px;
+  display: flex; flex-direction: column; gap: 16px;
+  background: var(--bg); position: relative;
 }
 .messages-container::-webkit-scrollbar { width: 4px; }
 .messages-container::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
 
-/* Empty Welcome State */
+/* Floating Top Chat Banner Card */
 .welcome-hero {
-  margin: auto; max-width: 520px; text-align: center; padding: 36px 24px;
-  background: var(--bg2); border: 1px solid var(--border); border-radius: 12px;
+  position: sticky; top: 0; z-index: 10;
+  margin: 0 auto 4px auto; width: 100%; max-width: 520px; text-align: center; padding: 8px 14px;
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,.08);
 }
-.welcome-icon { font-size: 2.2rem; margin-bottom: 12px; }
-.welcome-title { font-size: 1.2rem; font-weight: 600; margin-bottom: 8px; }
-.welcome-desc { font-size: .84rem; color: var(--text-mid); line-height: 1.6; margin-bottom: 16px; }
-.welcome-meta { font-family: var(--mono); font-size: .65rem; color: var(--text-dim); }
+.welcome-icon { font-size: 1rem; margin-bottom: 2px; color: var(--red); }
+.welcome-title { font-size: .92rem; font-weight: 600; margin-bottom: 2px; color: var(--text); }
+.welcome-desc { font-size: .78rem; color: var(--text); line-height: 1.35; margin-bottom: 0; }
+.welcome-meta { font-family: var(--mono); font-size: .65rem; color: var(--text); margin-top: 2px; }
 
 /* Message Rows */
 .msg-row { display: flex; flex-direction: column; gap: 4px; max-width: 860px; width: 100%; margin: 0 auto; }
@@ -272,22 +272,22 @@ html, body {
 /* Code Container with Copy */
 .code-container {
   margin: 12px 0; border: 1px solid var(--border); border-radius: 6px;
-  overflow: hidden; background: #1c1917; color: #f8f5f2;
+  overflow: hidden; background: var(--bg2); color: var(--text);
 }
 .code-header {
   display: flex; align-items: center; justify-content: space-between;
-  padding: 6px 12px; background: #262220; border-bottom: 1px solid #332e2b;
+  padding: 6px 12px; background: var(--bg3); border-bottom: 1px solid var(--border);
 }
-.code-lang { font-family: var(--mono); font-size: .62rem; text-transform: uppercase; color: #9c9189; letter-spacing: .08em; }
+.code-lang { font-family: var(--mono); font-size: .62rem; text-transform: uppercase; color: var(--text); font-weight: 600; letter-spacing: .08em; }
 .copy-btn {
-  background: transparent; border: 1px solid #4a4440; border-radius: 4px;
-  color: #ccc4bc; font-family: var(--mono); font-size: .62rem; padding: 2px 7px;
+  background: var(--bg); border: 1px solid var(--border-hi); border-radius: 4px;
+  color: var(--text); font-family: var(--mono); font-size: .62rem; padding: 2px 7px;
   cursor: pointer; display: flex; align-items: center; gap: 4px; transition: all .15s;
 }
 .copy-btn:hover { border-color: var(--red); color: #ffffff; background: var(--red); }
 .code-pre {
   margin: 0; padding: 12px 14px; overflow-x: auto; font-family: var(--mono);
-  font-size: .75rem; line-height: 1.5; color: #f1ece7;
+  font-size: .75rem; line-height: 1.5; color: var(--text);
 }
 
 /* ── Input Bar & URL Drawer ── */
@@ -295,23 +295,23 @@ html, body {
   padding: 14px 20px 16px; border-top: 1px solid var(--border);
   background: var(--bg); flex-shrink: 0;
 }
-.url-context-drawer {
-  display: none; margin-bottom: 10px; padding: 10px 12px;
-  background: var(--bg2); border: 1px solid var(--border); border-radius: 6px;
-  flex-direction: column; gap: 8px;
+/* ── Docked Horizontally Scrolling Action Toolbar ── */
+.chat-toolbar {
+  display: flex; flex-direction: row; flex-wrap: nowrap; overflow-x: auto;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none; gap: 8px; align-items: center;
+  margin-bottom: 8px;
 }
-.url-input-row { display: flex; gap: 8px; }
-.url-input {
-  flex: 1; padding: 6px 10px; font-family: var(--mono); font-size: .75rem;
-  border: 1px solid var(--border); border-radius: 4px; background: var(--bg);
-  outline: none; color: var(--text);
+.chat-toolbar::-webkit-scrollbar { display: none; }
+.toolbar-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r);
+  color: var(--text-mid); font-family: var(--mono); font-size: .68rem; padding: 4px 10px;
+  cursor: pointer; transition: all .15s; flex-shrink: 0; height: 30px;
 }
-.url-fetch-btn {
-  padding: 6px 12px; font-family: var(--mono); font-size: .68rem;
-  background: var(--bg3); border: 1px solid var(--border-hi); border-radius: 4px;
-  cursor: pointer; color: var(--text); transition: all .15s;
-}
-.url-fetch-btn:hover { border-color: var(--red); color: var(--red); }
+.toolbar-btn:hover { border-color: var(--red); color: var(--red); background: var(--red-dim); }
+.toolbar-icon { font-size: .8rem; }
+.toolbar-chips { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.url-input-row { display: flex; gap: 8px; align-items: center; }
 .url-chip {
   display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono);
   font-size: .65rem; background: var(--blue-dim); color: var(--blue);
@@ -342,22 +342,113 @@ html, body {
   color: var(--text-dim); text-align: center;
 }
 
-/* ── Modal / Profile Inspector Drawer ── */
-.modal-overlay {
-  display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4);
-  z-index: 100; align-items: center; justify-content: center; padding: 20px;
+/* ── Full-Screen Overlays (Profile Editor & Attach Context) ── */
+.profile-editor-overlay, .attach-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(28,25,23,.78);
+  backdrop-filter: blur(4px); z-index: 100; align-items: center; justify-content: center;
+  padding: 20px; overflow-y: auto;
 }
-.modal-box {
-  background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
-  max-width: 600px; width: 100%; max-height: 90vh; display: flex; flex-direction: column;
-  box-shadow: 0 12px 36px rgba(0,0,0,.15); overflow: hidden;
+.profile-editor-modal, .attach-modal {
+  background: var(--bg); border: 1px solid var(--border-hi); border-radius: var(--r);
+  max-width: 680px; width: 100%; max-height: 90vh; display: flex; flex-direction: column;
+  box-shadow: 0 16px 48px rgba(0,0,0,.45); overflow: hidden;
 }
-.modal-head {
-  padding: 16px 20px; border-bottom: 1px solid var(--border);
-  display: flex; align-items: center; justify-content: space-between;
+.attach-modal { max-width: 640px; }
+.profile-editor-modal-header, .attach-modal-header {
+  padding: 14px 20px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+  background: var(--bg2);
 }
-.modal-title { font-size: 1.05rem; font-weight: 600; font-family: var(--serif); }
-.modal-body { padding: 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+.profile-editor-modal-title, .attach-modal-title {
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--serif); font-size: 1.05rem; font-weight: 600; color: var(--text);
+}
+.modal-close-btn {
+  background: transparent; border: 1px solid var(--border); border-radius: var(--r);
+  color: var(--text-mid); width: 32px; height: 32px; display: flex; align-items: center;
+  justify-content: center; cursor: pointer; font-size: 1rem; transition: all .15s;
+}
+.modal-close-btn:hover { border-color: var(--red); color: var(--red); background: var(--red-dim); }
+.profile-editor-modal-body, .attach-modal-body {
+  padding: 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; flex: 1;
+}
+.profile-editor-modal-footer, .attach-modal-footer {
+  padding: 14px 20px; border-top: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 8px; background: var(--bg2); flex-shrink: 0;
+}
+/* ── Tri-Tab Switcher & Checklists inside Attach Modal ── */
+.attach-tabs {
+  display: flex; border-bottom: 1px solid var(--border); background: var(--bg2); flex-shrink: 0;
+}
+.attach-tab {
+  flex: 1; padding: 11px 12px; border: none; border-bottom: 2px solid transparent;
+  background: transparent; font-family: var(--mono); font-size: .72rem; font-weight: 600;
+  color: var(--text-mid); cursor: pointer; display: flex; align-items: center;
+  justify-content: center; gap: 6px; transition: all .15s; text-transform: uppercase;
+}
+.attach-tab:hover { color: var(--text); background: var(--bg3); }
+.attach-tab.active { color: var(--red); border-bottom-color: var(--red); background: var(--bg); }
+.attach-tab-count {
+  padding: 1px 6px; border-radius: 10px; font-size: .62rem;
+  background: var(--bg3); color: var(--text-mid); border: 1px solid var(--border);
+}
+.attach-tab.active .attach-tab-count {
+  background: var(--red-dim); color: var(--red); border-color: var(--red);
+}
+.attach-tab-pane { display: none; flex-direction: column; gap: 14px; }
+.attach-tab-pane.active { display: flex; }
+.bubble-counter-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px;
+  background: var(--bg2); font-family: var(--mono); font-size: .7rem;
+}
+.bubble-counter-stats { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.bubble-stat-pill {
+  padding: 3px 8px; border-radius: 4px; background: var(--bg);
+  border: 1px solid var(--border); color: var(--text); font-weight: 600;
+}
+.bubble-stat-pill.highlight { border-color: var(--red); color: var(--red); background: var(--red-dim); }
+.bubble-freq-control { display: flex; align-items: center; gap: 6px; }
+.bubble-freq-input {
+  width: 54px; padding: 4px 6px; border: 1px solid var(--border); border-radius: 4px;
+  font-family: var(--mono); font-size: .72rem; background: var(--bg); color: var(--text); text-align: center;
+}
+.file-checklist {
+  display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto;
+  border: 1px solid var(--border); border-radius: 6px; padding: 8px; background: var(--bg2);
+}
+.file-checklist-empty {
+  padding: 18px 12px; text-align: center; font-family: var(--mono);
+  font-size: .72rem; color: var(--text-dim);
+}
+.file-check-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px;
+  background: var(--bg); transition: border-color .15s;
+}
+.file-check-row.checked { border-color: var(--red); background: var(--red-dim); }
+.file-check-label {
+  display: flex; align-items: center; gap: 9px; flex: 1; min-width: 0; cursor: pointer;
+}
+.file-check-input { width: 16px; height: 16px; accent-color: var(--red); cursor: pointer; flex-shrink: 0; }
+.file-check-name {
+  font-family: var(--mono); font-size: .74rem; font-weight: 600; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.file-check-meta {
+  font-family: var(--mono); font-size: .64rem; color: var(--text-dim); flex-shrink: 0;
+}
+.file-check-del {
+  background: transparent; border: 1px solid var(--border); border-radius: 4px;
+  color: var(--text-mid); padding: 3px 7px; font-family: var(--mono); font-size: .68rem;
+  cursor: pointer; flex-shrink: 0;
+}
+.file-check-del:hover { border-color: var(--red); color: var(--red); }
+.inline-composer-box {
+  display: none; flex-direction: column; gap: 8px; padding: 10px;
+  border: 1px solid var(--border); border-radius: 6px; background: var(--bg2);
+}
+.inline-composer-box.open { display: flex; }
 .form-group { display: flex; flex-direction: column; gap: 4px; }
 .form-label { font-family: var(--mono); font-size: .62rem; color: var(--text-mid); text-transform: uppercase; font-weight: 500; }
 .form-input, .form-textarea, .form-select {
@@ -366,10 +457,6 @@ html, body {
   outline: none; color: var(--text);
 }
 .form-input:focus, .form-textarea:focus, .form-select:focus { border-color: var(--red); background: var(--bg); }
-.modal-foot {
-  padding: 14px 20px; border-top: 1px solid var(--border);
-  display: flex; justify-content: flex-end; gap: 10px; background: var(--bg2);
-}
 .btn-secondary {
   padding: 8px 14px; border: 1px solid var(--border); border-radius: 6px;
   background: var(--bg); font-family: var(--mono); font-size: .72rem; cursor: pointer;
@@ -379,6 +466,87 @@ html, body {
   background: var(--red); color: #ffffff; font-family: var(--mono); font-size: .72rem; cursor: pointer;
 }
 
+/* ── View Tabs & Settings ── */
+.view-tabs {
+  display: flex; flex-direction: row; flex-wrap: nowrap; overflow-x: auto;
+  -webkit-overflow-scrolling: touch; flex-shrink: 0;
+  background: var(--bg2); border-bottom: 1px solid var(--border); scrollbar-width: none;
+}
+.view-tabs::-webkit-scrollbar { display: none; }
+.view-tab {
+  flex-shrink: 0; min-height: 40px; padding: 0 22px; background: transparent;
+  border: none; border-bottom: 2px solid transparent; border-radius: 0;
+  font-family: var(--mono); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--text-mid); cursor: pointer; transition: color .15s, background .15s;
+}
+.view-tab:hover { color: var(--red); }
+.view-tab.active { color: var(--red); background: var(--bg); border-bottom-color: var(--red); }
+.view-chat { flex: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.view-profiles, .view-tools, .view-history, .view-settings {
+  flex: 1; display: none; flex-direction: column; min-height: 0; overflow-y: auto;
+  padding: 16px 20px 24px; gap: 14px; background: var(--bg); max-width: 100%;
+  overflow-wrap: break-word; word-break: break-word;
+}
+.tool-card {
+  display: flex; flex-direction: column; gap: 6px; padding: 12px 14px;
+  border-radius: var(--r); background: var(--bg); border: 1px solid var(--border);
+  transition: border-color .15s, background .15s;
+}
+.tool-card.active {
+  border-color: var(--red); background: var(--red-dim);
+}
+.tool-card-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.tool-card-name {
+  font-family: var(--mono); font-size: .82rem; font-weight: 600; color: var(--text);
+}
+.tool-card-desc {
+  font-size: .78rem; color: var(--text); line-height: 1.45;
+}
+.tool-card-actions {
+  display: flex; align-items: center; gap: 8px; margin-top: 4px;
+}
+.sidebar-empty {
+  flex: 1; padding: 32px 18px; color: var(--text-dim);
+  font-family: var(--mono); font-size: .68rem; text-align: center;
+  display: flex; align-items: center; justify-content: center;
+  letter-spacing: .04em;
+}
+.profile-selection-card {
+  background: var(--bg2); border: 1px solid transparent; border-radius: var(--r);
+  max-width: 760px; width: 100%; margin: 0 auto; flex-shrink: 0;
+}
+.profile-selection-header {
+  padding: 12px 16px 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.profile-selection-title { font-weight: 600; font-size: .92rem; display: flex; align-items: center; gap: 8px; }
+.profiles-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px;
+  padding: 8px 16px 16px;
+}
+@media (max-width: 768px) {
+  .profiles-grid { grid-template-columns: 1fr; }
+}
+.settings-card { background: var(--bg2); border: 1px solid transparent; border-radius: var(--r); max-width: 760px; width: 100%; margin: 0 auto; flex-shrink: 0; }
+.settings-card > summary {
+  list-style: none; cursor: pointer; padding: 12px 16px; min-height: 44px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  font-weight: 600; font-size: .92rem;
+}
+.settings-card > summary::-webkit-details-marker { display: none; }
+.settings-card-body { padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+.status-badge { font-family: var(--mono); font-size: .6rem; padding: 2px 8px; border-radius: 20px; font-weight: 500; }
+.status-badge.ok { background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-border); }
+.status-badge.warn { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
+.settings-note { font-family: var(--mono); font-size: .68rem; color: var(--text-mid); line-height: 1.5; overflow-wrap: anywhere; word-break: break-word; }
+.settings-message { font-family: var(--mono); font-size: .68rem; min-height: 1em; color: var(--ok-text); overflow-wrap: anywhere; }
+.settings-message.error { color: var(--red); }
+.settings-toolbar { display: flex; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; gap: 8px; -webkit-overflow-scrolling: touch; }
+.settings-toolbar > * { flex-shrink: 0; }
+.settings-toolbar button, .settings-toolbar label.btn-secondary { min-height: 40px; display: inline-flex; align-items: center; cursor: pointer; }
+.settings-toolbar.end { justify-content: flex-end; }
+
 @media (max-width: 768px) {
   .sidebar { position: absolute; left: 0; top: 0; bottom: 0; transform: translateX(-100%); }
   .sidebar.open { transform: translateX(0); }
@@ -387,13 +555,15 @@ html, body {
   .chat-header { padding: 10px 12px; gap: 8px; }
   .temper-pill { display: none; }
   .header-right { gap: 6px; }
+  .profile-editor-overlay, .attach-overlay { padding: 0; }
+  .profile-editor-modal, .attach-modal { max-width: 100%; height: 100%; max-height: 100vh; border-radius: 0; border: none; }
 }
 </style>
 </head>
 <body>
 <div class="app">
   <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()"></div>
-  <!-- Sidebar -->
+  <!-- Sidebar (Cleaned up, empty for now) -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-head">
       <div class="sidebar-head-info">
@@ -406,17 +576,9 @@ html, body {
       <button class="sidebar-close" id="sidebarCloseBtn" onclick="closeSidebar()" title="Close Sidebar" aria-label="Close Sidebar">✕</button>
     </div>
 
-    <div class="model-wrap">
-      <div class="field-label">Active Model</div>
-      <select class="model-select" id="modelSelect"></select>
+    <div class="sidebar-empty" id="sidebarEmpty">
+      <span>Sidebar empty for now</span>
     </div>
-
-    <div class="profiles-head">
-      <div class="field-label" style="margin:0;">Profiles <span class="profiles-count" id="profilesCount">0</span></div>
-      <button class="btn-new-profile" onclick="openProfileModal(null)">+ New</button>
-    </div>
-
-    <div class="profile-list" id="profileList"></div>
   </aside>
 
   <!-- Main View -->
@@ -436,32 +598,36 @@ html, body {
           <span class="temper-dot zen" id="temperDot"></span>
           <span id="temperLabel">Zen / Monk [0°]</span>
         </div>
-        <button class="icon-btn" onclick="toggleUrlDrawer()" title="Attach URL Context">🔗</button>
-        <button class="icon-btn" onclick="openProfileModal(activeProfileData)" title="Edit Profile Details">⚙️</button>
         <button class="icon-btn" onclick="clearChat()" title="Clear Chat History">🗑️</button>
       </div>
     </header>
 
+    <nav class="view-tabs" id="viewTabs" aria-label="Views">
+      <button class="view-tab active" data-view="chat" onclick="showView('chat')">Chat</button>
+      <button class="view-tab" data-view="profiles" onclick="showView('profiles')">Profiles</button>
+      <button class="view-tab" data-view="tools" onclick="showView('tools')">Tools</button>
+      <button class="view-tab" data-view="history" onclick="showView('history')">History</button>
+      <button class="view-tab" data-view="settings" onclick="showView('settings')">Settings</button>
+    </nav>
+
+    <div class="view-chat" id="viewChat">
     <div class="messages-container" id="messagesContainer">
       <div class="welcome-hero" id="welcomeHero">
         <div class="welcome-icon">✦</div>
         <h2 class="welcome-title">BEJSON 105 Profile Chat</h2>
-        <p class="welcome-desc">
-          Interactive chat runtime governed by BEJSON 105 Profiles, dynamic affective temper engines,
-          and decoupled <strong>Modular Pre-Parser</strong> and <strong>Post-Processing Renderer</strong> pipelines.
-        </p>
-        <div class="welcome-meta">Format 105 Verified · Zero Hallucinated Schemas</div>
+        <p class="welcome-desc">Conversation cleared. Pre-Parse &amp; Render pipelines standing by.</p>
       </div>
     </div>
 
     <!-- Input Bar -->
     <div class="input-area">
-      <div class="url-context-drawer" id="urlDrawer">
-        <div class="url-input-row">
-          <input type="url" class="url-input" id="urlInput" placeholder="https://example.com/article" />
-          <button class="url-fetch-btn" onclick="fetchUrlContext()">Fetch & Inject</button>
-        </div>
-        <div id="urlChipsContainer"></div>
+      <!-- Docked Horizontally Scrolling Toolbar -->
+      <div class="chat-toolbar" id="chatToolbar">
+        <button class="toolbar-btn" id="attachBtn" onclick="toggleUrlDrawer()" title="Attach URL Context">
+          <span class="toolbar-icon">📎</span>
+          <span>Attach</span>
+        </button>
+        <div id="urlChipsContainer" class="toolbar-chips"></div>
       </div>
 
       <div class="input-box-wrapper">
@@ -481,86 +647,378 @@ html, body {
         AI_Core 105 Runtime · PolyForm Noncommercial 1.0.0 · Pre-Parse & Render Pipeline Active
       </div>
     </div>
-  </main>
-</div>
+      </div>
 
-<!-- Profile Modal (View & Edit) -->
-<div class="modal-overlay" id="profileModal">
-  <div class="modal-box">
-    <div class="modal-head">
-      <h3 class="modal-title" id="modalTitle">Edit Profile</h3>
-      <button class="icon-btn" onclick="closeProfileModal()">✕</button>
-    </div>
-    <div class="modal-body">
-      <div class="form-group">
-        <label class="form-label">Profile Name</label>
-        <input type="text" class="form-input" id="profName" />
-      </div>
-      <div class="form-group">
-        <label class="form-label">Archetype</label>
-        <input type="text" class="form-input" id="profArchetype" />
-      </div>
-      <div class="form-group">
-        <label class="form-label">Job Role</label>
-        <select class="form-select" id="profJob">
-          <option value="Chat">Chat</option>
-          <option value="Author">Author</option>
-          <option value="Auditor">Auditor</option>
-          <option value="Architect">Architect</option>
-          <option value="Systems_Engineer">Systems_Engineer</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Avatar Emoji / Icon</label>
-        <input type="text" class="form-input" id="profAvatar" maxlength="4" />
-      </div>
-      <div class="form-group">
-        <label class="form-label">Stability Rating (1=Zen, 4=Volatile)</label>
-        <select class="form-select" id="profStability">
-          <option value="1">1 - Zen / Stable (Low Delta)</option>
-          <option value="2">2 - Balanced (Standard)</option>
-          <option value="3">3 - Reactive (High Fluctuation)</option>
-          <option value="4">4 - Volatile / Meltdown Prone</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Starting Temper (0 - 100)</label>
-        <input type="number" class="form-input" id="profStartingTemper" min="0" max="100" />
-      </div>
-      <div class="form-group">
-        <label class="form-label">Irritations (Comma-separated Triggers)</label>
-        <input type="text" class="form-input" id="profIrritations" placeholder="bloat, corporate boilerplate, slow loops" />
-      </div>
-      <div class="form-group">
-        <label class="form-label">Pleasures (Comma-separated Triggers)</label>
-        <input type="text" class="form-input" id="profPleasures" placeholder="clean code, atomic commits, elegance" />
-      </div>
-      <div class="form-group">
-        <label class="form-label">Persona & Voice Description</label>
-        <textarea class="form-textarea" id="profPersona" rows="3"></textarea>
-      </div>
-      <div class="form-group">
-        <label class="form-label">System Instruction Baseline</label>
-        <textarea class="form-textarea" id="profInstruction" rows="4"></textarea>
+    <!-- Profiles View (Selection & Editing) -->
+    <div class="view-profiles" id="viewProfiles">
+      <!-- Profile Selection Catalog -->
+      <div class="profile-selection-card">
+        <div class="profile-selection-header">
+          <div class="profile-selection-title">
+            <span>Available Profiles</span>
+            <span class="profiles-count" id="profilesCount">0</span>
+          </div>
+          <button class="btn-new-profile" onclick="openProfileEditorModal(null)">+ New Profile</button>
+        </div>
+        <div class="profiles-grid" id="profileList"></div>
       </div>
     </div>
-    <div class="modal-foot">
-      <button class="btn-secondary" onclick="closeProfileModal()">Cancel</button>
-      <button class="btn-primary" onclick="saveProfileData()">Save 105 Profile</button>
+
+    <!-- Full-Screen Profile Editor Overlay -->
+    <div class="profile-editor-overlay" id="profileEditorOverlay" style="display: none;">
+      <div class="profile-editor-modal" id="profileEditorCard">
+        <div class="profile-editor-modal-header">
+          <div class="profile-editor-modal-title">
+            <span class="wordmark-dot"></span>
+            <span id="editorTitle">Edit 105 Profile</span>
+          </div>
+          <button class="modal-close-btn" id="closeProfileEditorBtn" onclick="closeProfileEditorModal()" title="Close Editor" aria-label="Close Editor">✕</button>
+        </div>
+        <div class="profile-editor-modal-body">
+          <div class="form-group">
+            <label class="form-label">Profile Name</label>
+            <input type="text" class="form-input" id="profName" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Archetype</label>
+            <input type="text" class="form-input" id="profArchetype" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Job Role</label>
+            <select class="form-select" id="profJob">
+              <option value="Chat">Chat</option>
+              <option value="Author">Author</option>
+              <option value="Auditor">Auditor</option>
+              <option value="Architect">Architect</option>
+              <option value="Systems_Engineer">Systems_Engineer</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Avatar Emoji / Icon</label>
+            <input type="text" class="form-input" id="profAvatar" maxlength="4" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Stability Rating (1=Zen, 4=Volatile)</label>
+            <select class="form-select" id="profStability">
+              <option value="1">1 - Zen / Stable (Low Delta)</option>
+              <option value="2">2 - Balanced (Standard)</option>
+              <option value="3">3 - Reactive (High Fluctuation)</option>
+              <option value="4">4 - Volatile / Meltdown Prone</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Starting Temper (0 - 100)</label>
+            <input type="number" class="form-input" id="profStartingTemper" min="0" max="100" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Irritations (Comma-separated Triggers)</label>
+            <input type="text" class="form-input" id="profIrritations" placeholder="bloat, corporate boilerplate, slow loops" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Pleasures (Comma-separated Triggers)</label>
+            <input type="text" class="form-input" id="profPleasures" placeholder="clean code, atomic commits, elegance" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Persona &amp; Voice Description</label>
+            <textarea class="form-textarea" id="profPersona" rows="3"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">System Instruction Baseline</label>
+            <textarea class="form-textarea" id="profInstruction" rows="4"></textarea>
+          </div>
+        </div>
+        <div class="profile-editor-modal-footer">
+          <div class="settings-message" id="profileEditorStatus"></div>
+          <div class="settings-toolbar end">
+            <button class="btn-secondary" onclick="closeProfileEditorModal()">Cancel</button>
+            <button class="btn-primary" onclick="saveProfileData()">Save 105 Profile</button>
+          </div>
+        </div>
+      </div>
     </div>
-  </div>
+
+    <!-- Full-Screen Tri-Tab Attachments & Context Bubble Overlay -->
+    <div class="attach-overlay" id="urlDrawer" style="display: none;">
+      <div class="attach-modal" id="attachModalCard">
+        <div class="attach-modal-header">
+          <div class="attach-modal-title">
+            <span class="wordmark-dot"></span>
+            <span>Attachments &amp; Context Bubble</span>
+          </div>
+          <button class="modal-close-btn" id="closeAttachOverlayBtn" onclick="toggleUrlDrawer()" title="Close Overlay" aria-label="Close">✕</button>
+        </div>
+
+        <!-- Top Tri-Tab Switcher -->
+        <div class="attach-tabs" role="tablist">
+          <button class="attach-tab active" id="tabBtnAttachments" onclick="switchAttachTab('attachments')" role="tab" aria-selected="true">
+            <span>Attachment Imports</span>
+            <span class="attach-tab-count" id="tabCountAttachments">0</span>
+          </button>
+          <button class="attach-tab" id="tabBtnContext" onclick="switchAttachTab('context')" role="tab" aria-selected="false">
+            <span>Context Imports</span>
+            <span class="attach-tab-count" id="tabCountContext">0</span>
+          </button>
+          <button class="attach-tab" id="tabBtnUrl" onclick="switchAttachTab('url')" role="tab" aria-selected="false">
+            <span>URL Imports</span>
+            <span class="attach-tab-count" id="tabCountUrl">0</span>
+          </button>
+        </div>
+
+        <div class="attach-modal-body">
+          <!-- TAB 1: Attachment Imports (Active Working Files, Auto-Unchecked on Send) -->
+          <div class="attach-tab-pane active" id="paneAttachments">
+            <div class="settings-toolbar">
+              <label class="btn-primary" for="attachmentFileInput" style="display:inline-flex;align-items:center;gap:6px;">
+                <span>+ Import Files</span>
+              </label>
+              <input type="file" id="attachmentFileInput" multiple hidden onchange="importAttachmentFiles(this)" />
+              <button class="btn-secondary" onclick="toggleInlineComposer('inlineAttachmentComposer')">+ Paste Text File</button>
+            </div>
+
+            <div class="inline-composer-box" id="inlineAttachmentComposer">
+              <div class="form-group">
+                <label class="form-label" for="inlineAttachFilename">Filename</label>
+                <input type="text" class="form-input" id="inlineAttachFilename" placeholder="script.py or notes.md" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="inlineAttachContent">File Content</label>
+                <textarea class="form-textarea" id="inlineAttachContent" rows="4" placeholder="Paste file content for modification..."></textarea>
+              </div>
+              <div class="settings-toolbar end">
+                <button class="btn-secondary" onclick="toggleInlineComposer('inlineAttachmentComposer')">Cancel</button>
+                <button class="btn-primary" onclick="createInlineAttachment()">Add Attachment</button>
+              </div>
+            </div>
+
+            <div class="file-checklist" id="attachmentFilesList">
+              <div class="file-checklist-empty">No attachment files imported yet.</div>
+            </div>
+
+            <div class="settings-note">
+              <strong>Working Modification Sessions:</strong> Imported files are checked by default and sent with your next prompt. On send, checked attachments are automatically unchecked until checked again. The AI can edit and return updated files inside structured <code>&lt;file_modification filename="..."&gt;</code> blocks.
+            </div>
+            <div class="settings-message" id="attachmentTabStatus"></div>
+          </div>
+
+          <!-- TAB 2: Context Imports (Persistent BEJSON 105 State, Periodic Turn Injection, Silent Absorption) -->
+          <div class="attach-tab-pane" id="paneContext">
+            <div class="bubble-counter-bar" id="contextBubbleStatusBar">
+              <div class="bubble-counter-stats">
+                <span class="bubble-stat-pill highlight" id="bubbleTurnCounterPill">Turn: 0</span>
+                <span class="bubble-stat-pill" id="bubbleNextInjectPill">Next Rebuild: 7 turns</span>
+              </div>
+              <div class="bubble-freq-control">
+                <label class="form-label" for="contextFreqInput" style="margin:0;">Every</label>
+                <input type="number" class="bubble-freq-input" id="contextFreqInput" min="1" max="1000" value="7" />
+                <span class="form-label" style="margin:0;">Turns</span>
+                <button class="btn-secondary" style="padding:4px 10px;" onclick="saveContextFrequency()">Save</button>
+              </div>
+            </div>
+
+            <div class="settings-toolbar">
+              <label class="btn-primary" for="contextFileInput" style="display:inline-flex;align-items:center;gap:6px;">
+                <span>+ Import Context Files</span>
+              </label>
+              <input type="file" id="contextFileInput" multiple hidden onchange="importContextFiles(this)" />
+              <button class="btn-secondary" onclick="toggleInlineComposer('inlineContextComposer')">+ Paste Context Note</button>
+            </div>
+
+            <div class="inline-composer-box" id="inlineContextComposer">
+              <div class="form-group">
+                <label class="form-label" for="inlineContextFilename">Context Name</label>
+                <input type="text" class="form-input" id="inlineContextFilename" placeholder="domain_reference.md" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="inlineContextContent">Reference Content</label>
+                <textarea class="form-textarea" id="inlineContextContent" rows="4" placeholder="Paste background reference material..."></textarea>
+              </div>
+              <div class="settings-toolbar end">
+                <button class="btn-secondary" onclick="toggleInlineComposer('inlineContextComposer')">Cancel</button>
+                <button class="btn-primary" onclick="createInlineContextFile()">Add Context File</button>
+              </div>
+            </div>
+
+            <div class="file-checklist" id="contextFilesList">
+              <div class="file-checklist-empty">No persistent context files imported yet.</div>
+            </div>
+
+            <div class="settings-note">
+              <strong>Silent Background Knowledge (BEJSON 105 Context Bubble):</strong> Backed by persistent state (<code>context_files.105a.bejson</code>). Checked context files remain active across turns and rebuild into the Context Bubble every <em>X</em> turns (default 7). The AI is instructed to study and learn from them silently and never mention, cite, copy, or source them.
+            </div>
+            <div class="settings-message" id="contextTabStatus"></div>
+          </div>
+
+          <!-- TAB 3: URL Imports (Web URL Fetch & Inject) -->
+          <div class="attach-tab-pane" id="paneUrl">
+            <div class="form-group">
+              <label class="form-label" for="urlInput">Target Web URL</label>
+              <div class="url-input-row">
+                <input type="url" class="form-input" id="urlInput" placeholder="https://example.com/article" />
+                <button class="url-fetch-btn btn-primary" onclick="fetchUrlContext()">Fetch &amp; Inject</button>
+              </div>
+            </div>
+            <div class="settings-note">
+              Fetches and sanitizes readable text content from the target URL and injects it into the active turn's Context Bubble URL allotment.
+            </div>
+            <div class="settings-message" id="urlDrawerStatus"></div>
+          </div>
+        </div>
+
+        <div class="attach-modal-footer">
+          <div class="settings-toolbar end">
+            <button class="btn-secondary" onclick="toggleUrlDrawer()">Done</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tools View (Available Tools in Tools/ folder) -->
+    <div class="view-tools" id="viewTools">
+      <div class="profile-selection-card">
+        <div class="profile-selection-header">
+          <div class="profile-selection-title">
+            <span>Available Tools</span>
+            <span class="profiles-count" id="toolsCount">0</span>
+          </div>
+          <button class="btn-new-profile" onclick="loadTools()">Refresh Tools</button>
+        </div>
+        <div class="profiles-grid" id="toolsList"></div>
+      </div>
+    </div>
+
+    <!-- History View (Blank for now) -->
+    <div class="view-history" id="viewHistory"></div>
+
+    <!-- Settings View (Secure Environment & Model) -->
+    <div class="view-settings" id="viewSettings">
+      <details class="settings-card" open id="secureEnvCard">
+        <summary><span>Secure Environment</span><span class="status-badge warn" id="secureEnvBadge">Checking</span></summary>
+        <div class="settings-card-body">
+          <div class="settings-note" id="secureEnvSource">Source: checking</div>
+          <div class="settings-note" id="secureEnvPath">Path: none</div>
+          <div class="settings-note" id="secureEnvCounts"></div>
+          <div class="form-group">
+            <label class="form-label" for="secureEnvPathInput">Secureenv File Path</label>
+            <input type="text" class="form-input" id="secureEnvPathInput" placeholder="/path/to/secureenv_file.json" autocomplete="off" spellcheck="false" />
+          </div>
+          <div class="settings-toolbar">
+            <button class="btn-primary" onclick="useSecureEnvPath()">Use Path</button>
+            <label class="btn-secondary" for="secureEnvFileInput">Import File</label>
+            <input type="file" id="secureEnvFileInput" accept=".json,.bejson,.env,.txt,application/json,text/plain" hidden onchange="importSecureEnvFile(this)" />
+            <button class="btn-secondary" onclick="resetSecureEnv()">Use Default</button>
+          </div>
+          <div class="settings-message" id="secureEnvMessage"></div>
+          <div class="settings-note">Default: looks for .env/secure/secureenv_file.json in the folders above this project. Use Path remembers a location. Import File keeps keys in memory only and is cleared when the server restarts. Key values are never shown.</div>
+        </div>
+      </details>
+
+      <details class="settings-card" open id="modelConfigCard">
+        <summary><span>Active Model</span><span class="status-badge ok">Configured</span></summary>
+        <div class="settings-card-body">
+          <div class="form-group">
+            <label class="form-label" for="modelSelect">Select Model</label>
+            <select class="form-select" id="modelSelect"></select>
+          </div>
+          <div class="settings-note">Active AI model dispatched for chat turns.</div>
+        </div>
+      </details>
+    </div>
+  </main>
 </div>
 
 <script>
 let profilesCatalog = [];
+let toolsCatalog = [];
+let activeToolName = "";
+let activeSessionId = "session-" + Date.now();
 let activeProfileData = null;
 let activeTemper = 0;
 let attachedUrlContext = "";
+let attachedUrlLabel = "";
+let attachmentsList = [];
+let contextFilesList = [];
+let contextBubbleState = { turn: 0, turns_since_rebuild: 0, turns_until_rebuild: 7, rebuild_interval: 7 };
+let chatHistory = [];
+let activeAttachTab = 'attachments';
 let isSending = false;
+let currentView = 'chat';
+let profileEditorFilled = false;
+let editingProfileFilename = null;
 
 async function init() {
   await loadModels();
   await loadProfiles();
+  await loadTools();
+  await loadContextBubbleStatus();
+}
+
+async function loadTools() {
+  try {
+    const res = await fetch('/api/tools');
+    const data = await res.json();
+    toolsCatalog = data.tools || [];
+    const countEl = document.getElementById('toolsCount');
+    if (countEl) countEl.textContent = toolsCatalog.length;
+    renderToolsList();
+    renderToolbarChips();
+  } catch(e) {
+    console.error('Failed to load tools:', e);
+  }
+}
+
+function renderToolsList() {
+  const container = document.getElementById('toolsList');
+  if (!container) return;
+  container.innerHTML = '';
+  if (!toolsCatalog.length) {
+    container.innerHTML = '<div class="file-checklist-empty">No tools found in Tools/ folder.</div>';
+    return;
+  }
+  toolsCatalog.forEach(t => {
+    const isActive = activeToolName === t.name;
+    const card = document.createElement('div');
+    card.className = 'tool-card' + (isActive ? ' active' : '');
+    card.innerHTML = `
+      <div class="tool-card-top">
+        <span class="tool-card-name">${escapeHtml(t.name)}</span>
+        <span class="p-job-badge">${t.has_system_instruction ? 'Direct / Interactions' : 'Function'}</span>
+      </div>
+      <div class="tool-card-desc">${escapeHtml(t.description || '')}</div>
+      <div class="tool-card-actions">
+        <button class="btn-card-edit" onclick="selectActiveTool('${escapeHtml(t.name)}')">
+          ${isActive ? 'Active (Click to Clear)' : 'Use Tool'}
+        </button>
+        <label class="file-check-label" style="font-family:var(--mono);font-size:.66rem;">
+          <input type="checkbox" class="file-check-input" ${t.enabled ? 'checked' : ''} onchange="toggleToolEnabled('${escapeHtml(t.name)}', this.checked)" />
+          <span>Auto-Call</span>
+        </label>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function selectActiveTool(toolName) {
+  activeToolName = (activeToolName === toolName) ? '' : toolName;
+  renderToolsList();
+  renderToolbarChips();
+}
+
+async function toggleToolEnabled(toolName, enabled) {
+  try {
+    const res = await fetch('/api/tools/toggle', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: toolName, enabled: Boolean(enabled) })
+    });
+    const data = await res.json();
+    if (res.ok && data.tools) {
+      toolsCatalog = data.tools;
+      renderToolsList();
+    }
+  } catch(e) {
+    console.error('Failed to toggle tool:', e);
+  }
 }
 
 async function loadModels() {
@@ -569,13 +1027,17 @@ async function loadModels() {
     const data = await res.json();
     const sel = document.getElementById('modelSelect');
     sel.innerHTML = '';
+    const defaultModel = data.default || 'gemini-3.8-flash';
     (data.models || []).forEach(m => {
       const opt = document.createElement('option');
       opt.value = m;
       opt.textContent = m;
-      if (m.includes('flash')) opt.selected = true;
+      if (m === defaultModel) opt.selected = true;
       sel.appendChild(opt);
     });
+    if (!sel.value && sel.options.length > 0) {
+      sel.selectedIndex = 0;
+    }
   } catch(e) {
     console.error('Failed to load models:', e);
   }
@@ -612,6 +1074,7 @@ function renderProfileCards() {
         </div>
         <div class="p-arch">${escapeHtml(p.archetype || '')}</div>
       </div>
+      <button class="btn-card-edit" onclick="event.stopPropagation(); openProfileEditorModal('${escapeHtml(p.filename)}')" title="Edit Profile Details">Edit</button>
     `;
     container.appendChild(card);
   });
@@ -640,6 +1103,7 @@ async function selectProfile(filename) {
     updateTemperUI(activeTemper, doc.State_Title || getTemperTitle(activeTemper));
 
     renderProfileCards();
+    if (currentView === 'profiles') fillProfileEditor(doc); else profileEditorFilled = false;
     if (window.innerWidth <= 768) closeSidebar();
   } catch(e) {
     console.error('Error selecting profile:', e);
@@ -661,20 +1125,446 @@ function updateTemperUI(temper, stateTitle) {
 function toggleSidebar() {
   const sidebar = document.getElementById('sidebar');
   const backdrop = document.getElementById('sidebarBackdrop');
-  const isOpen = sidebar.classList.toggle('open');
-  if (backdrop) backdrop.classList.toggle('open', isOpen);
+  if (window.innerWidth <= 768) {
+    const isOpen = sidebar.classList.toggle('open');
+    if (backdrop) backdrop.classList.toggle('open', isOpen);
+  } else {
+    sidebar.classList.toggle('collapsed');
+  }
 }
 
 function closeSidebar() {
   const sidebar = document.getElementById('sidebar');
   const backdrop = document.getElementById('sidebarBackdrop');
-  sidebar.classList.remove('open');
-  if (backdrop) backdrop.classList.remove('open');
+  if (window.innerWidth <= 768) {
+    sidebar.classList.remove('open');
+    if (backdrop) backdrop.classList.remove('open');
+  } else {
+    sidebar.classList.add('collapsed');
+  }
 }
 
-function toggleUrlDrawer() {
+/* ── Tri-Tab Attachments & Context Bubble Overlay ── */
+
+function switchAttachTab(tabName) {
+  activeAttachTab = tabName;
+  const tabs = {
+    attachments: { btn: 'tabBtnAttachments', pane: 'paneAttachments' },
+    context: { btn: 'tabBtnContext', pane: 'paneContext' },
+    url: { btn: 'tabBtnUrl', pane: 'paneUrl' }
+  };
+  Object.entries(tabs).forEach(([key, ids]) => {
+    const btnEl = document.getElementById(ids.btn);
+    const paneEl = document.getElementById(ids.pane);
+    const isActive = key === tabName;
+    if (btnEl) {
+      btnEl.classList.toggle('active', isActive);
+      btnEl.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    }
+    if (paneEl) {
+      paneEl.classList.toggle('active', isActive);
+    }
+  });
+}
+
+function toggleInlineComposer(composerId) {
+  const box = document.getElementById(composerId);
+  if (box) box.classList.toggle('open');
+}
+
+async function openAttachOverlayModal(initialTab) {
   const drawer = document.getElementById('urlDrawer');
-  drawer.style.display = (drawer.style.display === 'flex') ? 'none' : 'flex';
+  drawer.style.display = 'flex';
+  setMessage('urlDrawerStatus', '', false);
+  setMessage('attachmentTabStatus', '', false);
+  setMessage('contextTabStatus', '', false);
+  if (initialTab) switchAttachTab(initialTab);
+  await loadContextBubbleStatus();
+}
+
+function closeAttachOverlayModal() {
+  const drawer = document.getElementById('urlDrawer');
+  drawer.style.display = 'none';
+  setMessage('urlDrawerStatus', '', false);
+  setMessage('attachmentTabStatus', '', false);
+  setMessage('contextTabStatus', '', false);
+}
+
+function toggleUrlDrawer(initialTab) {
+  const drawer = document.getElementById('urlDrawer');
+  if (drawer.style.display === 'flex') {
+    closeAttachOverlayModal();
+  } else {
+    openAttachOverlayModal(initialTab);
+  }
+}
+
+async function loadContextBubbleStatus() {
+  try {
+    const res = await fetch('/api/context_bubble/status');
+    const data = await res.json();
+    if (res.ok && data) {
+      attachmentsList = data.attachments || [];
+      contextFilesList = data.context_files || [];
+      if (data.context_bubble) {
+        contextBubbleState = data.context_bubble;
+      }
+      if (data.context_injection_frequency) {
+        const freqInput = document.getElementById('contextFreqInput');
+        if (freqInput) freqInput.value = data.context_injection_frequency;
+      }
+      renderAttachmentsChecklist();
+      renderContextFilesChecklist();
+      renderBubbleTurnState();
+      renderToolbarChips();
+    }
+  } catch(e) {
+    console.error('Failed to load Context Bubble status:', e);
+  }
+}
+
+function renderBubbleTurnState() {
+  const turnPill = document.getElementById('bubbleTurnCounterPill');
+  const nextPill = document.getElementById('bubbleNextInjectPill');
+  const turn = contextBubbleState.turn || 0;
+  const interval = contextBubbleState.rebuild_interval || 7;
+  const until = (contextBubbleState.turns_until_rebuild !== undefined) ? contextBubbleState.turns_until_rebuild : interval;
+  if (turnPill) turnPill.textContent = `Turn: ${turn}`;
+  if (nextPill) {
+    nextPill.textContent = until === 0 ? `Next Turn: Rebuild Active` : `Next Rebuild: ${until} turn${until === 1 ? '' : 's'} (every ${interval})`;
+  }
+}
+
+function renderAttachmentsChecklist() {
+  const container = document.getElementById('attachmentFilesList');
+  const countBadge = document.getElementById('tabCountAttachments');
+  const checkedCount = attachmentsList.filter(f => f.checked || f.enabled).length;
+  if (countBadge) countBadge.textContent = `${checkedCount}/${attachmentsList.length}`;
+  if (!container) return;
+  if (!attachmentsList.length) {
+    container.innerHTML = '<div class="file-checklist-empty">No attachment files imported yet.</div>';
+    return;
+  }
+  container.innerHTML = attachmentsList.map(f => {
+    const isChecked = Boolean(f.checked !== undefined ? f.checked : f.enabled);
+    const kb = Math.max(0.1, (f.char_count || 0) / 1024).toFixed(1);
+    return `
+      <div class="file-check-row ${isChecked ? 'checked' : ''}">
+        <label class="file-check-label">
+          <input type="checkbox" class="file-check-input" ${isChecked ? 'checked' : ''} onchange="toggleAttachmentCheck('${escapeHtml(f.file_id)}', this.checked)" />
+          <span class="file-check-name" title="${escapeHtml(f.filename)}">${escapeHtml(f.filename)}</span>
+        </label>
+        <span class="file-check-meta">${kb} KB</span>
+        <button class="file-check-del" onclick="deleteAttachmentFile('${escapeHtml(f.file_id)}')" title="Remove Attachment">✕</button>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderContextFilesChecklist() {
+  const container = document.getElementById('contextFilesList');
+  const countBadge = document.getElementById('tabCountContext');
+  const enabledCount = contextFilesList.filter(f => f.enabled).length;
+  if (countBadge) countBadge.textContent = `${enabledCount}/${contextFilesList.length}`;
+  if (!container) return;
+  if (!contextFilesList.length) {
+    container.innerHTML = '<div class="file-checklist-empty">No persistent context files imported yet.</div>';
+    return;
+  }
+  container.innerHTML = contextFilesList.map(f => {
+    const isEnabled = Boolean(f.enabled);
+    const kb = Math.max(0.1, (f.char_count || 0) / 1024).toFixed(1);
+    return `
+      <div class="file-check-row ${isEnabled ? 'checked' : ''}">
+        <label class="file-check-label">
+          <input type="checkbox" class="file-check-input" ${isEnabled ? 'checked' : ''} onchange="toggleContextFileCheck('${escapeHtml(f.file_id)}', this.checked)" />
+          <span class="file-check-name" title="${escapeHtml(f.filename)}">${escapeHtml(f.filename)}</span>
+        </label>
+        <span class="file-check-meta">${kb} KB</span>
+        <button class="file-check-del" onclick="deleteContextFile('${escapeHtml(f.file_id)}')" title="Delete Context File">✕</button>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderToolbarChips() {
+  const chipsContainer = document.getElementById('urlChipsContainer');
+  const urlCountBadge = document.getElementById('tabCountUrl');
+  if (urlCountBadge) urlCountBadge.textContent = attachedUrlContext ? '1' : '0';
+  if (!chipsContainer) return;
+
+  const chips = [];
+  const checkedAttachments = attachmentsList.filter(f => f.checked !== undefined ? f.checked : f.enabled);
+  const enabledContexts = contextFilesList.filter(f => f.enabled);
+
+  checkedAttachments.forEach(f => {
+    chips.push(`
+      <span class="url-chip" title="Active Turn Attachment (auto-unchecks on send)">
+        📄 ${escapeHtml(f.filename.slice(0, 24))}
+        <span class="url-chip-remove" onclick="toggleAttachmentCheck('${escapeHtml(f.file_id)}', false)">×</span>
+      </span>
+    `);
+  });
+
+  if (enabledContexts.length > 0) {
+    const turn = contextBubbleState.turn || 0;
+    const interval = contextBubbleState.rebuild_interval || 7;
+    chips.push(`
+      <span class="url-chip" style="cursor:pointer;" onclick="openAttachOverlayModal('context')" title="Silent Persistent Context Bubble">
+        🧠 Context: ${enabledContexts.length} active · Turn ${turn} (/${interval})
+      </span>
+    `);
+  }
+
+  if (activeToolName) {
+    chips.push(`
+      <span class="url-chip" title="Active Tool">
+        🛠️ ${escapeHtml(activeToolName)}
+        <span class="url-chip-remove" onclick="selectActiveTool('${escapeHtml(activeToolName)}')">×</span>
+      </span>
+    `);
+  }
+
+  if (attachedUrlContext) {
+    chips.push(`
+      <span class="url-chip">
+        🔗 ${escapeHtml((attachedUrlLabel || 'URL').slice(0, 28))}
+        <span class="url-chip-remove" onclick="removeUrlContext()">×</span>
+      </span>
+    `);
+  }
+
+  chipsContainer.innerHTML = chips.join('');
+}
+
+async function readFilesFromInput(fileList) {
+  const results = [];
+  for (const file of Array.from(fileList || [])) {
+    const text = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error('Could not read ' + file.name));
+      reader.readAsText(file);
+    });
+    results.push({ filename: file.name, content: text });
+  }
+  return results;
+}
+
+async function importAttachmentFiles(inputEl) {
+  if (!inputEl.files || !inputEl.files.length) return;
+  try {
+    const filesPayload = await readFilesFromInput(inputEl.files);
+    const res = await fetch('/api/attachments/import', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ files: filesPayload })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      attachmentsList = data.files || [];
+      renderAttachmentsChecklist();
+      renderToolbarChips();
+      setMessage('attachmentTabStatus', `Imported ${filesPayload.length} attachment(s) (checked for next turn).`, false);
+    } else {
+      setMessage('attachmentTabStatus', data.error || 'Import failed', true);
+    }
+  } catch(e) {
+    setMessage('attachmentTabStatus', e.message, true);
+  } finally {
+    inputEl.value = '';
+  }
+}
+
+async function createInlineAttachment() {
+  const fname = document.getElementById('inlineAttachFilename').value.trim();
+  const content = document.getElementById('inlineAttachContent').value;
+  if (!fname) {
+    setMessage('attachmentTabStatus', 'Filename is required.', true);
+    return;
+  }
+  try {
+    const res = await fetch('/api/attachments/import', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ filename: fname, content: content })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      attachmentsList = data.files || [];
+      document.getElementById('inlineAttachFilename').value = '';
+      document.getElementById('inlineAttachContent').value = '';
+      document.getElementById('inlineAttachmentComposer').classList.remove('open');
+      renderAttachmentsChecklist();
+      renderToolbarChips();
+      setMessage('attachmentTabStatus', `Added '${fname}' (checked for next turn).`, false);
+    } else {
+      setMessage('attachmentTabStatus', data.error || 'Failed to add attachment', true);
+    }
+  } catch(e) {
+    setMessage('attachmentTabStatus', e.message, true);
+  }
+}
+
+async function toggleAttachmentCheck(fileId, checked) {
+  try {
+    const res = await fetch('/api/attachments/toggle', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ file_id: fileId, checked: Boolean(checked) })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      attachmentsList = data.files || [];
+      renderAttachmentsChecklist();
+      renderToolbarChips();
+    }
+  } catch(e) {
+    console.error('Error toggling attachment:', e);
+  }
+}
+
+async function deleteAttachmentFile(fileId) {
+  try {
+    const res = await fetch('/api/attachments/delete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ file_id: fileId })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      attachmentsList = data.files || [];
+      renderAttachmentsChecklist();
+      renderToolbarChips();
+    }
+  } catch(e) {
+    console.error('Error deleting attachment:', e);
+  }
+}
+
+async function importContextFiles(inputEl) {
+  if (!inputEl.files || !inputEl.files.length) return;
+  try {
+    const filesPayload = await readFilesFromInput(inputEl.files);
+    const res = await fetch('/api/context_files/import', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ files: filesPayload })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      contextFilesList = data.files || [];
+      if (data.context_bubble) contextBubbleState = data.context_bubble;
+      renderContextFilesChecklist();
+      renderBubbleTurnState();
+      renderToolbarChips();
+      setMessage('contextTabStatus', `Imported ${filesPayload.length} persistent context file(s).`, false);
+    } else {
+      setMessage('contextTabStatus', data.error || 'Import failed', true);
+    }
+  } catch(e) {
+    setMessage('contextTabStatus', e.message, true);
+  } finally {
+    inputEl.value = '';
+  }
+}
+
+async function createInlineContextFile() {
+  const fname = document.getElementById('inlineContextFilename').value.trim();
+  const content = document.getElementById('inlineContextContent').value;
+  if (!fname) {
+    setMessage('contextTabStatus', 'Context filename is required.', true);
+    return;
+  }
+  try {
+    const res = await fetch('/api/context_files/import', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ filename: fname, content: content })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      contextFilesList = data.files || [];
+      if (data.context_bubble) contextBubbleState = data.context_bubble;
+      document.getElementById('inlineContextFilename').value = '';
+      document.getElementById('inlineContextContent').value = '';
+      document.getElementById('inlineContextComposer').classList.remove('open');
+      renderContextFilesChecklist();
+      renderBubbleTurnState();
+      renderToolbarChips();
+      setMessage('contextTabStatus', `Added persistent context file '${fname}'.`, false);
+    } else {
+      setMessage('contextTabStatus', data.error || 'Failed to add context file', true);
+    }
+  } catch(e) {
+    setMessage('contextTabStatus', e.message, true);
+  }
+}
+
+async function toggleContextFileCheck(fileId, enabled) {
+  try {
+    const res = await fetch('/api/context_files/toggle', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ file_id: fileId, enabled: Boolean(enabled) })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      contextFilesList = data.files || [];
+      if (data.context_bubble) contextBubbleState = data.context_bubble;
+      renderContextFilesChecklist();
+      renderBubbleTurnState();
+      renderToolbarChips();
+    }
+  } catch(e) {
+    console.error('Error toggling context file:', e);
+  }
+}
+
+async function deleteContextFile(fileId) {
+  try {
+    const res = await fetch('/api/context_files/delete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ file_id: fileId })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      contextFilesList = data.files || [];
+      if (data.context_bubble) contextBubbleState = data.context_bubble;
+      renderContextFilesChecklist();
+      renderBubbleTurnState();
+      renderToolbarChips();
+    }
+  } catch(e) {
+    console.error('Error deleting context file:', e);
+  }
+}
+
+async function saveContextFrequency() {
+  const freqVal = parseInt(document.getElementById('contextFreqInput').value);
+  if (!freqVal || freqVal < 1) {
+    setMessage('contextTabStatus', 'Turn interval must be at least 1.', true);
+    return;
+  }
+  try {
+    const res = await fetch('/api/context_bubble/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ context_injection_frequency: freqVal })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      if (data.context_bubble) contextBubbleState = data.context_bubble;
+      renderBubbleTurnState();
+      renderToolbarChips();
+      setMessage('contextTabStatus', `Context Bubble rebuild frequency set to every ${freqVal} turn(s).`, false);
+    } else {
+      setMessage('contextTabStatus', data.error || 'Failed to update frequency', true);
+    }
+  } catch(e) {
+    setMessage('contextTabStatus', e.message, true);
+  }
 }
 
 async function fetchUrlContext() {
@@ -691,31 +1581,38 @@ async function fetchUrlContext() {
     const d = await res.json();
     if (d.text) {
       attachedUrlContext = d.text;
-      const chips = document.getElementById('urlChipsContainer');
-      chips.innerHTML = `
-        <span class="url-chip">
-          🔗 ${escapeHtml(url.slice(0, 36))}...
-          <span class="url-chip-remove" onclick="removeUrlContext()">×</span>
-        </span>
-      `;
+      attachedUrlLabel = url;
+      renderToolbarChips();
       btn.textContent = 'Injected!';
-      setTimeout(() => { toggleUrlDrawer(); btn.textContent = 'Fetch & Inject'; }, 800);
+      setMessage('urlDrawerStatus', 'URL context fetched and queued for Context Bubble.', false);
+      setTimeout(() => {
+        btn.textContent = 'Fetch & Inject';
+      }, 900);
     } else {
-      alert('Failed to extract text from URL: ' + (d.error || 'Empty content'));
+      setMessage('urlDrawerStatus', 'Failed to extract text from URL: ' + (d.error || 'Empty content'), true);
       btn.textContent = 'Fetch & Inject';
     }
   } catch(e) {
-    alert('Error fetching URL: ' + e.message);
+    setMessage('urlDrawerStatus', 'Error fetching URL: ' + e.message, true);
     btn.textContent = 'Fetch & Inject';
   }
 }
 
 function removeUrlContext() {
   attachedUrlContext = '';
-  document.getElementById('urlChipsContainer').innerHTML = '';
+  attachedUrlLabel = '';
+  renderToolbarChips();
 }
 
 function clearChat() {
+  chatHistory = [];
+  const prevSession = activeSessionId;
+  activeSessionId = "session-" + Date.now();
+  fetch('/api/chat/clear', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ session_id: prevSession })
+  }).catch(() => {});
   const container = document.getElementById('messagesContainer');
   container.innerHTML = `
     <div class="welcome-hero" id="welcomeHero">
@@ -739,13 +1636,13 @@ function handleKey(e) {
 }
 
 async function sendMessage() {
+  const welcome = document.getElementById('welcomeHero');
+  if (welcome) welcome.remove();
+
   if (isSending) return;
   const input = document.getElementById('chatInput');
   const prompt = input.value.trim();
   if (!prompt) return;
-
-  const welcome = document.getElementById('welcomeHero');
-  if (welcome) welcome.remove();
 
   // Append User Bubble
   appendUserMessage(prompt);
@@ -757,6 +1654,7 @@ async function sendMessage() {
 
   const model = document.getElementById('modelSelect').value;
   const assistantMsgId = appendAssistantSkeleton();
+  const priorHistory = chatHistory.slice(-40);
 
   try {
     const res = await fetch('/api/chat', {
@@ -765,21 +1663,40 @@ async function sendMessage() {
       body: JSON.stringify({
         prompt: prompt,
         model: model,
+        session_id: activeSessionId,
+        active_tool: activeToolName || null,
         profile_filename: activeProfileData ? activeProfileData._filename : null,
         current_temper: activeTemper,
         url_context: attachedUrlContext,
+        history: priorHistory
       })
     });
 
-    const data = await res.json();
-    if (res.ok) {
+    let data;
+    try {
+      data = await res.json();
+    } catch(_parseErr) {
+      data = { error: `Server error (${res.status})` };
+    }
+    if (res.ok && data) {
+      chatHistory.push({ role: 'user', content: prompt });
+      chatHistory.push({ role: 'assistant', content: data.text || '' });
       if (data.telemetry) {
         activeTemper = data.telemetry.temper;
         updateTemperUI(activeTemper, data.telemetry.state_title);
       }
+      if (data.context_bubble) {
+        contextBubbleState = data.context_bubble;
+        renderBubbleTurnState();
+      }
+      if (Array.isArray(data.attachments)) {
+        attachmentsList = data.attachments;
+        renderAttachmentsChecklist();
+      }
+      renderToolbarChips();
       replaceAssistantMessage(assistantMsgId, data);
     } else {
-      replaceAssistantError(assistantMsgId, data.error || 'Error dispatching chat request.');
+      replaceAssistantError(assistantMsgId, ((data && data.error) || 'Error dispatching chat request.') + ((data && data.hint) ? ' ' + data.hint : ''));
     }
   } catch(e) {
     replaceAssistantError(assistantMsgId, 'Network error: ' + e.message);
@@ -829,6 +1746,8 @@ function replaceAssistantMessage(msgId, data) {
 
   const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   const telemetry = data.telemetry || {};
+  const bubbleInfo = data.context_bubble || {};
+  const bubbleBadge = bubbleInfo.turn ? ` · <span>[Turn ${bubbleInfo.turn}${bubbleInfo.rebuilt ? ' · Bubble Rebuilt' : ''}]</span>` : '';
   const renderedHtml = data.rendered_output || `<p class="chat-p">${escapeHtml(data.text || '')}</p>`;
 
   row.innerHTML = `
@@ -836,6 +1755,7 @@ function replaceAssistantMessage(msgId, data) {
       <span>${escapeHtml(telemetry.name || (activeProfileData ? activeProfileData.Name : 'Assistant'))}</span>
       · <span>${now}</span>
       ${telemetry.state_title ? ` · <span>[${escapeHtml(telemetry.state_title)}]</span>` : ''}
+      ${bubbleBadge}
     </div>
     <div class="msg-bubble">
       <div class="rendered-content">${renderedHtml}</div>
@@ -866,10 +1786,157 @@ function copyCode(btn) {
   });
 }
 
-function openProfileModal(profile) {
-  const modal = document.getElementById('profileModal');
+function downloadModifiedFile(btn) {
+  const card = btn.closest('.file-mod-card');
+  if (!card) return;
+  const filename = card.dataset.filename || 'modified_file.txt';
+  const codeEl = card.querySelector('.code-pre code');
+  const content = codeEl ? codeEl.innerText : '';
+  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+async function applyModifiedAttachment(btn) {
+  const card = btn.closest('.file-mod-card');
+  if (!card) return;
+  const filename = card.dataset.filename || 'modified_file.txt';
+  const codeEl = card.querySelector('.code-pre code');
+  const content = codeEl ? codeEl.innerText : '';
+  try {
+    const res = await fetch('/api/attachments/update', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ filename: filename, content: content })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      attachmentsList = data.files || [];
+      renderAttachmentsChecklist();
+      renderToolbarChips();
+      const orig = btn.innerHTML;
+      btn.innerHTML = '✓ Applied!';
+      setTimeout(() => { btn.innerHTML = orig; }, 1800);
+    }
+  } catch(e) {
+    console.error('Failed to apply modified attachment:', e);
+  }
+}
+
+function showView(viewName) {
+  currentView = viewName;
+  document.getElementById('viewChat').style.display = viewName === 'chat' ? 'flex' : 'none';
+  document.getElementById('viewProfiles').style.display = viewName === 'profiles' ? 'flex' : 'none';
+  const toolsEl = document.getElementById('viewTools');
+  if (toolsEl) toolsEl.style.display = viewName === 'tools' ? 'flex' : 'none';
+  const historyEl = document.getElementById('viewHistory');
+  if (historyEl) historyEl.style.display = viewName === 'history' ? 'flex' : 'none';
+  document.getElementById('viewSettings').style.display = viewName === 'settings' ? 'flex' : 'none';
+  document.querySelectorAll('.view-tab').forEach(tab => tab.classList.toggle('active', tab.dataset.view === viewName));
+  if (viewName === 'settings') {
+    loadSecureEnvStatus();
+  }
+  if (viewName === 'profiles') {
+    if (!profileEditorFilled) fillProfileEditor(activeProfileData);
+  }
+  if (viewName === 'tools') {
+    loadTools();
+  }
+}
+
+function setMessage(elementId, text, isError) {
+  const el = document.getElementById(elementId);
+  el.textContent = text || '';
+  el.classList.toggle('error', Boolean(isError));
+}
+
+function renderSecureEnvStatus(status) {
+  const badge = document.getElementById('secureEnvBadge');
+  badge.textContent = status.ready ? 'Keys loaded' : 'No keys';
+  badge.className = 'status-badge ' + (status.ready ? 'ok' : 'warn');
+  document.getElementById('secureEnvSource').textContent = 'Source: ' + status.source + (status.in_memory ? ' (memory only)' : '');
+  document.getElementById('secureEnvPath').textContent = 'Path: ' + (status.path || 'none');
+  const counts = status.provider_key_counts || {};
+  document.getElementById('secureEnvCounts').textContent = Object.entries(counts)
+    .map(([provider, count]) => provider + ': ' + count + (count === 1 ? ' key' : ' keys')).join(' · ');
+  if (status.path && !document.getElementById('secureEnvPathInput').value) {
+    document.getElementById('secureEnvPathInput').value = status.path;
+  }
+}
+
+async function loadSecureEnvStatus() {
+  try {
+    const res = await fetch('/api/secureenv/status');
+    renderSecureEnvStatus(await res.json());
+  } catch(e) {
+    setMessage('secureEnvMessage', 'Could not read status: ' + e.message, true);
+  }
+}
+
+async function postSecureEnv(url, payload) {
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload || {})
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setMessage('secureEnvMessage', data.error || 'Request failed', true);
+      return false;
+    }
+    renderSecureEnvStatus(data);
+    return true;
+  } catch(e) {
+    setMessage('secureEnvMessage', 'Network error: ' + e.message, true);
+    return false;
+  }
+}
+
+async function useSecureEnvPath() {
+  const pathText = document.getElementById('secureEnvPathInput').value.trim();
+  if (await postSecureEnv('/api/secureenv/path', { path: pathText })) {
+    setMessage('secureEnvMessage', 'Path saved and keys loaded.', false);
+  }
+}
+
+async function resetSecureEnv() {
+  if (await postSecureEnv('/api/secureenv/reset', {})) {
+    document.getElementById('secureEnvPathInput').value = '';
+    await loadSecureEnvStatus();
+    setMessage('secureEnvMessage', 'Reset to default location.', false);
+  }
+}
+
+function importSecureEnvFile(inputElement) {
+  const chosenFile = inputElement.files && inputElement.files[0];
+  if (!chosenFile) return;
+  if (chosenFile.size > 1000000) {
+    setMessage('secureEnvMessage', 'File is larger than 1 MB', true);
+    inputElement.value = '';
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = async () => {
+    if (await postSecureEnv('/api/secureenv/upload', { filename: chosenFile.name, content: reader.result })) {
+      setMessage('secureEnvMessage', 'File imported into memory.', false);
+    }
+    inputElement.value = '';
+  };
+  reader.onerror = () => setMessage('secureEnvMessage', 'Could not read the selected file', true);
+  reader.readAsText(chosenFile);
+}
+
+function fillProfileEditor(profile) {
   const isEdit = Boolean(profile);
-  document.getElementById('modalTitle').textContent = isEdit ? 'Edit 105 Profile' : 'New 105 Profile';
+  editingProfileFilename = isEdit ? (profile._filename || null) : null;
+  document.getElementById('editorTitle').textContent = isEdit ? 'Edit 105 Profile' : 'New 105 Profile';
 
   document.getElementById('profName').value = profile ? profile.Name : '';
   document.getElementById('profArchetype').value = profile ? profile.Archetype : '';
@@ -881,23 +1948,65 @@ function openProfileModal(profile) {
   document.getElementById('profPleasures').value = profile && profile.Pleasures ? profile.Pleasures.join(', ') : '';
   document.getElementById('profPersona').value = profile ? profile.Persona : '';
   document.getElementById('profInstruction').value = profile ? profile.System_Instruction : '';
-
-  modal.style.display = 'flex';
+  setMessage('profileEditorStatus', '', false);
+  profileEditorFilled = true;
 }
 
-function closeProfileModal() {
-  document.getElementById('profileModal').style.display = 'none';
+async function openProfileEditorModal(filename) {
+  const overlay = document.getElementById('profileEditorOverlay');
+  overlay.style.display = 'flex';
+  setMessage('profileEditorStatus', '', false);
+  if (filename) {
+    editingProfileFilename = filename;
+    document.getElementById('editorTitle').textContent = `Edit Profile · ${filename}`;
+    try {
+      const res = await fetch(`/api/profile/${encodeURIComponent(filename)}`);
+      const doc = await res.json();
+      fillProfileEditor(doc);
+    } catch(e) {
+      console.error('Failed to load profile for editing:', e);
+    }
+  } else {
+    editingProfileFilename = null;
+    document.getElementById('editorTitle').textContent = 'New 105 Profile';
+    fillProfileEditor({
+      Name: '',
+      Archetype: '',
+      Job: 'Chat',
+      Avatar_Data: '🤖',
+      Stability: 2,
+      Starting_Temper: 0,
+      Irritations: [],
+      Pleasures: [],
+      Persona: '',
+      System_Instruction: ''
+    });
+  }
+}
+
+function closeProfileEditorModal() {
+  const overlay = document.getElementById('profileEditorOverlay');
+  overlay.style.display = 'none';
+  setMessage('profileEditorStatus', '', false);
+}
+
+function openProfileEditor(profile) {
+  openProfileEditorModal(profile ? (profile._filename || profile.filename) : null);
+}
+
+function discardProfileEditor() {
+  closeProfileEditorModal();
 }
 
 async function saveProfileData() {
   const name = document.getElementById('profName').value.trim();
-  if (!name) { alert('Profile name is required'); return; }
+  if (!name) { setMessage('profileEditorStatus', 'Profile name is required', true); return; }
 
   const irritations = document.getElementById('profIrritations').value.split(',').map(s => s.trim()).filter(Boolean);
   const pleasures = document.getElementById('profPleasures').value.split(',').map(s => s.trim()).filter(Boolean);
 
   const payload = {
-    filename: activeProfileData ? activeProfileData._filename : `${name.toLowerCase().replace(/\s+/g, '_')}.105.bejson`,
+    filename: editingProfileFilename || `${name.toLowerCase().replace(/\s+/g, '_')}.105.bejson`,
     Name: name,
     Archetype: document.getElementById('profArchetype').value.trim() || 'Custom',
     Job: document.getElementById('profJob').value,
@@ -918,14 +2027,16 @@ async function saveProfileData() {
     });
     const result = await res.json();
     if (res.ok) {
-      closeProfileModal();
+      editingProfileFilename = payload.filename;
       await loadProfiles();
-      selectProfile(payload.filename);
+      await selectProfile(payload.filename);
+      setMessage('profileEditorStatus', 'Profile saved.', false);
+      setTimeout(() => closeProfileEditorModal(), 400);
     } else {
-      alert('Error saving profile: ' + (result.error || 'Validation failure'));
+      setMessage('profileEditorStatus', 'Error saving profile: ' + (result.error || 'Validation failure'), true);
     }
   } catch(e) {
-    alert('Network error saving profile: ' + e.message);
+    setMessage('profileEditorStatus', 'Network error saving profile: ' + e.message, true);
   }
 }
 
@@ -939,6 +2050,12 @@ function escapeHtml(str) {
     .replace(/'/g, '&#039;');
 }
 
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeProfileEditorModal();
+    closeAttachOverlayModal();
+  }
+});
 window.addEventListener('DOMContentLoaded', init);
 </script>
 </body>

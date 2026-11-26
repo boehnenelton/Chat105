@@ -5,7 +5,7 @@ Module Purpose:  Writes/refreshes a plugin's extension.105a.bejson (with the mod
                  AI_Core's schema + Core write. CLI: --plugin-dir DIR --id ID --name NAME --version V
                  --stage pre|post|render --module FILE --entry CLASS [--priority N] [--description T].
 Version:         1.0.0
-Release_Version: 300
+Release_Version: 301
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

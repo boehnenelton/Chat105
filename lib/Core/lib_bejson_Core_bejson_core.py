@@ -13,7 +13,7 @@ Author:         Elton Boehnen
 Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 Format_Creator: Elton Boehnen
 RELATIONAL_ID:  8e6f6b84-5a76-491c-aabc-f507435815c2
-Release_Version: 300
+Release_Version: 301
 
 Changelog:
   3.6.0 - 105 writers mirror 104 strictness: add_record_105 checks row length and
@@ -153,6 +153,7 @@ class ResilientPIDLock:
         self.meta_file = self.lock_dir / "lock_meta.json"
         self.timeout   = timeout_seconds
         self._token: Optional[str] = None  # set only while WE hold the lock
+        self._flock_fd: Optional[int] = None
 
     # -- helpers ------------------------------------------------------------
     @staticmethod
@@ -193,14 +194,7 @@ class ResilientPIDLock:
     _GUARD_STALE_SECONDS = 5.0  # a reclaim guard is held for microseconds; older = its holder died
 
     def _reclaim_stale(self, observed: Optional[dict]) -> None:
-        """Remove a lock directory observed to be stale -- identity-checked.
-
-        Reclaimers are serialised by a short-lived guard directory and RE-VERIFY,
-        while holding it, that the lock directory still carries the very owner
-        (token + pid) that was observed dead. While that owner's directory
-        exists nobody can mkdir() a new lock, and only guard holders remove
-        directories, so a live owner's fresh lock can never be renamed away
-        (the check-then-rename window of a guard-less reclaim)."""
+        """Remove a lock directory observed to be stale -- identity-checked."""
         guard = Path(f"{self.lock_dir}.reclaim")
         try:
             guard.mkdir(exist_ok=False)
@@ -257,6 +251,16 @@ class ResilientPIDLock:
                     "timestamp": int(time.time()),
                     "token":     token,
                 }))
+                try:
+                    import fcntl
+                    fd = os.open(str(self.meta_file), os.O_RDONLY)
+                    try:
+                        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                        self._flock_fd = fd
+                    except OSError:
+                        os.close(fd)
+                except ImportError:
+                    pass
             except OSError:
                 if not self.lock_dir.exists():
                     continue  # our directory was removed under us -- lost the race, retry
@@ -270,6 +274,17 @@ class ResilientPIDLock:
         return False
 
     def release(self):
+        if self._flock_fd is not None:
+            try:
+                import fcntl
+                fcntl.flock(self._flock_fd, fcntl.LOCK_UN)
+            except Exception:
+                pass
+            try:
+                os.close(self._flock_fd)
+            except OSError:
+                pass
+            self._flock_fd = None
         if self._token is None:
             return  # we do not hold this lock -- never touch someone else's
         meta = self._read_meta_at(self.meta_file)
@@ -350,8 +365,21 @@ def bejson_core_load_file(path: str) -> Optional[dict]:
         logging.error(f"[BEJSON_CORE] Failed to load {path}: {e}")
         return None
 
+def _fsync_parent_directory(directory_path: str) -> None:
+    """Flushes the parent directory entry after os.replace on POSIX filesystems."""
+    if os.name == "nt":
+        return
+    try:
+        dir_fd = os.open(directory_path, os.O_RDONLY)
+        try:
+            os.fsync(dir_fd)
+        finally:
+            os.close(dir_fd)
+    except OSError:
+        pass
+
 def bejson_core_atomic_write(path: str, data: dict) -> bool:
-    """Writes a BEJSON file atomically using a temp file and sync."""
+    """Writes a BEJSON file atomically using a temp file, file fsync, replace, and parent directory fsync."""
     target_dir = os.path.dirname(os.path.abspath(path))
     os.makedirs(target_dir, exist_ok=True)
 
@@ -365,6 +393,7 @@ def bejson_core_atomic_write(path: str, data: dict) -> bool:
             f.flush()
             os.fsync(f.fileno())
         os.replace(tmp_path, path)
+        _fsync_parent_directory(target_dir)
         return True
     except Exception as e:
         logging.error(f"[BEJSON_CORE] Atomic write failed for {path}: {e}")

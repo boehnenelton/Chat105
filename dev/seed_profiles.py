@@ -1,5 +1,5 @@
 """
-Seed 105 Profiles Generator for TestChat105
+Seed 105 Profiles Generator for Chat105
 Creates native BEJSON 105 Profile 2.0 documents in profiles/
 """
 import sys

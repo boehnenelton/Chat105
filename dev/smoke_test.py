@@ -1,5 +1,5 @@
 """
-TestChat105 Smoke Test
+Chat105 Smoke Test
 Verifies import and linkage across lib/Core, lib/AI_Core, and lib/AI_Extensions.
 """
 import sys

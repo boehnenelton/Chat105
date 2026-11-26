@@ -1,6 +1,6 @@
 """
 Test Suite: dev/test_app_endpoints.py
-Validates all Flask endpoints and Profile Pre-Parser & Renderer pipeline in TestChat105.
+Validates all Flask endpoints and Profile Pre-Parser & Renderer pipeline in Chat105.
 """
 import json
 import sys

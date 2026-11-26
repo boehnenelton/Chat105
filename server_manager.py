@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Script:          server_manager.py
-Project:         TestChat105
+Project:         Chat105
 Module Purpose:  Managed Local Server Lifecycle & Termux Chrome Dispatcher (Law 13)
 Architecture:    BEJSON 105 Modern AI Runtime
 Version:         1.0.0
@@ -148,7 +148,7 @@ def start_server(host: str = "127.0.0.1", port: int = 5050, open_browser: bool =
     time.sleep(0.8)
 
     print(DIVIDER_49)
-    print(" TestChat105 Background Server Started")
+    print(" Chat105 Background Server Started")
     print(f" PID: {proc.pid} | URL: {local_url}")
     print(f" Log: {LOG_FILE}")
     if open_browser:
@@ -201,7 +201,7 @@ def run_tui(host: str = "127.0.0.1", port: int = 5050) -> None:
         pid = read_pid()
         state = f"RUNNING (PID {pid})" if pid else "STOPPED"
         print("\n" + DIVIDER_57)
-        print(" TestChat105 Server Manager (BEJSON 105)")
+        print(" Chat105 Server Manager (BEJSON 105)")
         print(f" State: {state} | Port: {port}")
         print(DIVIDER_57)
         print(" [1] Start Server & Open Chrome")
@@ -233,7 +233,7 @@ def run_tui(host: str = "127.0.0.1", port: int = 5050) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="TestChat105 Managed Server Lifecycle")
+    parser = argparse.ArgumentParser(description="Chat105 Managed Server Lifecycle")
     parser.add_argument("action", nargs="?", choices=["start", "stop", "restart", "status", "open", "tui"], default="tui")
     parser.add_argument("-p", "--port", type=int, default=5050)
     parser.add_argument("-H", "--host", type=str, default="127.0.0.1")

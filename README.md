@@ -1,10 +1,10 @@
-# TestChat105
+# Chat105
 
 BEJSON 105 Chat and AI interface project utilizing `Core`, `AI_Core`, and `AI_Extensions`.
 
 ## Project Structure
 ```
-TestChat105/
+Chat105/
 ├── bejson_project.json
 ├── README.md
 ├── .gitignore

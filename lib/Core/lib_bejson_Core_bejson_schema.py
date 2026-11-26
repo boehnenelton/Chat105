@@ -8,7 +8,7 @@ Author:         Elton Boehnen
 Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 Format_Creator: Elton Boehnen
 RELATIONAL_ID:  7a8d88a4-3346-41aa-90f0-8c5eed413570
-Release_Version: 300
+Release_Version: 301
 
 Changelog:
   2.4.0 - 2026-11-07: Updated SCHEMA_MODEL_REGISTRY_GEMINI default model catalog

@@ -6,7 +6,7 @@ Module Purpose:  Standard schema for AI plugin manifests (BEJSON 105a, record ty
                  describing itself; the registry refuses anything that does not validate here.
 Architecture:    AI_Core defines the contract; AI_Extensions supplies conforming modules.
 Version:         2.0.0
-Release_Version: 300
+Release_Version: 301
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

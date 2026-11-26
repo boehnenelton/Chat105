@@ -1,6 +1,6 @@
 """
 E2E Browser Test: dev/test_playwright_e2e.py
-Runs headless Chromium via termux_playwright against TestChat105 Flask server.
+Runs headless Chromium via termux_playwright against Chat105 Flask server.
 Verifies UI rendering, profile switching, modal/drawer interactions,
 Pre-Parser affective temper updates, Renderer HTML/thought/code output,
 responsive layout, and zero JS console/page errors.
@@ -102,8 +102,8 @@ async def run_e2e_test(port: int = 5055) -> None:
 
             await page.goto(base_url, timeout=30000, wait_until="networkidle")
 
-            # Wait for models & profiles to populate
-            await page.wait_for_selector("#profileList .profile-card", timeout=10000)
+            # Wait for models & profiles to populate in DOM
+            await page.wait_for_selector("#profileList .profile-card", state="attached", timeout=10000)
             await page.wait_for_function(
                 "() => document.querySelectorAll('#modelSelect option').length > 0",
                 timeout=10000,
@@ -115,7 +115,12 @@ async def run_e2e_test(port: int = 5055) -> None:
             assert profile_count >= 4, f"Expected profiles >= 4, got {profile_count}"
             print(f"✓ Initial load OK: {model_count} models, {profile_count} profiles")
 
-            # 2. Switch profile to Leethaxor69
+            # 2. Switch to Profiles tab and select Leethaxor69
+            await page.click('button[data-view="profiles"]')
+            profiles_display = await page.eval_on_selector("#viewProfiles", "el => getComputedStyle(el).display")
+            assert profiles_display == "flex", f"Expected viewProfiles flex, got {profiles_display}"
+            await page.wait_for_selector("#profileList .profile-card", timeout=5000)
+
             leethaxor_card = page.locator("#profileList .profile-card", has_text="Leethaxor69")
             await leethaxor_card.click()
             await page.wait_for_function(
@@ -124,25 +129,93 @@ async def run_e2e_test(port: int = 5055) -> None:
             )
             header_name = await page.inner_text("#headerProfileName")
             assert "Leethaxor69" in header_name
-            print(f"✓ Profile switched to: {header_name}")
+            editor_prof_name = await page.input_value("#profName")
+            assert editor_prof_name == "Leethaxor69"
+            print(f"✓ Profiles tab selection and inline editor populated: {header_name}")
 
-            # 3. Toggle URL context drawer
+            # 2a. Open full-screen Profile Editor overlay via Edit button and close via ✕
+            edit_btn = leethaxor_card.locator(".btn-card-edit")
+            assert await edit_btn.count() == 1, "Expected Edit button on profile card"
+            await edit_btn.click()
+            overlay_display = await page.eval_on_selector("#profileEditorOverlay", "el => getComputedStyle(el).display")
+            assert overlay_display == "flex", f"Expected #profileEditorOverlay flex, got {overlay_display}"
+            await page.click("#closeProfileEditorBtn")
+            overlay_display_after = await page.eval_on_selector("#profileEditorOverlay", "el => getComputedStyle(el).display")
+            assert overlay_display_after == "none", f"Expected #profileEditorOverlay none after close, got {overlay_display_after}"
+            print("✓ Full-screen profile editor overlay (Edit button + ✕ close) verified")
+
+            # 2b. Test desktop sidebar close (✕) and toggle (☰)
+            close_btn_desktop = await page.eval_on_selector("#sidebarCloseBtn", "el => getComputedStyle(el).display")
+            assert close_btn_desktop == "flex", f"Expected #sidebarCloseBtn flex on desktop, got {close_btn_desktop}"
+            await page.click("#sidebarCloseBtn")
+            await page.wait_for_timeout(300)
+            is_collapsed = await page.eval_on_selector("#sidebar", "el => el.classList.contains('collapsed')")
+            assert is_collapsed, "Expected desktop sidebar to collapse when clicking #sidebarCloseBtn"
+            await page.click(".menu-toggle")
+            await page.wait_for_timeout(300)
+            is_collapsed_after = await page.eval_on_selector("#sidebar", "el => el.classList.contains('collapsed')")
+            assert not is_collapsed_after, "Expected desktop sidebar to re-open when clicking .menu-toggle"
+            print("✓ Desktop sidebar close (✕) and re-open (☰) verified")
+
+            # 3. Return to Chat view and toggle URL context drawer
+            await page.click('button[data-view="chat"]')
+            chat_display = await page.eval_on_selector("#viewChat", "el => getComputedStyle(el).display")
+            assert chat_display == "flex", f"Expected viewChat flex, got {chat_display}"
             await page.click('button[title="Attach URL Context"]')
             url_drawer_display = await page.eval_on_selector("#urlDrawer", "el => getComputedStyle(el).display")
             assert url_drawer_display == "flex", f"Expected urlDrawer flex, got {url_drawer_display}"
-            await page.click('button[title="Attach URL Context"]')
-            print("✓ URL context drawer toggle OK")
+            await page.click("#closeAttachOverlayBtn")
+            url_drawer_display_after = await page.eval_on_selector("#urlDrawer", "el => getComputedStyle(el).display")
+            assert url_drawer_display_after == "none", f"Expected urlDrawer none after close, got {url_drawer_display_after}"
+            print("✓ URL context full-screen overlay (Attach button + ✕ close) verified")
 
-            # 4. Open & close Profile Inspector Modal
-            await page.click('button[title="Edit Profile Details"]')
-            modal_display = await page.eval_on_selector("#profileModal", "el => getComputedStyle(el).display")
-            assert modal_display == "flex", f"Expected profileModal flex, got {modal_display}"
-            modal_prof_name = await page.input_value("#profName")
-            assert modal_prof_name == "Leethaxor69"
-            await page.click("#profileModal .btn-secondary")
-            modal_display_after = await page.eval_on_selector("#profileModal", "el => getComputedStyle(el).display")
-            assert modal_display_after == "none"
-            print("✓ Profile modal open/inspect/close OK")
+            # 3b. Verify Tab Order (Chat, Profiles, Tools, History, Settings) & Tools/History views
+            tab_views = await page.eval_on_selector_all(".view-tab", "els => els.map(e => e.dataset.view)")
+            assert tab_views == ["chat", "profiles", "tools", "history", "settings"], f"Unexpected tabs: {tab_views}"
+
+            await page.click('button[data-view="tools"]')
+            tools_display = await page.eval_on_selector("#viewTools", "el => getComputedStyle(el).display")
+            assert tools_display == "flex", f"Expected viewTools flex, got {tools_display}"
+            await page.wait_for_selector("#toolsList .tool-card", timeout=5000)
+            tool_cards_text = await page.inner_text("#toolsList")
+            assert "web_ui_decomposer" in tool_cards_text, f"Expected web_ui_decomposer in Tools tab, got {tool_cards_text}"
+
+            await page.click('button[data-view="history"]')
+            history_display = await page.eval_on_selector("#viewHistory", "el => getComputedStyle(el).display")
+            assert history_display == "flex", f"Expected viewHistory flex, got {history_display}"
+            history_html = (await page.inner_html("#viewHistory")).strip()
+            assert history_html == "", f"Expected viewHistory blank, got {history_html}"
+            print("✓ Tools tab (web_ui_decomposer loaded) and blank History tab verified")
+
+            # 3c. Verify Task 2 colors (solid black text, light gray surface, #DE2626 emphasis)
+            body_color = await page.evaluate("() => getComputedStyle(document.body).color")
+            assert body_color == "rgb(0, 0, 0)", f"Expected solid black body text rgb(0, 0, 0), got {body_color}"
+            send_bg = await page.eval_on_selector("#sendBtn", "el => getComputedStyle(el).backgroundColor")
+            assert send_bg == "rgb(222, 38, 38)", f"Expected #DE2626 sendBtn rgb(222, 38, 38), got {send_bg}"
+            print("✓ Solid black font, light gray surface, and #DE2626 emphasis color verified")
+
+            # 4. Open Settings tab (Secure Environment & Model) and return to Chat
+            await page.click('button[data-view="settings"]')
+            settings_display = await page.eval_on_selector("#viewSettings", "el => getComputedStyle(el).display")
+            assert settings_display == "flex", f"Expected viewSettings flex, got {settings_display}"
+            active_tab = await page.eval_on_selector(".view-tab.active", "el => el.dataset.view")
+            assert active_tab == "settings", f"Expected settings tab active, got {active_tab}"
+            await page.wait_for_function(
+                "() => document.getElementById('secureEnvCounts').textContent.includes('geminirest')",
+                timeout=5000,
+            )
+            await page.click('button[data-view="chat"]')
+            chat_display_after = await page.eval_on_selector("#viewChat", "el => getComputedStyle(el).display")
+            assert chat_display_after == "flex"
+            settings_display_after = await page.eval_on_selector("#viewSettings", "el => getComputedStyle(el).display")
+            assert settings_display_after == "none"
+            print("✓ Settings tab (secure environment + model config) inspection OK")
+
+            # 4b. Verify Task 1: Top floating welcomeHero disappears immediately when sendBtn is clicked
+            assert await page.locator("#welcomeHero").count() == 1, "Expected #welcomeHero present before send"
+            await page.click("#sendBtn")
+            assert await page.locator("#welcomeHero").count() == 0, "Expected #welcomeHero gone immediately on sendBtn click"
+            print("✓ Floating top #welcomeHero banner removed immediately on send button click")
 
             # 5. Send chat message triggering Pre-Parser temper shift & Renderer HTML output
             initial_temper_text = await page.inner_text("#temperLabel")
@@ -204,13 +277,9 @@ async def run_e2e_test(port: int = 5055) -> None:
             is_open_after = await page.eval_on_selector("#sidebar", "el => el.classList.contains('open')")
             assert not is_open_after, "Expected #sidebarCloseBtn (✕) to close sidebar"
 
-            scroll_styles = await page.eval_on_selector(
-                "#profileList",
-                "el => ({ overflowY: getComputedStyle(el).overflowY, minHeight: getComputedStyle(el).minHeight })",
-            )
-            assert scroll_styles["overflowY"] == "auto", f"Expected overflowY auto, got {scroll_styles}"
-            assert scroll_styles["minHeight"] == "0px", f"Expected minHeight 0px, got {scroll_styles}"
-            print("✓ Mobile sidebar close (✕) and profile-list vertical scroll verified")
+            sidebar_empty_display = await page.eval_on_selector("#sidebarEmpty", "el => getComputedStyle(el).display")
+            assert sidebar_empty_display == "flex", f"Expected #sidebarEmpty flex, got {sidebar_empty_display}"
+            print("✓ Mobile sidebar close (✕) and empty sidebar state verified")
 
             await page.screenshot(path=str(screenshots_dir / "mobile_chat.png"))
             print("✓ Mobile layout (390x844) clean (no overflow), screenshot saved")
