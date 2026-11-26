@@ -488,15 +488,31 @@ html, body {
   overflow-wrap: break-word; word-break: break-word;
 }
 .tool-card {
-  display: flex; flex-direction: column; gap: 6px; padding: 12px 14px;
+  display: flex; flex-direction: column;
   border-radius: var(--r); background: var(--bg); border: 1px solid var(--border);
   transition: border-color .15s, background .15s;
 }
 .tool-card.active {
   border-color: var(--red); background: var(--red-dim);
 }
+.tool-card-summary {
+  list-style: none; cursor: pointer; padding: 12px 14px;
+  user-select: none;
+}
+.tool-card-summary::-webkit-details-marker { display: none; }
+.tool-card[open] .tool-card-summary { border-bottom: 1px solid var(--border); }
 .tool-card-top {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
+}
+.accordion-arrow {
+  font-size: .8rem; color: var(--text-mid); transition: transform .2s ease;
+  display: inline-block;
+}
+.tool-card[open] .accordion-arrow {
+  transform: rotate(180deg);
+}
+.tool-card-body {
+  padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 8px;
 }
 .tool-card-name {
   font-family: var(--mono); font-size: .82rem; font-weight: 600; color: var(--text);
@@ -872,18 +888,20 @@ html, body {
       </div>
     </div>
 
-    <!-- Tools View (Available Tools in Tools/ folder) -->
+    <!-- Tools View (Available Tools in Tools/ folder — collapsed by default) -->
     <div class="view-tools" id="viewTools">
-      <div class="profile-selection-card">
-        <div class="profile-selection-header">
-          <div class="profile-selection-title">
-            <span>Available Tools</span>
-            <span class="profiles-count" id="toolsCount">0</span>
+      <details class="settings-card" id="toolsCard">
+        <summary>
+          <span>Available Tools</span>
+          <span class="profiles-count" id="toolsCount">0</span>
+        </summary>
+        <div class="settings-card-body">
+          <div class="settings-toolbar end">
+            <button class="btn-new-profile" onclick="loadTools()">Refresh Tools</button>
           </div>
-          <button class="btn-new-profile" onclick="loadTools()">Refresh Tools</button>
+          <div class="profiles-grid" id="toolsList" style="padding:0;"></div>
         </div>
-        <div class="profiles-grid" id="toolsList"></div>
-      </div>
+      </details>
     </div>
 
     <!-- History View (Blank for now) -->
@@ -920,6 +938,17 @@ html, body {
             <select class="form-select" id="modelSelect"></select>
           </div>
           <div class="settings-note">Active AI model dispatched for chat turns.</div>
+        </div>
+      </details>
+
+      <details class="settings-card" id="debugConfigCard">
+        <summary><span>Debug Logging</span><span class="status-badge warn" id="debugLoggingBadge">Disabled</span></summary>
+        <div class="settings-card-body">
+          <label class="file-check-label" style="font-family:var(--mono);font-size:.74rem;">
+            <input type="checkbox" class="file-check-input" id="debugLoggingCheckbox" onchange="toggleDebugLogging(this.checked)" />
+            <span>Write gated debug traces to logs/chat_debug.log</span>
+          </label>
+          <div class="settings-note" id="debugLoggingNote">Disabled by default. Enable to record provider, model, interaction_id, latency, and error traces.</div>
         </div>
       </details>
     </div>
@@ -976,22 +1005,30 @@ function renderToolsList() {
   }
   toolsCatalog.forEach(t => {
     const isActive = activeToolName === t.name;
-    const card = document.createElement('div');
+    const card = document.createElement('details');
     card.className = 'tool-card' + (isActive ? ' active' : '');
     card.innerHTML = `
-      <div class="tool-card-top">
-        <span class="tool-card-name">${escapeHtml(t.name)}</span>
-        <span class="p-job-badge">${t.has_system_instruction ? 'Direct / Interactions' : 'Function'}</span>
-      </div>
-      <div class="tool-card-desc">${escapeHtml(t.description || '')}</div>
-      <div class="tool-card-actions">
-        <button class="btn-card-edit" onclick="selectActiveTool('${escapeHtml(t.name)}')">
-          ${isActive ? 'Active (Click to Clear)' : 'Use Tool'}
-        </button>
-        <label class="file-check-label" style="font-family:var(--mono);font-size:.66rem;">
-          <input type="checkbox" class="file-check-input" ${t.enabled ? 'checked' : ''} onchange="toggleToolEnabled('${escapeHtml(t.name)}', this.checked)" />
-          <span>Auto-Call</span>
-        </label>
+      <summary class="tool-card-summary">
+        <div class="tool-card-top">
+          <span class="tool-card-name">${escapeHtml(t.name)}</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            ${isActive ? '<span class="status-badge ok">Active</span>' : ''}
+            <span class="p-job-badge">${t.has_system_instruction ? 'Direct / Interactions' : 'Function'}</span>
+            <span class="accordion-arrow">▾</span>
+          </div>
+        </div>
+      </summary>
+      <div class="tool-card-body">
+        <div class="tool-card-desc">${escapeHtml(t.description || 'No description provided.')}</div>
+        <div class="tool-card-actions">
+          <button class="btn-card-edit" onclick="selectActiveTool('${escapeHtml(t.name)}')">
+            ${isActive ? 'Active (Click to Clear)' : 'Use Tool'}
+          </button>
+          <label class="file-check-label" style="font-family:var(--mono);font-size:.66rem;">
+            <input type="checkbox" class="file-check-input" ${t.enabled ? 'checked' : ''} onchange="toggleToolEnabled('${escapeHtml(t.name)}', this.checked)" />
+            <span>Auto-Call</span>
+          </label>
+        </div>
       </div>
     `;
     container.appendChild(card);
@@ -1018,6 +1055,45 @@ async function toggleToolEnabled(toolName, enabled) {
     }
   } catch(e) {
     console.error('Failed to toggle tool:', e);
+  }
+}
+
+async function loadDebugConfig() {
+  try {
+    const res = await fetch('/api/debug/config');
+    const data = await res.json();
+    const isEnabled = Boolean(data.debug_logging);
+    const badge = document.getElementById('debugLoggingBadge');
+    const checkbox = document.getElementById('debugLoggingCheckbox');
+    if (badge) {
+      badge.textContent = isEnabled ? 'Enabled' : 'Disabled';
+      badge.className = 'status-badge ' + (isEnabled ? 'ok' : 'warn');
+    }
+    if (checkbox) checkbox.checked = isEnabled;
+    const note = document.getElementById('debugLoggingNote');
+    if (note && data.log_file) {
+      note.textContent = isEnabled
+        ? `Writing structured debug traces to ${data.log_file}`
+        : 'Disabled by default. Enable to record provider, model, interaction_id, latency, and error traces.';
+    }
+  } catch(e) {
+    console.error('Failed to load debug config:', e);
+  }
+}
+
+async function toggleDebugLogging(enabled) {
+  try {
+    const res = await fetch('/api/debug/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ debug_logging: Boolean(enabled) })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      loadDebugConfig();
+    }
+  } catch(e) {
+    console.error('Failed to toggle debug logging:', e);
   }
 }
 
@@ -1656,10 +1732,16 @@ async function sendMessage() {
   const assistantMsgId = appendAssistantSkeleton();
   const priorHistory = chatHistory.slice(-40);
 
+  const abortController = new AbortController();
+  const timeoutId = setTimeout(() => {
+    abortController.abort();
+  }, 60000);
+
   try {
     const res = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      signal: abortController.signal,
       body: JSON.stringify({
         prompt: prompt,
         model: model,
@@ -1671,6 +1753,7 @@ async function sendMessage() {
         history: priorHistory
       })
     });
+    clearTimeout(timeoutId);
 
     let data;
     try {
@@ -1699,7 +1782,12 @@ async function sendMessage() {
       replaceAssistantError(assistantMsgId, ((data && data.error) || 'Error dispatching chat request.') + ((data && data.hint) ? ' ' + data.hint : ''));
     }
   } catch(e) {
-    replaceAssistantError(assistantMsgId, 'Network error: ' + e.message);
+    clearTimeout(timeoutId);
+    if (e.name === 'AbortError') {
+      replaceAssistantError(assistantMsgId, 'Request timed out after 60 seconds. Check network connectivity or enable Debug Logging in Settings.');
+    } else {
+      replaceAssistantError(assistantMsgId, 'Network error: ' + e.message);
+    }
   } finally {
     isSending = false;
     document.getElementById('sendBtn').disabled = false;
@@ -1841,6 +1929,7 @@ function showView(viewName) {
   document.querySelectorAll('.view-tab').forEach(tab => tab.classList.toggle('active', tab.dataset.view === viewName));
   if (viewName === 'settings') {
     loadSecureEnvStatus();
+    loadDebugConfig();
   }
   if (viewName === 'profiles') {
     if (!profileEditorFilled) fillProfileEditor(activeProfileData);

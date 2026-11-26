@@ -16,6 +16,7 @@ import logging
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -31,6 +32,8 @@ PROFILES_DIR = SCRIPT_DIR / "profiles"
 TOOLS_DIR = SCRIPT_DIR / "Tools"
 CONFIG_DIR = SCRIPT_DIR / "config"
 CONFIG_PATH = CONFIG_DIR / "config.json"
+LOGS_DIR = SCRIPT_DIR / "logs"
+DEBUG_LOG_FILE = LOGS_DIR / "chat_debug.log"
 CONTEXT_DATA_DIR = SCRIPT_DIR / "data" / "context_bubble"
 
 for p in (LIB_DIR, LIB_DIR / "Core", LIB_DIR / "AI_Core", LIB_DIR / "AI_Extensions"):
@@ -95,6 +98,28 @@ if CONFIG_PATH.exists():
             app_config = json.load(f)
     except Exception as exc:
         logger.warning(f"Failed to read config.json: {exc}")
+
+
+def is_debug_logging_enabled() -> bool:
+    """Boolean-gated debug logging flag (false by default)."""
+    return bool(app_config.get("debug_logging", False))
+
+
+def write_debug_log(event: str, details: Optional[Dict[str, Any]] = None) -> None:
+    """Append structured debug trace line to logs/chat_debug.log when debug_logging is enabled."""
+    if not is_debug_logging_enabled():
+        return
+    try:
+        LOGS_DIR.mkdir(parents=True, exist_ok=True)
+        entry = {
+            "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "event": event,
+            "details": details or {},
+        }
+        with open(DEBUG_LOG_FILE, "a", encoding="utf-8") as f:
+            f.write(json.dumps(entry, ensure_ascii=False, default=str) + "\n")
+    except OSError as exc:
+        logger.warning(f"Failed to write debug log: {exc}")
 
 
 def get_context_injection_frequency() -> int:
@@ -812,6 +837,26 @@ def _resolve_target_provider(requested_provider: Optional[str], use_interactions
     return "geminiinteractions"
 
 
+@app.route("/api/debug/config", methods=["GET", "POST"])
+def api_debug_config():
+    """Get or toggle boolean-gated debug logging to logs/chat_debug.log."""
+    if request.method == "POST":
+        data = request.get_json(silent=True) or {}
+        enabled = bool(data.get("debug_logging", False))
+        app_config["debug_logging"] = enabled
+        CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+        tmp_cfg = CONFIG_PATH.with_suffix(".json.tmp")
+        tmp_cfg.write_text(json.dumps(app_config, indent=2), encoding="utf-8")
+        os.replace(tmp_cfg, CONFIG_PATH)
+        if enabled:
+            write_debug_log("debug_logging_enabled", {"log_file": str(DEBUG_LOG_FILE)})
+    return jsonify({
+        "status": "success",
+        "debug_logging": is_debug_logging_enabled(),
+        "log_file": str(DEBUG_LOG_FILE),
+    })
+
+
 @app.route("/api/chat", methods=["POST"])
 def api_chat():
     """
@@ -822,6 +867,7 @@ def api_chat():
     Markdown/HTML output with thoughts, code containers, and structured <file_modification> cards).
     Automatically unchecks active attachment files after dispatch.
     """
+    turn_t0 = time.time()
     data = request.get_json(silent=True) or {}
     prompt = (data.get("prompt") or "").strip()
     default_model = str(app_config.get("default_model") or "gemini-3.8-flash")
@@ -884,10 +930,27 @@ def api_chat():
         if tool_entry and tool_entry.get("system_instruction"):
             request_payload["knowledge_context"] = str(tool_entry["system_instruction"])
 
+    write_debug_log("chat_dispatch_start", {
+        "session_id": session_id,
+        "provider": target_provider,
+        "model": canonical_model,
+        "active_tool": active_tool,
+        "previous_interaction_id": request_payload.get("previous_interaction_id"),
+        "has_tools": bool(request_payload.get("tools")),
+        "prompt_chars": len(prompt),
+    })
+
     try:
         try:
             response_envelope = dispatcher.dispatch(request_payload, provider=target_provider)
         except Exception as primary_exc:
+            write_debug_log("chat_primary_error", {
+                "provider": target_provider,
+                "model": canonical_model,
+                "elapsed_ms": int((time.time() - turn_t0) * 1000),
+                "error_type": type(primary_exc).__name__,
+                "error": str(primary_exc),
+            })
             if target_provider == "geminiinteractions" and not explicit_provider:
                 logger.warning(f"Gemini Interactions dispatch error ({primary_exc}); attempting geminirest fallback.")
                 fallback_payload = dict(request_payload)
@@ -934,6 +997,15 @@ def api_chat():
         if not rendered_output and raw_text:
             rendered_output = f'<p class="chat-p">{html.escape(raw_text)}</p>'
 
+        write_debug_log("chat_dispatch_success", {
+            "session_id": session_id,
+            "provider": str(response_envelope.get("provider", target_provider)),
+            "model": str(response_envelope.get("model", canonical_model)),
+            "interaction_id": interaction_id,
+            "elapsed_ms": int((time.time() - turn_t0) * 1000),
+            "text_chars": len(raw_text),
+        })
+
         return jsonify({
             "status": "success",
             "text": raw_text,
@@ -950,6 +1022,14 @@ def api_chat():
         })
     except Exception as exc:
         logger.error(f"Chat dispatch exception: {exc}")
+        write_debug_log("chat_dispatch_exception", {
+            "session_id": session_id,
+            "provider": target_provider,
+            "model": canonical_model,
+            "elapsed_ms": int((time.time() - turn_t0) * 1000),
+            "error_type": type(exc).__name__,
+            "error": str(exc),
+        })
         error_payload: Dict[str, Any] = {"error": str(exc)}
         if "No API key" in str(exc):
             error_payload["hint"] = "Open Settings > Secure Environment to import your secureenv file."

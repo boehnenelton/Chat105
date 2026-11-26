@@ -141,6 +141,11 @@ class GeminiInteractionsClient(BaseAIClient):
                 ERR_AI_HTTP_NETWORK_ERROR,
                 f"Network error: {url_network_exception.reason}",
             ) from url_network_exception
+        except OSError as os_network_exception:
+            raise AIException(
+                ERR_AI_HTTP_NETWORK_ERROR,
+                f"Network connection error: {os_network_exception}",
+            ) from os_network_exception
 
         try:
             parsed_json_response = json.loads(raw_response_bytes.decode("utf-8"))

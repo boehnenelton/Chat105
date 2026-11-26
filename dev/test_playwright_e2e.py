@@ -176,7 +176,19 @@ async def run_e2e_test(port: int = 5055) -> None:
             await page.click('button[data-view="tools"]')
             tools_display = await page.eval_on_selector("#viewTools", "el => getComputedStyle(el).display")
             assert tools_display == "flex", f"Expected viewTools flex, got {tools_display}"
+            # Ensure outer toolsCard is open to reveal tool items
+            await page.evaluate("() => { const c = document.getElementById('toolsCard'); if (c && !c.open) c.open = true; }")
             await page.wait_for_selector("#toolsList .tool-card", timeout=5000)
+            
+            # Verify individual tool card is collapsed by default showing only header summary
+            is_tool_open = await page.eval_on_selector("#toolsList .tool-card", "el => el.open")
+            assert is_tool_open is False, "Expected tool-card to be collapsed by default"
+            
+            # Click summary to expand
+            await page.click("#toolsList .tool-card summary")
+            is_tool_open_after = await page.eval_on_selector("#toolsList .tool-card", "el => el.open")
+            assert is_tool_open_after is True, "Expected tool-card to expand on summary click"
+            
             tool_cards_text = await page.inner_text("#toolsList")
             assert "web_ui_decomposer" in tool_cards_text, f"Expected web_ui_decomposer in Tools tab, got {tool_cards_text}"
 
@@ -185,7 +197,7 @@ async def run_e2e_test(port: int = 5055) -> None:
             assert history_display == "flex", f"Expected viewHistory flex, got {history_display}"
             history_html = (await page.inner_html("#viewHistory")).strip()
             assert history_html == "", f"Expected viewHistory blank, got {history_html}"
-            print("✓ Tools tab (web_ui_decomposer loaded) and blank History tab verified")
+            print("✓ Tools tab (collapsed tool-card header with expand/collapse toggle) and blank History tab verified")
 
             # 3c. Verify Task 2 colors (solid black text, light gray surface, #DE2626 emphasis)
             body_color = await page.evaluate("() => getComputedStyle(document.body).color")
