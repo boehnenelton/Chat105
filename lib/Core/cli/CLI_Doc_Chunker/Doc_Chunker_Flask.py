@@ -9,7 +9,7 @@ Date:            2026-11-12
 Changelog:       1.2.0 loopback bind + --host/--port flags, per-process secret key, same-origin POST gate, snapshot/doc-name/import validation (see dev/security-notes.md)
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   f07e4a33-4ade-40b3-9dd7-8ae8345bc8a2
+RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
 """
 
 #!/usr/bin/env python3

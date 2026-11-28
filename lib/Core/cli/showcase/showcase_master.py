@@ -9,7 +9,7 @@ Release_Version: 300
 Date:            2026-09-14
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   cf18ca34-5ff0-470f-bb21-d0839c187f51
+RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
 """
 
 import os
@@ -21,7 +21,7 @@ from pathlib import Path
 def get_script_path() -> Path:
     return Path(__file__).resolve().parent
 SCRIPT_PATH = get_script_path()
-VERSION = "1.0.0"
+VERSION = "1.3.2"
 
 # BEJSON Red Accent
 RED_ANSI = "\033[38;2;222;38;38m"

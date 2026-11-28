@@ -9,7 +9,7 @@ Release_Version: 300
 Date:            2026-09-14
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   87227baa-cba4-4263-b3df-609716dee068
+RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
 """
 
 import os
@@ -23,7 +23,7 @@ from datetime import datetime
 def get_script_path() -> Path:
     return Path(__file__).resolve().parent
 SCRIPT_PATH = get_script_path()
-VERSION = "1.0.0"
+VERSION = "1.3.2"
 
 # Branding Constants
 RED_ACCENT = "#DE2626"

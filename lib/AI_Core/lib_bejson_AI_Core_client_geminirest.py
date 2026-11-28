@@ -8,7 +8,7 @@ Release_Version: 301
 Date:            2026-11-19
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   0465fc16-a24c-4a91-bede-a16c216e0c18
+RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
 
 Changelog:
   2.0.1 (2026-11-19) -- Single default-model constant DEFAULT_TEXT_MODEL_ID (gemini-3.8-flash, registry-verified); merged newest Nov-18 agent-side changes.
@@ -45,7 +45,7 @@ from lib_bejson_AI_Core_features_common import DEFAULT_TEXT_MODEL_ID, redact_pro
 
 _LOGGER_INSTANCE = logging.getLogger("lib_bejson_AI_Core_client_geminirest")
 
-VERSION = "2.0.1"
+VERSION = "1.3.2"
 
 DEFAULT_GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models"
 DEFAULT_GEMINI_MODEL = DEFAULT_TEXT_MODEL_ID
@@ -79,7 +79,7 @@ class GeminiRestClient(BaseAIClient):
         provider_payload: Dict[str, Any],
         api_key: Optional[str] = None,
         model: Optional[str] = None,
-        timeout: int = 60,
+        timeout: int = 40,
     ) -> Dict[str, Any]:
         if not api_key:
             raise AIException(

@@ -8,7 +8,7 @@ Release_Version: 301
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   0279d979-bc35-4db6-83db-195e1e7f0d16
+RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
 
 Changelog:
   2.0.0 (2026-11-17) -- AI family renamed to AI_Core (was lib_bejson_ai_*). BEJSON read/write now via Core bridge where applicable.
@@ -32,7 +32,7 @@ from lib_bejson_AI_Core_errors import (  # noqa: E402
 from lib_bejson_AI_Core_renderer_base import BaseRenderer  # noqa: E402
 from lib_bejson_AI_Core_tooling_registry import AIGlobalConfigManager  # noqa: E402
 
-VERSION = "2.0.0"
+VERSION = "1.3.2"
 
 _LOGGER_INSTANCE = logging.getLogger("lib_bejson_AI_Core_renderer_registry")
 

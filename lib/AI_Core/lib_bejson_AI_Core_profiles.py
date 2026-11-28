@@ -13,7 +13,7 @@ Release_Version: 301
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   35d69430-efec-4014-a179-df009567b0f7
+RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
 
 Changelog:
   2.0.2 (2026-11-20) -- Version bump for changes made after 2.0.1 without one: Mode column forbidden (ai_profiles_problems), defaults
@@ -54,7 +54,7 @@ from lib_bejson_AI_Core_errors import (
     ERR_AI_PROFILE_NOT_FOUND,
 )
 
-VERSION = "2.0.2"
+VERSION = "1.3.2"
 _LOGGER = logging.getLogger("lib_bejson_AI_Core_profiles")
 
 RECORDS_TYPE_V1 = "AI_Profile"

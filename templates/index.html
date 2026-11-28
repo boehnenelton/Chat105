@@ -909,7 +909,7 @@ html, body {
 
     <!-- Settings View (Secure Environment & Model) -->
     <div class="view-settings" id="viewSettings">
-      <details class="settings-card" open id="secureEnvCard">
+      <details class="settings-card" id="secureEnvCard">
         <summary><span>Secure Environment</span><span class="status-badge warn" id="secureEnvBadge">Checking</span></summary>
         <div class="settings-card-body">
           <div class="settings-note" id="secureEnvSource">Source: checking</div>
@@ -930,7 +930,7 @@ html, body {
         </div>
       </details>
 
-      <details class="settings-card" open id="modelConfigCard">
+      <details class="settings-card" id="modelConfigCard">
         <summary><span>Active Model</span><span class="status-badge ok">Configured</span></summary>
         <div class="settings-card-body">
           <div class="form-group">
@@ -946,7 +946,7 @@ html, body {
         <div class="settings-card-body">
           <label class="file-check-label" style="font-family:var(--mono);font-size:.74rem;">
             <input type="checkbox" class="file-check-input" id="debugLoggingCheckbox" onchange="toggleDebugLogging(this.checked)" />
-            <span>Write gated debug traces to logs/chat_debug.log</span>
+            <span>Write gated debug traces to debug.txt</span>
           </label>
           <div class="settings-note" id="debugLoggingNote">Disabled by default. Enable to record provider, model, interaction_id, latency, and error traces.</div>
         </div>
@@ -1103,7 +1103,7 @@ async function loadModels() {
     const data = await res.json();
     const sel = document.getElementById('modelSelect');
     sel.innerHTML = '';
-    const defaultModel = data.default || 'gemini-3.8-flash';
+    const defaultModel = data.default || 'gemini-3.6-flash';
     (data.models || []).forEach(m => {
       const opt = document.createElement('option');
       opt.value = m;
@@ -1735,7 +1735,7 @@ async function sendMessage() {
   const abortController = new AbortController();
   const timeoutId = setTimeout(() => {
     abortController.abort();
-  }, 60000);
+  }, 120000);
 
   try {
     const res = await fetch('/api/chat', {
@@ -1784,7 +1784,7 @@ async function sendMessage() {
   } catch(e) {
     clearTimeout(timeoutId);
     if (e.name === 'AbortError') {
-      replaceAssistantError(assistantMsgId, 'Request timed out after 60 seconds. Check network connectivity or enable Debug Logging in Settings.');
+      replaceAssistantError(assistantMsgId, 'Request timed out after 120 seconds. Check network connectivity or enable Debug Logging in Settings.');
     } else {
       replaceAssistantError(assistantMsgId, 'Network error: ' + e.message);
     }

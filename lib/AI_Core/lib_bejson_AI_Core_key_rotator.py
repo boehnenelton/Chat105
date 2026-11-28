@@ -8,7 +8,7 @@ Release_Version: 301
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   bfc77029-f0de-4403-a8fc-ba49e435bdd6
+RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
 
 Changelog:
   2.0.0 (2026-11-17) -- AI family renamed to AI_Core (was lib_bejson_ai_*). BEJSON read/write now via Core bridge where applicable.
@@ -39,7 +39,7 @@ from lib_bejson_AI_Core_core_bridge import (  # noqa: E402
 
 _LOGGER_INSTANCE = logging.getLogger("lib_bejson_AI_Core_key_rotator")
 
-VERSION = "2.0.0"
+VERSION = "1.3.2"
 
 
 @dataclass

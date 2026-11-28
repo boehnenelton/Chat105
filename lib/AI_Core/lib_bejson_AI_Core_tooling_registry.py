@@ -8,7 +8,7 @@ Release_Version: 301
 Date:            2026-11-19
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   f57d0081-a456-425d-ad2c-a60309c52d5e
+RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
 
 Changelog:
   2.0.1 (2026-11-19) -- Single default-model constant DEFAULT_TEXT_MODEL_ID (gemini-3.8-flash, registry-verified); merged newest Nov-18 agent-side changes.
@@ -45,7 +45,7 @@ from lib_bejson_AI_Core_features_common import DEFAULT_TEXT_MODEL_ID  # noqa: E4
 
 _LOGGER_INSTANCE = logging.getLogger("lib_bejson_AI_Core_tooling_registry")
 
-VERSION = "2.0.1"
+VERSION = "1.3.2"
 
 DEFAULT_GLOBAL_CONFIG_FILENAME = "ai_global_config.105a.bejson"
 

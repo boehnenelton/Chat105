@@ -8,7 +8,7 @@ Release_Version: 301
 Date:            2026-11-20
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   2de45989-c5ac-499d-ada9-7378ff3f2508
+RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
 
 Changelog:
   3.0.0 (2026-11-20) -- Ported from lib_bejson_AI_ai_context_bubble 2.2.0 (104 family AI) to BEJSON 105 AI_Core:
@@ -56,7 +56,7 @@ from lib_bejson_AI_Core_core_bridge import (  # noqa: E402
 from lib_bejson_AI_Core_errors import AIException  # noqa: E402
 from lib_bejson_AI_Core_parser_base import BaseModularParser  # noqa: E402
 
-VERSION = "3.0.0"
+VERSION = "1.3.2"
 logger = logging.getLogger("lib_bejson_AI_Core_context_bubble")
 
 # ── Declared constants ────────────────────────────────────────────────────────

@@ -10,7 +10,7 @@ Release_Version: 301
 Date:            2026-11-22
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   5b0c7e1d-3a64-4f2b-9d85-c1a47e90b2f3
+RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
 """
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ from lib_bejson_AI_Core_errors import (
     ERR_AI_DOCUMENT_WRITE_FAILED,
 )
 
-VERSION = "3.0.0"
+VERSION = "1.3.2"
 _LOGGER = logging.getLogger("lib_bejson_AI_Core_core_bridge")
 _HERE = Path(__file__).resolve().parent
 _CORE_MARKER = "lib_bejson_Core_bejson_core.py"

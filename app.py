@@ -33,7 +33,7 @@ TOOLS_DIR = SCRIPT_DIR / "Tools"
 CONFIG_DIR = SCRIPT_DIR / "config"
 CONFIG_PATH = CONFIG_DIR / "config.json"
 LOGS_DIR = SCRIPT_DIR / "logs"
-DEBUG_LOG_FILE = LOGS_DIR / "chat_debug.log"
+DEBUG_LOG_FILE = SCRIPT_DIR / "debug.txt"
 CONTEXT_DATA_DIR = SCRIPT_DIR / "data" / "context_bubble"
 
 for p in (LIB_DIR, LIB_DIR / "Core", LIB_DIR / "AI_Core", LIB_DIR / "AI_Extensions"):
@@ -106,18 +106,19 @@ def is_debug_logging_enabled() -> bool:
 
 
 def write_debug_log(event: str, details: Optional[Dict[str, Any]] = None) -> None:
-    """Append structured debug trace line to logs/chat_debug.log when debug_logging is enabled."""
+    """Append structured debug trace line to debug.txt when debug_logging is enabled."""
     if not is_debug_logging_enabled():
         return
     try:
-        LOGS_DIR.mkdir(parents=True, exist_ok=True)
-        entry = {
+        DEBUG_LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
+        debug_log_entry_dict = {
             "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "event": event,
             "details": details or {},
         }
-        with open(DEBUG_LOG_FILE, "a", encoding="utf-8") as f:
-            f.write(json.dumps(entry, ensure_ascii=False, default=str) + "\n")
+        debug_log_line_text = json.dumps(debug_log_entry_dict, ensure_ascii=False, default=str) + "\n"
+        with open(DEBUG_LOG_FILE, "a", encoding="utf-8") as debug_log_file_handle:
+            debug_log_file_handle.write(debug_log_line_text)
     except OSError as exc:
         logger.warning(f"Failed to write debug log: {exc}")
 
@@ -839,7 +840,7 @@ def _resolve_target_provider(requested_provider: Optional[str], use_interactions
 
 @app.route("/api/debug/config", methods=["GET", "POST"])
 def api_debug_config():
-    """Get or toggle boolean-gated debug logging to logs/chat_debug.log."""
+    """Get or toggle boolean-gated debug logging to debug.txt."""
     if request.method == "POST":
         data = request.get_json(silent=True) or {}
         enabled = bool(data.get("debug_logging", False))
@@ -870,7 +871,7 @@ def api_chat():
     turn_t0 = time.time()
     data = request.get_json(silent=True) or {}
     prompt = (data.get("prompt") or "").strip()
-    default_model = str(app_config.get("default_model") or "gemini-3.8-flash")
+    default_model = str(app_config.get("default_model") or "gemini-3.6-flash")
     model = (data.get("model") or default_model).strip()
     profile_filename = (data.get("profile_filename") or "").strip()
     current_temper = data.get("current_temper")
@@ -957,13 +958,16 @@ def api_chat():
                 fallback_payload.pop("previous_interaction_id", None)
                 fallback_payload.pop("inputs", None)
                 fallback_payload.pop("tools", None)
+                if fallback_payload.get("model") == "gemini-3.8-flash":
+                    fallback_payload["model"] = "gemini-3.6-flash"
                 response_envelope = dispatcher.dispatch(fallback_payload, provider="geminirest")
             else:
                 raise
 
         interaction_id = str(response_envelope.get("interaction_id", "") or "")
+        model_used = str(response_envelope.get("model", "") or canonical_model)
         if interaction_id:
-            interactions_coordinator.record_turn(session_id, interaction_id)
+            interactions_coordinator.record_turn(session_id, interaction_id, model=model_used)
 
         raw_text = str(response_envelope.get("text", "") or "")
         thought_text = str(response_envelope.get("thought", "") or "")

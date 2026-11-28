@@ -8,7 +8,7 @@ Release_Version: 301
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   b1db7ab7-9c4a-4532-a126-3876e8283f03
+RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
 
 Changelog:
   2.1.0 (2026-11-17) -- Release 301: per-call tool_loop_enabled switch (False skips tooling injection and the internal tool loop, so a caller that executes tools itself never has AI_Core run them).
@@ -51,7 +51,7 @@ from lib_bejson_AI_Core_translator import AITranslator  # noqa: E402
 
 _LOGGER_INSTANCE = logging.getLogger("lib_bejson_AI_Core_dispatcher")
 
-VERSION = "2.1.0"
+VERSION = "1.3.2"
 
 
 class AIDispatcher:
@@ -189,6 +189,7 @@ class AIDispatcher:
                     api_key=acquired_api_key_secret,
                     model=active_model_name,
                 )
+                raw_provider_response_dict["_effective_model"] = active_model_name
                 self.key_handler.record_success(acquired_api_key_secret)
                 return raw_provider_response_dict
             except AIException as client_call_exception:
@@ -206,12 +207,28 @@ class AIDispatcher:
                     tools_stripped = True
                     continue
                 if (
-                    not failover_applied
-                    and active_model_name == "gemini-3.8-flash"
-                    and ("503" in err_msg_lower or "high demand" in err_msg_lower or "unavailable" in err_msg_lower)
+                    target_provider_identifier_name == "geminiinteractions"
+                    and active_wire_payload.get("previous_interaction_id")
+                    and ("404" in err_msg_lower or "not found" in err_msg_lower)
                 ):
                     _LOGGER_INSTANCE.warning(
-                        "Model 'gemini-3.8-flash' hit upstream 503/high demand; failing over to 'gemini-3.6-flash'."
+                        "Interactions API reported previous_interaction_id not found (HTTP 404); clearing stale interaction_id and retrying as fresh turn."
+                    )
+                    active_wire_payload.pop("previous_interaction_id", None)
+                    continue
+                if (
+                    not failover_applied
+                    and active_model_name == "gemini-3.8-flash"
+                    and (
+                        "503" in err_msg_lower
+                        or "high demand" in err_msg_lower
+                        or "unavailable" in err_msg_lower
+                        or "timed out" in err_msg_lower
+                        or client_call_exception.code == ERR_AI_HTTP_TIMEOUT
+                    )
+                ):
+                    _LOGGER_INSTANCE.warning(
+                        "Model 'gemini-3.8-flash' hit upstream error/timeout; failing over to 'gemini-3.6-flash'."
                     )
                     active_model_name = "gemini-3.6-flash"
                     if "model" in active_wire_payload:
@@ -346,10 +363,14 @@ class AIDispatcher:
         )
 
         # Tier 1 Initial Inbound Translation
+        effective_model_identifier_name = (
+            str(raw_provider_response_dict.get("_effective_model") or "")
+            or resolved_model_identifier_name
+        )
         normalized_response_envelope = self.translator.from_provider_response(
             target_provider_identifier,
             raw_provider_response_dict,
-            target_model_name_identifier=resolved_model_identifier_name,
+            target_model_name_identifier=effective_model_identifier_name,
         )
 
         # Multi-Turn Tool Execution Loop (Interactions or active tooling system)

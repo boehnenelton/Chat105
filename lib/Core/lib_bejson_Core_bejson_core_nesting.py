@@ -12,7 +12,7 @@ Release_Version: 301
 Date:            2026-10-16
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   9154d111-5fc1-484b-9347-af74b76959fb
+RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
 Changelog:
   0.6.0 (2026-10-16) - Merged lib_bejson_Core_bejson_nesting_query into this module (QueryMatch, bejson_nesting_query, bejson_nesting_get_path, bejson_nesting_query_summary); query module removed, no alias.
           Nested-cell validation now delegates to Core validate_bejson; field maps use Core bejson_core_get_field_map (key _bejson_field_map replaces the private _nesting_field_map). Local _build_field_map removed.
@@ -45,7 +45,7 @@ from lib_bejson_Core_bejson_errors import (
 from lib_bejson_Core_bejson_core import FIELD_MAP_CACHE_KEY, bejson_core_get_field_map
 from lib_bejson_Core_bejson_validator import validate_bejson
 
-VERSION          = "0.6.0"
+VERSION          = "1.3.2"
 NESTING_MAX_DEPTH = 16
 _VALID_VERSION   = "104"  # 104 ONLY — other formats are out of scope
 

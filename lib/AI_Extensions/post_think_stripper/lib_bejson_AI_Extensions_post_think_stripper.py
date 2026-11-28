@@ -7,7 +7,7 @@ Release_Version: 301
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   b0daea0f-c233-40d1-8f26-a6c343f3990c
+RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from typing import Any, Dict
 
 from lib_bejson_AI_Core_plugin_base import BasePlugin
 
-VERSION = "1.0.0"
+VERSION = "1.3.2"
 _THINK = re.compile(r"<think>.*?</think>\s*", re.DOTALL | re.IGNORECASE)
 
 

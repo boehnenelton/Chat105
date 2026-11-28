@@ -12,7 +12,7 @@ Release_Version: 300
 Date:            2026-10-16
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   e6aa38ee-0051-4e31-9993-295fd26d904e
+RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
 Changelog:
   1.1.0 (2026-10-16) - Added tests: Core validator rules apply to nested cells; same-schema documents do not share cache entries.
   1.0.2 (2026-10-16) - Query API now read from core_nesting (nesting_query merged).

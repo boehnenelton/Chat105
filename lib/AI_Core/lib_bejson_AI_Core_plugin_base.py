@@ -9,14 +9,14 @@ Release_Version: 301
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   9c41f7b3-2e08-4a6d-b5e1-3f80d2a7c6e4
+RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
 """
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from typing import Any, Dict
 
-VERSION = "2.0.0"
+VERSION = "1.3.2"
 
 
 class BasePlugin(ABC):

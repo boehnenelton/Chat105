@@ -9,7 +9,7 @@ Release_Version: 301
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   4f8e1b27-d903-4a56-8c7e-5b2a9d0e6c13
+RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
 """
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ from lib_bejson_AI_Core_plugin_schema import (  # noqa: E402
     plugin_manifest_validate,
 )
 
-VERSION = "1.0.0"
+VERSION = "1.3.2"
 _LOGGER = logging.getLogger("lib_bejson_AI_Extensions_manifest_tool")
 
 

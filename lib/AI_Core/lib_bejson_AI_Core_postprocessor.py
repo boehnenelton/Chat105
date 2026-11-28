@@ -8,7 +8,7 @@ Release_Version: 301
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   a3b7ea06-7fe4-4a28-bb28-630fbaeced39
+RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
 
 Changelog:
   2.1.0 (2026-11-17) -- Release 301: a turn that carries tool_calls may have empty text (tool-call-only turns no longer rejected).
@@ -36,7 +36,7 @@ from lib_bejson_AI_Core_features_common import (  # noqa: E402
     extract_xml_blocks,
 )
 
-VERSION = "2.1.0"
+VERSION = "1.3.2"
 
 _KEY_LEAK_RE = re.compile(r"AIza[0-9A-Za-z\-_]{20,}")
 
