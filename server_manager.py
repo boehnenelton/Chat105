@@ -120,8 +120,22 @@ def read_pid() -> Optional[int]:
         return None
 
 
+def require_loopback_host(host: str) -> None:
+    """Refuse non-loopback binds: this server holds live API keys and has no authentication."""
+    lib_dir = str(REPO_ROOT / "lib" / "AI_Core")
+    if lib_dir not in sys.path:
+        sys.path.insert(0, lib_dir)
+    from lib_bejson_AI_Core_local_guard import LocalGuardError, enforce_loopback_bind
+
+    try:
+        enforce_loopback_bind(host)
+    except LocalGuardError as exc:
+        raise SystemExit(f"ERROR: {exc}")
+
+
 def start_server(host: str = "127.0.0.1", port: int = 5050, open_browser: bool = True) -> int:
     """Spawn app.py asynchronously, persist .server.pid, and dispatch Chrome."""
+    require_loopback_host(host)
     existing = read_pid()
     local_url = f"http://localhost:{port}"
     if existing is not None:

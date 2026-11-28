@@ -43,7 +43,9 @@ def main() -> None:
     if str(repo_root) not in sys.path:
         sys.path.insert(0, str(repo_root))
 
-    from server_manager import dispatch_browser, start_server
+    from server_manager import dispatch_browser, require_loopback_host, start_server
+
+    require_loopback_host(args.host)
 
     if args.bg:
         start_server(host=args.host, port=args.port, open_browser=not args.no_open)

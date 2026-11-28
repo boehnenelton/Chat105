@@ -34,5 +34,14 @@
       "field_uuid": "7946182e-9ad9-4cb7-a324-1106a1875640"
     }
   ],
-  "Values": []
+  "Values": [
+    [
+      "3c2e8e09-9b1a-4d92-b834-335282725593",
+      "ccc8c227ad1a",
+      "Chunked_Lib_PY_Metrics.104a.bejson.txt",
+      true,
+      80946,
+      "2026-11-28T22:23:06Z"
+    ]
+  ]
 }

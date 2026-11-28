@@ -1021,11 +1021,11 @@ function renderToolsList() {
       <div class="tool-card-body">
         <div class="tool-card-desc">${escapeHtml(t.description || 'No description provided.')}</div>
         <div class="tool-card-actions">
-          <button class="btn-card-edit" onclick="selectActiveTool('${escapeHtml(t.name)}')">
+          <button class="btn-card-edit" onclick="selectActiveTool(${jsArg(t.name)})">
             ${isActive ? 'Active (Click to Clear)' : 'Use Tool'}
           </button>
           <label class="file-check-label" style="font-family:var(--mono);font-size:.66rem;">
-            <input type="checkbox" class="file-check-input" ${t.enabled ? 'checked' : ''} onchange="toggleToolEnabled('${escapeHtml(t.name)}', this.checked)" />
+            <input type="checkbox" class="file-check-input" ${t.enabled ? 'checked' : ''} onchange="toggleToolEnabled(${jsArg(t.name)}, this.checked)" />
             <span>Auto-Call</span>
           </label>
         </div>
@@ -1142,7 +1142,7 @@ function renderProfileCards() {
     card.className = 'profile-card' + (activeProfileData && activeProfileData._filename === p.filename ? ' active' : '');
     card.onclick = () => selectProfile(p.filename);
     card.innerHTML = `
-      <div class="p-avatar">${p.avatar || '🤖'}</div>
+      <div class="p-avatar">${escapeHtml(p.avatar || '🤖')}</div>
       <div class="p-info">
         <div class="p-name-row">
           <div class="p-name">${escapeHtml(p.name)}</div>
@@ -1150,7 +1150,7 @@ function renderProfileCards() {
         </div>
         <div class="p-arch">${escapeHtml(p.archetype || '')}</div>
       </div>
-      <button class="btn-card-edit" onclick="event.stopPropagation(); openProfileEditorModal('${escapeHtml(p.filename)}')" title="Edit Profile Details">Edit</button>
+      <button class="btn-card-edit" onclick="event.stopPropagation(); openProfileEditorModal(${jsArg(p.filename)})" title="Edit Profile Details">Edit</button>
     `;
     container.appendChild(card);
   });
@@ -1327,11 +1327,11 @@ function renderAttachmentsChecklist() {
     return `
       <div class="file-check-row ${isChecked ? 'checked' : ''}">
         <label class="file-check-label">
-          <input type="checkbox" class="file-check-input" ${isChecked ? 'checked' : ''} onchange="toggleAttachmentCheck('${escapeHtml(f.file_id)}', this.checked)" />
+          <input type="checkbox" class="file-check-input" ${isChecked ? 'checked' : ''} onchange="toggleAttachmentCheck(${jsArg(f.file_id)}, this.checked)" />
           <span class="file-check-name" title="${escapeHtml(f.filename)}">${escapeHtml(f.filename)}</span>
         </label>
         <span class="file-check-meta">${kb} KB</span>
-        <button class="file-check-del" onclick="deleteAttachmentFile('${escapeHtml(f.file_id)}')" title="Remove Attachment">✕</button>
+        <button class="file-check-del" onclick="deleteAttachmentFile(${jsArg(f.file_id)})" title="Remove Attachment">✕</button>
       </div>
     `;
   }).join('');
@@ -1353,11 +1353,11 @@ function renderContextFilesChecklist() {
     return `
       <div class="file-check-row ${isEnabled ? 'checked' : ''}">
         <label class="file-check-label">
-          <input type="checkbox" class="file-check-input" ${isEnabled ? 'checked' : ''} onchange="toggleContextFileCheck('${escapeHtml(f.file_id)}', this.checked)" />
+          <input type="checkbox" class="file-check-input" ${isEnabled ? 'checked' : ''} onchange="toggleContextFileCheck(${jsArg(f.file_id)}, this.checked)" />
           <span class="file-check-name" title="${escapeHtml(f.filename)}">${escapeHtml(f.filename)}</span>
         </label>
         <span class="file-check-meta">${kb} KB</span>
-        <button class="file-check-del" onclick="deleteContextFile('${escapeHtml(f.file_id)}')" title="Delete Context File">✕</button>
+        <button class="file-check-del" onclick="deleteContextFile(${jsArg(f.file_id)})" title="Delete Context File">✕</button>
       </div>
     `;
   }).join('');
@@ -1377,7 +1377,7 @@ function renderToolbarChips() {
     chips.push(`
       <span class="url-chip" title="Active Turn Attachment (auto-unchecks on send)">
         📄 ${escapeHtml(f.filename.slice(0, 24))}
-        <span class="url-chip-remove" onclick="toggleAttachmentCheck('${escapeHtml(f.file_id)}', false)">×</span>
+        <span class="url-chip-remove" onclick="toggleAttachmentCheck(${jsArg(f.file_id)}, false)">×</span>
       </span>
     `);
   });
@@ -1396,7 +1396,7 @@ function renderToolbarChips() {
     chips.push(`
       <span class="url-chip" title="Active Tool">
         🛠️ ${escapeHtml(activeToolName)}
-        <span class="url-chip-remove" onclick="selectActiveTool('${escapeHtml(activeToolName)}')">×</span>
+        <span class="url-chip-remove" onclick="selectActiveTool(${jsArg(activeToolName)})">×</span>
       </span>
     `);
   }
@@ -2127,6 +2127,12 @@ async function saveProfileData() {
   } catch(e) {
     setMessage('profileEditorStatus', 'Network error saving profile: ' + e.message, true);
   }
+}
+
+// Safe inside an HTML attribute's inline handler: a JSON string literal, then HTML-escaped.
+// (escapeHtml alone is NOT enough: the browser decodes &#039; back to ' before the JS parses.)
+function jsArg(value) {
+  return escapeHtml(JSON.stringify(String(value === undefined || value === null ? '' : value)));
 }
 
 function escapeHtml(str) {

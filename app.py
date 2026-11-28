@@ -17,11 +17,8 @@ import os
 import re
 import sys
 import time
-import urllib.error
-import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List, Optional
-from urllib.parse import urlparse
 
 from flask import Flask, jsonify, render_template, request
 
@@ -57,6 +54,17 @@ from lib_bejson_AI_Core_context_bubble import (
     ai_bubble_init,
     ai_bubble_preview,
 )
+from lib_bejson_AI_Core_local_guard import (
+    LocalGuardError,
+    append_capped_log,
+    enforce_loopback_bind,
+    install_flask_guard,
+    redact_secrets,
+    redact_structure,
+    safe_fetch_text,
+    slugify_filename_stem,
+    validate_simple_filename,
+)
 from lib_bejson_AI_Core_context_files import (
     ai_attachment_files_delete,
     ai_attachment_files_import,
@@ -87,8 +95,32 @@ from lib_bejson_AI_Core_profiles import (
 )
 from chat_profile_bridge import ProfileModularPreParser, ProfileModularRenderer
 
+class _RedactingLogFilter(logging.Filter):
+    """Scrub key/token-shaped text from every log record (server.log, werkzeug request lines, exceptions)."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        try:
+            record.msg = redact_secrets(record.getMessage(), 4000)
+            record.args = ()
+        except Exception:  # logging hygiene must never break logging
+            pass
+        return True
+
+
+for _log_handler in logging.getLogger().handlers:
+    _log_handler.addFilter(_RedactingLogFilter())
+
 # ─── Initialize Flask & Core Engine ───────────────────────────────────────────
 app = Flask(__name__, template_folder=str(SCRIPT_DIR / "templates"))
+
+# Local-only hardening for EVERY route: Host must be loopback (DNS rebinding), Origin must be same-origin (CSRF),
+# upload cap, security headers. The page uses inline scripts/styles and Google Fonts, nothing else external.
+CONTENT_SECURITY_POLICY = (
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+    "font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; "
+    "base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+)
+install_flask_guard(app, request, jsonify, content_security_policy=CONTENT_SECURITY_POLICY)
 
 # Load App Config
 app_config: Dict[str, Any] = {}
@@ -106,21 +138,23 @@ def is_debug_logging_enabled() -> bool:
 
 
 def write_debug_log(event: str, details: Optional[Dict[str, Any]] = None) -> None:
-    """Append structured debug trace line to debug.txt when debug_logging is enabled."""
+    """Append a redacted, size-capped structured trace line to debug.txt when debug_logging is enabled."""
     if not is_debug_logging_enabled():
         return
     try:
-        DEBUG_LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
         debug_log_entry_dict = {
             "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "event": event,
-            "details": details or {},
+            "details": redact_structure(details or {}),
         }
-        debug_log_line_text = json.dumps(debug_log_entry_dict, ensure_ascii=False, default=str) + "\n"
-        with open(DEBUG_LOG_FILE, "a", encoding="utf-8") as debug_log_file_handle:
-            debug_log_file_handle.write(debug_log_line_text)
+        append_capped_log(DEBUG_LOG_FILE, json.dumps(debug_log_entry_dict, ensure_ascii=False, default=str))
     except OSError as exc:
         logger.warning(f"Failed to write debug log: {exc}")
+
+
+def _safe_error(exc: BaseException) -> str:
+    """Client-facing error text for non-chat routes: key-shaped tokens redacted, length capped."""
+    return redact_secrets(str(exc), 300)
 
 
 def get_context_injection_frequency() -> int:
@@ -195,7 +229,6 @@ SECUREENV_RELATIVE_PARTS = (".env", "secure", "secureenv_file.json")
 SECUREENV_MAX_BYTES = 1_000_000
 SECUREENV_PROVIDERS = tuple(PROVIDER_KEY_PREFIXES)
 SECUREENV_VARIABLE_NAME_PATTERN = re.compile(r"^[A-Z][A-Z0-9_]*$")
-LOCAL_HOSTNAMES = ("127.0.0.1", "localhost")
 
 secureenv_state: Dict[str, Any] = {"source": "none", "path": "", "in_memory": False}
 
@@ -331,15 +364,17 @@ initialize_secureenv()
 
 
 @app.before_request
-def guard_secureenv_requests():
-    """Reject cross-origin or non-local requests to the secureenv endpoints."""
-    if not request.path.startswith("/api/secureenv"):
+def validate_chat_profile_filename():
+    """Reject a traversal-shaped profile_filename before /api/chat runs (the chat handler itself is unchanged)."""
+    if request.path != "/api/chat" or request.method != "POST":
         return None
-    origin_header = request.headers.get("Origin")
-    if origin_header and (urlparse(origin_header).hostname or "") not in LOCAL_HOSTNAMES:
-        return jsonify({"error": "Cross-origin request rejected"}), 403
-    if request.method != "GET" and request.host.split(":")[0] not in LOCAL_HOSTNAMES:
-        return jsonify({"error": "Secureenv changes are accepted from localhost only"}), 403
+    payload = request.get_json(silent=True)
+    requested_name = payload.get("profile_filename") if isinstance(payload, dict) else None
+    if requested_name:
+        try:
+            validate_simple_filename(requested_name, required_suffix=".105.bejson")
+        except LocalGuardError:
+            return jsonify({"error": "Invalid profile filename"}), 400
     return None
 
 
@@ -393,7 +428,9 @@ def api_profiles():
 @app.route("/api/profile/<path:filename>", methods=["GET"])
 def api_get_profile(filename: str):
     """Return full profile fields for the requested 105 profile document."""
-    if ".." in filename or "/" in filename:
+    try:
+        validate_simple_filename(filename, required_suffix=".105.bejson")
+    except LocalGuardError:
         return jsonify({"error": "Invalid profile filename"}), 400
 
     profile_path = PROFILES_DIR / filename
@@ -407,7 +444,7 @@ def api_get_profile(filename: str):
         return jsonify(row)
     except Exception as exc:
         logger.error(f"Error loading profile '{filename}': {exc}")
-        return jsonify({"error": str(exc)}), 500
+        return jsonify({"error": _safe_error(exc)}), 500
 
 
 @app.route("/api/profile/save", methods=["POST"])
@@ -418,28 +455,32 @@ def api_save_profile():
     if not name:
         return jsonify({"error": "Profile 'Name' is required"}), 400
 
-    filename = data.get("filename") or f"{name.lower().replace(' ', '_')}.105.bejson"
-    if not filename.endswith(".105.bejson"):
+    filename = data.get("filename") or f"{slugify_filename_stem(name, 'profile')}.105.bejson"
+    if isinstance(filename, str) and not filename.endswith(".105.bejson"):
         filename = f"{filename}.105.bejson"
-
-    if ".." in filename or "/" in filename:
+    try:
+        validate_simple_filename(filename, required_suffix=".105.bejson")
+    except LocalGuardError:
         return jsonify({"error": "Invalid filename"}), 400
 
     archetype = (data.get("Archetype") or "Custom").strip()
     persona = (data.get("Persona") or "").strip()
     instruction = (data.get("System_Instruction") or "").strip()
 
-    kwargs = {
-        "Job": data.get("Job") or "Chat",
-        "Avatar_Data": data.get("Avatar_Data") or "🤖",
-        "Avatar_Type": "Emoji",
-        "Stability": int(data.get("Stability") or 2),
-        "Starting_Temper": int(data.get("Starting_Temper") or 0),
-        "Irritations": data.get("Irritations") or [],
-        "Pleasures": data.get("Pleasures") or [],
-        "Creativity": float(data.get("Creativity") or 0.7),
-        "Max_Response_Tokens": int(data.get("Max_Response_Tokens") or 16384),
-    }
+    try:
+        kwargs = {
+            "Job": str(data.get("Job") or "Chat")[:64],
+            "Avatar_Data": str(data.get("Avatar_Data") or "🤖")[:16],
+            "Avatar_Type": "Emoji",
+            "Stability": int(data.get("Stability") or 2),
+            "Starting_Temper": int(data.get("Starting_Temper") or 0),
+            "Irritations": data.get("Irritations") if isinstance(data.get("Irritations"), list) else [],
+            "Pleasures": data.get("Pleasures") if isinstance(data.get("Pleasures"), list) else [],
+            "Creativity": float(data.get("Creativity") or 0.7),
+            "Max_Response_Tokens": int(data.get("Max_Response_Tokens") or 16384),
+        }
+    except (TypeError, ValueError):
+        return jsonify({"error": "Stability, Starting_Temper, Creativity and Max_Response_Tokens must be numbers"}), 400
 
     try:
         new_doc = ai_profiles_create(
@@ -460,7 +501,7 @@ def api_save_profile():
         return jsonify({"status": "success", "filename": filename})
     except Exception as exc:
         logger.error(f"Failed to save profile '{filename}': {exc}")
-        return jsonify({"error": str(exc)}), 500
+        return jsonify({"error": _safe_error(exc)}), 500
 
 
 @app.route("/api/secureenv/status", methods=["GET"])
@@ -496,7 +537,7 @@ def api_secureenv_path():
         save_app_config_value(SECUREENV_CONFIG_KEY, str(resolved_path))
     except Exception as exc:
         logger.error(f"Failed to apply secureenv path: {exc}")
-        return jsonify({"error": str(exc)}), 500
+        return jsonify({"error": _safe_error(exc)}), 500
     return jsonify({"status": "success", **build_secureenv_status()})
 
 
@@ -531,36 +572,31 @@ def api_secureenv_reset():
 
 @app.route("/api/fetch_url", methods=["POST"])
 def api_fetch_url():
-    """Scrape and extract clean text context from external web page."""
+    """Scrape and extract clean text context from an external web page (SSRF-guarded)."""
     data = request.get_json(silent=True) or {}
-    url = (data.get("url") or "").strip()
+    url = (data.get("url") or "").strip() if isinstance(data.get("url"), str) else ""
     if not url or not (url.startswith("http://") or url.startswith("https://")):
         return jsonify({"error": "Valid http/https URL is required"}), 400
 
+    allow_private = bool(app_config.get("allow_private_fetch", False))
     try:
-        req = urllib.request.Request(
-            url,
-            headers={
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chat105/1.0"
-            },
-        )
-        with urllib.request.urlopen(req, timeout=12) as resp:
-            content_type = resp.headers.get("Content-Type", "")
-            raw_data = resp.read(250000)  # Cap at 250 KB
-            text = raw_data.decode("utf-8", errors="replace")
-
-            # Strip scripts, styles, and tags
-            text = re.sub(r"<script.*?</script>", " ", text, flags=re.DOTALL | re.IGNORECASE)
-            text = re.sub(r"<style.*?</style>", " ", text, flags=re.DOTALL | re.IGNORECASE)
-            text = re.sub(r"<[^>]+>", " ", text)
-            text = html.unescape(text)
-            text = re.sub(r"\s+", " ", text).strip()
-
-            preview = text[:8000]  # Cap context text
-            return jsonify({"status": "success", "text": preview, "length": len(preview)})
+        raw_text, _content_type = safe_fetch_text(url, allow_private=allow_private, timeout=12, max_bytes=250000)
+    except LocalGuardError as exc:
+        write_debug_log("fetch_url_blocked", {"reason": str(exc)})
+        return jsonify({"error": _safe_error(exc)}), 400
     except Exception as exc:
-        logger.error(f"URL fetch error for '{url}': {exc}")
-        return jsonify({"error": str(exc)}), 502
+        logger.error(f"URL fetch error: {_safe_error(exc)}")
+        return jsonify({"error": _safe_error(exc)}), 502
+
+    # Strip scripts, styles, and tags
+    text = re.sub(r"<script.*?</script>", " ", raw_text, flags=re.DOTALL | re.IGNORECASE)
+    text = re.sub(r"<style.*?</style>", " ", text, flags=re.DOTALL | re.IGNORECASE)
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = html.unescape(text)
+    text = re.sub(r"\s+", " ", text).strip()
+
+    preview = text[:8000]  # Cap context text
+    return jsonify({"status": "success", "text": preview, "length": len(preview)})
 
 
 @app.route("/api/attachments", methods=["GET"])
@@ -624,6 +660,8 @@ def api_attachments_update():
 @app.route("/api/attachments/read/<file_id>", methods=["GET"])
 def api_attachments_read(file_id: str):
     """Read raw text content of a stored attachment file."""
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", file_id.strip()):
+        return jsonify({"error": "Invalid attachment id"}), 400
     content = ai_attachment_files_read(CONTEXT_DATA_DIR, file_id.strip())
     if content is None:
         return jsonify({"error": f"Attachment '{file_id}' not found"}), 404
@@ -758,7 +796,7 @@ def api_context_bubble_config():
             rebuild_interval=parsed_freq,
         )
     except ValueError as exc:
-        return jsonify({"error": str(exc)}), 400
+        return jsonify({"error": _safe_error(exc)}), 400
 
     freq = get_context_injection_frequency()
     state = ai_bubble_get_state(CONTEXT_DATA_DIR, CONFIG_DIR, interval_override=freq)
@@ -1045,6 +1083,11 @@ DEFAULT_HOST = os.environ.get("HOST") or app_config.get("host") or "127.0.0.1"
 DEFAULT_PORT = int(os.environ.get("PORT") or app_config.get("port") or 5050)
 
 if __name__ == "__main__":
+    try:
+        enforce_loopback_bind(DEFAULT_HOST)
+    except LocalGuardError as exc:
+        logger.error(str(exc))
+        sys.exit(2)
     PROFILES_DIR.mkdir(parents=True, exist_ok=True)
     CONFIG_DIR.mkdir(parents=True, exist_ok=True)
 
