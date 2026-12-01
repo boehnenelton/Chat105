@@ -1,3 +1,4 @@
+# @bejson:mod id=ai_core_plugin_registry deps=ai_core_core_bridge,ai_core_errors,ai_core_plugin_base,ai_core_plugin_schema,ai_core_tooling_registry
 """
 Library:         lib_bejson_AI_Core_plugin_registry.py
 Family:          AI_Core
@@ -7,11 +8,11 @@ Module Purpose:  Plug-and-play registry for AI_Extensions modules. Discovers ext
                  persistent `plugins_enabled` setting; a failing plugin is logged and skipped.
 Architecture:    Tier 2 registry beside ToolingRegistry / ParserRegistry / RendererRegistry.
 Version:         2.0.0
-Release_Version: 301
+Release_Version: 310
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
+RELATIONAL_ID:   e27b5d08-6f19-4c3a-8a94-d1c0b7e35f62
 """
 from __future__ import annotations
 
@@ -42,7 +43,7 @@ from lib_bejson_AI_Core_plugin_schema import (
 )
 from lib_bejson_AI_Core_tooling_registry import AIGlobalConfigManager
 
-VERSION = "1.3.2"
+VERSION = "2.0.0"
 _LOGGER = logging.getLogger("lib_bejson_AI_Core_plugin_registry")
 _HERE = Path(__file__).resolve().parent
 

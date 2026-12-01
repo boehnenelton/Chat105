@@ -3,11 +3,11 @@ Library:         test_ai_core_plugins_validator_bridge.py
 Family:          AI_Core
 Module Purpose:  Tests for the plugin schema/registry (gate, order, pin, trust boundary, failure isolation), the family validator (clean families, rules, allow pragma, freeze manifest) and the Core bridge.
 Version:         1.0.0
-Release_Version: 300
+Release_Version: 310
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
+RELATIONAL_ID:   31a44a78-53fc-45b3-8bc9-67ff6910586f
 """
 from __future__ import annotations
 
@@ -118,7 +118,7 @@ class PluginRegistryTests(unittest.TestCase):
             reg = _registry(tmp)
             self.assertEqual(default_extensions_directory(), _EXT_DIR.resolve())
             found = reg.discover_plugins()
-            self.assertEqual(sorted(found), ["post_think_stripper", "pre_whitespace_normalizer", "render_plain_text"])
+            self.assertEqual(sorted(found), ["post_cognitive_commit", "post_think_stripper", "pre_cognitive_hydrate", "pre_whitespace_normalizer", "render_plain_text"])
             reg.set_enabled(True)
             self.assertEqual(reg.run_stage("post", {"text": "<think>x</think>\nhi"})["text"], "hi")
 
@@ -280,3 +280,22 @@ class BridgeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FreezeManifestRecursivePosixTests(unittest.TestCase):
+    def test_freeze_manifest_uses_relative_posix_keys_recursively(self):
+        from lib_bejson_AI_Core_validator import freeze_manifest_write, freeze_manifest_verify
+        from lib_bejson_AI_Core_core_bridge import core_load, core_rows_as_dicts
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            (base / "__init__.py").write_text("", encoding="utf-8")
+            sub = base / "subpkg"
+            sub.mkdir()
+            (sub / "__init__.py").write_text("", encoding="utf-8")
+            (sub / "lib_bejson_AI_Core_nested_demo.py").write_text("X = 1\n", encoding="utf-8")
+            manifest = base / "freeze.105a.bejson"
+            freeze_manifest_write(manifest, base)
+            self.assertEqual(freeze_manifest_verify(manifest, base), [])
+            rows = core_rows_as_dicts(core_load(manifest))
+            keys = sorted(r["file"] for r in rows)
+            self.assertEqual(keys, ["__init__.py", "subpkg/__init__.py", "subpkg/lib_bejson_AI_Core_nested_demo.py"])

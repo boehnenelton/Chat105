@@ -1,0 +1,52 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105",
+  "Format_Creator": "Elton Boehnen",
+  "Parent_Hierarchy": "../104a.mfdb.bejson",
+  "Records_Type": [
+    "StateSnapshot"
+  ],
+  "Fields": [
+    {
+      "name": "snapshot_id",
+      "type": "string",
+      "field_uuid": "c77c4d3e-c69d-4af1-8a4c-d2ada6ef730f"
+    },
+    {
+      "name": "agent_id_fk",
+      "type": "string",
+      "fk_target_entity": "AgentProfile",
+      "fk_on_delete": "cascade",
+      "field_uuid": "51353bf0-c3e5-4ec4-9bfb-8ad2f2ae0c61"
+    },
+    {
+      "name": "timestamp",
+      "type": "string",
+      "field_uuid": "b0526c86-0862-4d90-8086-6a7326ef560d"
+    },
+    {
+      "name": "state_dump",
+      "type": "object",
+      "field_uuid": "7602b634-d883-49d7-8541-a0435e7e8e2a"
+    },
+    {
+      "name": "trigger_reason",
+      "type": "string",
+      "field_uuid": "440fa670-eca1-4f17-b50e-a9c5f0306cb1"
+    }
+  ],
+  "Values": [
+    [
+      "ec220033-8fb5-43c8-9379-20f90aa65c66",
+      "SNAP-001",
+      "a9678d6f-ab10-485a-b80b-97821961b3f2",
+      "2026-05-13T09:00:00Z",
+      {
+        "memory_usage": "45%",
+        "active_threads": 2,
+        "last_action": "boot"
+      },
+      "SYSTEM_STARTUP"
+    ]
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105",
+  "Format_Creator": "Elton Boehnen",
+  "Parent_Hierarchy": "../104a.mfdb.bejson",
+  "Records_Type": [
+    "EpisodicMemory"
+  ],
+  "Fields": [
+    {
+      "name": "memory_id",
+      "type": "string",
+      "field_uuid": "3e30331a-0761-4a8b-b2f5-6f9174e71071"
+    },
+    {
+      "name": "agent_id_fk",
+      "type": "string",
+      "fk_target_entity": "AgentProfile",
+      "fk_on_delete": "cascade",
+      "field_uuid": "a0b3602d-695e-4e60-9822-2ef2217b5dac"
+    },
+    {
+      "name": "timestamp",
+      "type": "string",
+      "field_uuid": "dd4a5ec9-d208-4d3f-9e8d-a7fbcdd054bb"
+    },
+    {
+      "name": "event_description",
+      "type": "string",
+      "field_uuid": "d80b206f-7740-4f91-9d91-dfce9101e1a7"
+    },
+    {
+      "name": "importance_score",
+      "type": "number",
+      "field_uuid": "661d4bee-06d4-4cc5-92b4-31ef45fd1515"
+    },
+    {
+      "name": "embedding_vector",
+      "type": "array",
+      "field_uuid": "f84ac5f5-7608-449d-9e41-bbfa4d063f75"
+    }
+  ],
+  "Values": [
+    [
+      "1a83e71b-16bb-4d25-8da7-aa18d28b5650",
+      "EP-1001",
+      "a9678d6f-ab10-485a-b80b-97821961b3f2",
+      "2026-05-13T10:15:00Z",
+      "Received user request to generate 10 MFDB schemas.",
+      0.85,
+      [
+        0.12,
+        -0.45,
+        0.88,
+        0.31
+      ]
+    ],
+    [
+      "8b67588d-4f67-40ca-b583-eaf4d672ae9b",
+      "EP-1002",
+      "7f3d103b-4033-42c9-9a20-42210f00bb89",
+      "2026-05-13T10:16:00Z",
+      "Queried BEJSON standards documentation for 104db rules.",
+      0.6,
+      [
+        0.05,
+        0.99,
+        -0.22,
+        0.14
+      ]
+    ]
+  ]
+}

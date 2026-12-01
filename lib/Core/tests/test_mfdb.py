@@ -8,11 +8,11 @@ Glossary:        BEJSON 104, 104a and 104db are the three file formats (Format_V
                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
                  (104a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. MFDB-132 = an MFDB packed into one Chunked-104a document.
 Version:         1.0.0
-Release_Version: 300
+Release_Version: 310
 Date:            2026-10-16
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
+RELATIONAL_ID:   385b2dd5-288e-4f8c-854c-4b66194c3503
 """
 import json
 import logging

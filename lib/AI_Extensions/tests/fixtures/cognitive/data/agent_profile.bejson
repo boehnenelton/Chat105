@@ -1,0 +1,54 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105",
+  "Format_Creator": "Elton Boehnen",
+  "Parent_Hierarchy": "../104a.mfdb.bejson",
+  "Records_Type": [
+    "AgentProfile"
+  ],
+  "Fields": [
+    {
+      "name": "agent_id",
+      "type": "string",
+      "field_uuid": "85618e06-90df-4b96-a67f-585f3fdeb9f1"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "field_uuid": "ae919a47-89e4-48c3-8815-5c3bca930fe1"
+    },
+    {
+      "name": "role",
+      "type": "string",
+      "field_uuid": "4d18b20c-dac3-46f3-97d5-d4456901fc4f"
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "field_uuid": "999b3851-adf6-40db-9b03-618e0b7c1443"
+    },
+    {
+      "name": "created_at",
+      "type": "string",
+      "field_uuid": "4e399d9d-e81d-499a-8f41-52e76d026be9"
+    }
+  ],
+  "Values": [
+    [
+      "a9678d6f-ab10-485a-b80b-97821961b3f2",
+      "AGT-001",
+      "Orchestrator",
+      "Swarm Commander",
+      "Active",
+      "2026-05-13T10:00:00Z"
+    ],
+    [
+      "7f3d103b-4033-42c9-9a20-42210f00bb89",
+      "AGT-002",
+      "Researcher",
+      "Data Synthesizer",
+      "Idle",
+      "2026-05-13T10:05:00Z"
+    ]
+  ]
+}

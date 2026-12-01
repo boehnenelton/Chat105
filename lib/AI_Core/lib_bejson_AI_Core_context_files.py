@@ -1,14 +1,15 @@
+# @bejson:mod id=ai_core_context_files deps=ai_core_core_bridge,ai_core_errors
 """
 Library:         lib_bejson_AI_Core_context_files.py
 Family:          AI_Core
 Module Purpose:  BEJSON 105 Persistent Context Imports & Active Turn Attachment Imports Manager
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 2: Context Bubble Storage & Section Builders)
 Version:         2.0.0
-Release_Version: 301
+Release_Version: 310
 Date:            2026-11-20
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
+RELATIONAL_ID:   6f3a9c1e-8b2d-4e7f-9a1c-3d5e7f9b1c2a
 
 Changelog:
   2.0.0 (2026-11-20) -- Ported from lib_bejson_AI_ai_context_files 1.0.0 (104 family AI) to BEJSON 105 AI_Core:
@@ -41,7 +42,7 @@ from lib_bejson_AI_Core_core_bridge import (  # noqa: E402
 )
 from lib_bejson_AI_Core_errors import AIException  # noqa: E402
 
-VERSION = "1.3.2"
+VERSION = "2.0.0"
 _logger = logging.getLogger("lib_bejson_AI_Core_context_files")
 
 _CONTEXT_TRACKING_FILENAME = "context_files.105a.bejson"

@@ -1,0 +1,54 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105",
+  "Format_Creator": "Elton Boehnen",
+  "Parent_Hierarchy": "../104a.mfdb.bejson",
+  "Records_Type": [
+    "ConnectionGraph"
+  ],
+  "Fields": [
+    {
+      "name": "edge_id",
+      "type": "string",
+      "field_uuid": "17d7ce1d-34d2-4fba-83be-fb8098e5e9f1"
+    },
+    {
+      "name": "source_node",
+      "type": "string",
+      "field_uuid": "f656cdd7-7362-4ae6-a742-367d468b04d5"
+    },
+    {
+      "name": "target_node",
+      "type": "string",
+      "field_uuid": "f5676bfc-70b7-4cc1-a258-329622e7b542"
+    },
+    {
+      "name": "relationship_type",
+      "type": "string",
+      "field_uuid": "736b1845-dd10-4c41-96cf-e5fb8ed084b7"
+    },
+    {
+      "name": "weight",
+      "type": "number",
+      "field_uuid": "ec8d38b4-c69c-448c-a187-6a2aa48d186b"
+    }
+  ],
+  "Values": [
+    [
+      "65b3d61f-3b71-484f-80e6-2bf489c30a14",
+      "EDGE-001",
+      "a9678d6f-ab10-485a-b80b-97821961b3f2",
+      "7f3d103b-4033-42c9-9a20-42210f00bb89",
+      "SUPERVISES",
+      1.0
+    ],
+    [
+      "8e3eba1b-bbba-4707-8b83-e15d97a56c5a",
+      "EDGE-002",
+      "e615da9a-63aa-4ded-8c79-0701752e6027",
+      "093642c3-a6d1-4070-8aaa-a9a43e8eddb2",
+      "RELATED_CONTEXT",
+      0.45
+    ]
+  ]
+}

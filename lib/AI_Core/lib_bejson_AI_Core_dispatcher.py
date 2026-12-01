@@ -1,14 +1,15 @@
+# @bejson:mod id=ai_core_dispatcher deps=ai_core_client_base,ai_core_client_geminiinteractions,ai_core_client_geminirest,ai_core_errors,ai_core_extension_parser,ai_core_features_common,ai_core_jit_key_handler,ai_core_models,ai_core_parser_registry,ai_core_plugin_registry,ai_core_postprocessor,ai_core_preprocessor,ai_core_renderer_registry,ai_core_tooling_interactions,ai_core_tooling_registry,ai_core_translator
 """
 Library:         lib_bejson_AI_Core_dispatcher.py
 Family:          AI_Core
 Module Purpose:  Tier 1 Master Ingress & Universal Router for the Multi-AI Provider Gateway
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 1: Abstraction Layers)
 Version:         2.1.0
-Release_Version: 301
+Release_Version: 310
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
+RELATIONAL_ID:   b1db7ab7-9c4a-4532-a126-3876e8283f03
 
 Changelog:
   2.1.0 (2026-11-17) -- Release 301: per-call tool_loop_enabled switch (False skips tooling injection and the internal tool loop, so a caller that executes tools itself never has AI_Core run them).
@@ -30,6 +31,7 @@ from lib_bejson_AI_Core_errors import (  # noqa: E402
     AIException,
     ERR_AI_HTTP_AUTH_FAILED,
     ERR_AI_HTTP_RATE_LIMITED,
+    ERR_AI_HTTP_TIMEOUT,
     ERR_AI_PROVIDER_NOT_REGISTERED,
     ERR_AI_UNKNOWN_PROVIDER,
 )
@@ -51,7 +53,7 @@ from lib_bejson_AI_Core_translator import AITranslator  # noqa: E402
 
 _LOGGER_INSTANCE = logging.getLogger("lib_bejson_AI_Core_dispatcher")
 
-VERSION = "1.3.2"
+VERSION = "2.1.0"
 
 
 class AIDispatcher:

@@ -1,3 +1,4 @@
+# @bejson:mod id=bejson_104db_parser deps=bejson_path_guard
 """
 Library:         lib_bejson_Core_bejson_104db_parser.py
 Family:          Core
@@ -8,11 +9,11 @@ Glossary:        BEJSON 104, 104a and 104db are the three file formats (Format_V
                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
                  (104a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. MFDB-132 = an MFDB packed into one Chunked-104a document.
 Version:         1.0.3
-Release_Version: 301
+Release_Version: 310
 Date:            2026-10-06
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
+RELATIONAL_ID:   cfef5239-c323-4b75-b67f-c170a4647153
 """
 
 import json
@@ -33,7 +34,7 @@ except ImportError:
             raise ValueError(f"Path traversal detected: {rel}")
         return str(target)
 
-VERSION = "1.3.2"
+VERSION = "1.0.0"
 
 # Mandatory 104db positional schema indexes based on the canonical spec:
 # [0] Record_Type_Parent (string)

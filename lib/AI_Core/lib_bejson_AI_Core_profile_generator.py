@@ -1,3 +1,4 @@
+# @bejson:mod id=ai_core_profile_generator deps=ai_core_core_bridge,ai_core_errors,ai_core_local_guard,ai_core_profiles
 """
 Library: lib_bejson_AI_Core_profile_generator.py
 Family: AI_Core
@@ -7,6 +8,7 @@ Date: 2026-11-28
 Author: Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 License: PolyForm-Noncommercial-1.0.0
 RELATIONAL_ID: 8f3a1c2e-4b5d-4e6f-9a7b-1c2d3e4f5a6b
+Release_Version: 310
 """
 
 from __future__ import annotations

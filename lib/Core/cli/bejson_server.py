@@ -5,7 +5,7 @@ Module Purpose:  API server implementation for BEJSON data distribution.
 Architecture:    BEJSON Core provides foundational format parsing, schema enforcement, path security, positional field map caching, and multi-format integration across runtime environments.
 Version:         2.1.2
 Changelog:      2.1.2 (2026-11-12) HOME fallback uses Path.home() instead of a hard-coded Termux path
-Release_Version: 300
+Release_Version: 310
 Date:            2026-06-06
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

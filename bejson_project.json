@@ -4,12 +4,12 @@
   "Format_Creator": "Elton Boehnen",
   "Project_Name": "Chat105",
   "Project_Version": "1.3.3",
-  "Package_Version": "107",
+  "Package_Version": "108",
   "Project_GUID": "GUID_PLACEHOLDER",
   "Type": "project",
   "Status": "Active",
   "Date_Created": "2026-11-18",
-  "Project_Description": "Chat105 — BEJSON 105 Profile Chat and AI interface utilizing Core, AI_Core, and AI_Extensions.",
+  "Project_Description": "Chat105 \u2014 BEJSON 105 Profile Chat and AI interface utilizing Core, AI_Core, and AI_Extensions.",
   "Schema_Version": "1.0.0",
   "Records_Type": [
     "RootPackage"
@@ -66,5 +66,8 @@
     ]
   ],
   "Versioned_UUID": "88ca74ec-4207-4d1c-a7d0-3937b0609361",
-  "Project_Modified_Date": "2026-11-28"
+  "Project_Modified_Date": "2026-11-28",
+  "Changelog": [
+    "[2026-12-01] PKG108: Synced refactored Chat105 from FinalVerified and updated package metadata."
+  ]
 }

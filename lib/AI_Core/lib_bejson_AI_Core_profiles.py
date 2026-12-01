@@ -1,3 +1,4 @@
+# @bejson:mod id=ai_core_profiles deps=ai_core_core_bridge,ai_core_errors,ai_extensions_profile_runtime
 """
 Library:         lib_bejson_AI_Core_profiles.py
 Family:          AI_Core
@@ -9,11 +10,11 @@ Module Purpose:  AI Profile data layer on BEJSON 105. Replaces lib_bejson_AI_gem
                  embedded code is AI_Extensions' job (lib_bejson_AI_Extensions_profile_runtime).
                  104 -> 105 conversion: ai_profiles_convert_104_to_105 / ai_profiles_convert_file.
 Version:         2.0.2
-Release_Version: 301
+Release_Version: 310
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
+RELATIONAL_ID:   35d69430-efec-4014-a179-df009567b0f7
 
 Changelog:
   2.0.2 (2026-11-20) -- Version bump for changes made after 2.0.1 without one: Mode column forbidden (ai_profiles_problems), defaults
@@ -54,7 +55,7 @@ from lib_bejson_AI_Core_errors import (
     ERR_AI_PROFILE_NOT_FOUND,
 )
 
-VERSION = "1.3.2"
+VERSION = "2.0.2"
 _LOGGER = logging.getLogger("lib_bejson_AI_Core_profiles")
 
 RECORDS_TYPE_V1 = "AI_Profile"

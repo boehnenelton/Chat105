@@ -1,14 +1,15 @@
+# @bejson:mod id=ai_core_jit_key_handler deps=ai_core_env_vault,ai_core_errors,ai_core_key_rotator
 """
 Library:         lib_bejson_AI_Core_jit_key_handler.py
 Family:          AI_Core
 Module Purpose:  Tier 3 Just-In-Time (JIT) Credential Broker delegating rotation to KeyRotator
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 3: Service Callers & Security)
 Version:         2.0.0
-Release_Version: 301
+Release_Version: 310
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
+RELATIONAL_ID:   74c9b428-848f-41f1-a0da-a43088cc862f
 
 Changelog:
   2.0.0 (2026-11-17) -- AI family renamed to AI_Core (was lib_bejson_ai_*). BEJSON read/write now via Core bridge where applicable.
@@ -28,7 +29,7 @@ from lib_bejson_AI_Core_errors import AIException, ERR_AI_KEY_MISSING  # noqa: E
 from lib_bejson_AI_Core_env_vault import AIEnvVault  # noqa: E402
 from lib_bejson_AI_Core_key_rotator import KeyRotator  # noqa: E402
 
-VERSION = "1.3.2"
+VERSION = "2.0.0"
 
 PROVIDER_KEY_PREFIXES: Dict[str, List[str]] = {
     "geminirest": ["GEMINI_KEY_", "GEMINI_API_KEY", "GOOGLE_API_KEY", "GEMINI_API_KEYS"],

@@ -1,3 +1,4 @@
+# @bejson:mod id=ai_extensions_profile_abstraction deps=ai_extensions_profile_runtime
 """
 Library:         lib_bejson_AI_Extensions_profile_abstraction.py
 Family:          AI_Extensions
@@ -6,11 +7,11 @@ Module Purpose:  Profile execution abstraction for multi-environment dispatch (c
                  resilient pre-parser output sanitization. Never mutates the 105 profile; parser execution is
                  delegated to the profile runtime (approval-gated). Stdlib only.
 Version:         1.0.0
-Release_Version: 301
+Release_Version: 310
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
+RELATIONAL_ID:   95bad228-0c5c-4da0-9c5a-f2c155b82754
 
 Changelog:
   1.0.0 (2026-11-17) -- Ported from lib_bejson_AI_profiles_abstraction 1.0.0 (104 family AI). Changes: parser
@@ -34,7 +35,7 @@ from lib_bejson_AI_Extensions_profile_runtime import ai_profiles_run_parser  # n
 
 logger = logging.getLogger("lib_bejson_AI_Extensions_profile_abstraction")
 
-VERSION = "1.3.2"
+VERSION = "1.0.0"
 
 # ── Model Classifications ─────────────────────────────────────────────────────
 MODEL_CLASS_CLOUD = "cloud"

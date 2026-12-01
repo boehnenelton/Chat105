@@ -4,7 +4,7 @@ Family:          CLI_Doc_Chunker
 Module Purpose:  Mobile-optimized Flask wrapper for Doc_Chunker.py. Imports Doc_Chunker as a module — no subprocess calls. All routes call Doc_Chunker functions directly and return structured context to Jinja2 templates. Run: python Doc_Chunker_Flask.py Default: http://localhost:5050
 Architecture:    MFDB provides multi-file database federation coordinating a 104a central manifest (104a.mfdb.bejson) with dense 104 entity tables, supporting atomic transaction locks and cross-disk relational foreign keys.
 Version:         1.2.0
-Release_Version: 300
+Release_Version: 310
 Date:            2026-11-12
 Changelog:       1.2.0 loopback bind + --host/--port flags, per-process secret key, same-origin POST gate, snapshot/doc-name/import validation (see dev/security-notes.md)
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton

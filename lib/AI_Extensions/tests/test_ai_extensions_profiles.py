@@ -3,11 +3,11 @@ Library:         test_ai_extensions_profiles.py
 Family:          AI_Extensions
 Module Purpose:  Tests for profile_compiler (temper engine, payload invariants, 105 document entry), profile_abstraction (model class, instruction adaptation, output sanitizing, gated parser dispatch) and profile_runtime (static validation, approval gate, sandboxed run).
 Version:         1.0.1
-Release_Version: 300
+Release_Version: 310
 Date:            2026-11-19
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
+RELATIONAL_ID:   aabbe5b1-d973-4f1e-b5cd-41e2f90d3951
 """
 from __future__ import annotations
 

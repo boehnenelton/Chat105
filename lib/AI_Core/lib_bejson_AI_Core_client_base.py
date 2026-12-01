@@ -1,14 +1,15 @@
+# @bejson:mod id=ai_core_client_base deps=ai_core_jit_key_handler
 """
 Library:         lib_bejson_AI_Core_client_base.py
 Family:          AI_Core
 Module Purpose:  Tier 3 Parent Abstract Interface for all AI Provider Drivers
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 3: Service Callers & Security)
 Version:         2.0.0
-Release_Version: 301
+Release_Version: 310
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
+RELATIONAL_ID:   d12d4cf9-06b0-4f00-bf57-cf64b0aa8a53
 
 Changelog:
   2.0.0 (2026-11-17) -- AI family renamed to AI_Core (was lib_bejson_ai_*). BEJSON read/write now via Core bridge where applicable.
@@ -18,7 +19,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from typing import Any, Dict, Optional
 
-VERSION = "1.3.2"
+VERSION = "2.0.0"
 
 
 class BaseAIClient(ABC):

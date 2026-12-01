@@ -1,3 +1,4 @@
+# @bejson:mod id=ai_extensions_profile_compiler deps=ai_core_errors,ai_core_profiles
 """
 Library:         lib_bejson_AI_Extensions_profile_compiler.py
 Family:          AI_Extensions
@@ -7,11 +8,11 @@ Module Purpose:  Dynamic System Instruction compiler and affective (temper) engi
                  abstraction invariant, safety block. Pure functions over a profile row dict; reads 105
                  profile documents only through AI_Core's profiles module (Core bridge). Stdlib only.
 Version:         1.0.1
-Release_Version: 301
+Release_Version: 310
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
+RELATIONAL_ID:   04497c44-5416-4101-8cb8-d8e828079e66
 
 Changelog:
   1.0.1 (2026-11-20) -- Version bump for a change made after 1.0.0 without one: temper-delta returns 0 and the affective-state and trigger
@@ -35,7 +36,7 @@ if str(_AI_CORE_DIR) not in sys.path:
 from lib_bejson_AI_Core_errors import AIException, ERR_AI_PROFILE_INVALID  # noqa: E402
 from lib_bejson_AI_Core_profiles import ai_profiles_is_v2, ai_profiles_row  # noqa: E402
 
-VERSION = "1.3.2"
+VERSION = "1.0.1"
 logger = logging.getLogger(__name__)
 
 

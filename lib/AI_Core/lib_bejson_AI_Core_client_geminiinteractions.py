@@ -1,14 +1,15 @@
+# @bejson:mod id=ai_core_client_geminiinteractions deps=ai_core_client_base,ai_core_errors,ai_core_features_common,ai_core_models
 """
 Library:         lib_bejson_AI_Core_client_geminiinteractions.py
 Family:          AI_Core
 Module Purpose:  Tier 3 Zero-Dependency HTTP Client for Google Gemini Interactions API
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 3: Service Callers & Security)
 Version:         2.0.0
-Release_Version: 301
+Release_Version: 310
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
+RELATIONAL_ID:   0af481da-284a-430e-8e1e-4082382914ef
 
 Changelog:
   2.0.0 (2026-11-17) -- AI family renamed to AI_Core (was lib_bejson_ai_*). BEJSON read/write now via Core bridge where applicable.
@@ -45,7 +46,7 @@ from lib_bejson_AI_Core_features_common import redact_provider_error_text  # noq
 
 _LOGGER_INSTANCE = logging.getLogger("lib_bejson_AI_Core_client_geminiinteractions")
 
-VERSION = "1.3.2"
+VERSION = "2.0.0"
 
 DEFAULT_GEMINI_INTERACTIONS_URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
 DEFAULT_INTERACTIONS_MODEL = Gemini_3_1_Flash_Lite

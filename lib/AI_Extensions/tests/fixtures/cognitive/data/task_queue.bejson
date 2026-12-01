@@ -1,0 +1,65 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105",
+  "Format_Creator": "Elton Boehnen",
+  "Parent_Hierarchy": "../104a.mfdb.bejson",
+  "Records_Type": [
+    "TaskQueue"
+  ],
+  "Fields": [
+    {
+      "name": "task_id",
+      "type": "string",
+      "field_uuid": "5e14f887-0c3a-4d61-bd5e-82cfce962bd8"
+    },
+    {
+      "name": "signal_id_fk",
+      "type": "string",
+      "fk_target_entity": "SignalDispatch",
+      "fk_on_delete": "null",
+      "field_uuid": "b3f09ffe-7fa3-457a-b00f-ad50b505904f"
+    },
+    {
+      "name": "assigned_to_fk",
+      "type": "string",
+      "fk_target_entity": "AgentProfile",
+      "fk_on_delete": "null",
+      "field_uuid": "3ee72359-4359-4f54-96c0-4621e325c6db"
+    },
+    {
+      "name": "priority",
+      "type": "integer",
+      "field_uuid": "fc99f3f9-edba-4dfd-b1e4-d714bcaaf6a6"
+    },
+    {
+      "name": "task_definition",
+      "type": "string",
+      "field_uuid": "adb5488d-932b-4648-b508-ecd52b846913"
+    },
+    {
+      "name": "completion_status",
+      "type": "string",
+      "field_uuid": "4f115d20-cfff-43b2-a342-fea55f9a1b88"
+    }
+  ],
+  "Values": [
+    [
+      "2e89c631-fdde-45a1-a1a2-3f49096daf4d",
+      "TSK-801",
+      "e1749448-bdff-4a2f-be5b-ee6be45aaf44",
+      "7f3d103b-4033-42c9-9a20-42210f00bb89",
+      1,
+      "Search knowledge base for MFDB constraints.",
+      "COMPLETED"
+    ],
+    [
+      "3e999ecc-5370-4772-9e6e-564824f4edb8",
+      "TSK-802",
+      null,
+      "a9678d6f-ab10-485a-b80b-97821961b3f2",
+      2,
+      "Compile 10 JSON schemas into final response output.",
+      "IN_PROGRESS"
+    ]
+  ]
+}

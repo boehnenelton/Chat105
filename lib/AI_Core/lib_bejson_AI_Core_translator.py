@@ -1,14 +1,15 @@
+# @bejson:mod id=ai_core_translator deps=ai_core_errors,ai_core_features_common
 """
 Library:         lib_bejson_AI_Core_translator.py
 Family:          AI_Core
 Module Purpose:  Tier 1 Payload Normalizer (BEJSON 105 <-> Provider-Specific Schemas)
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 1: Abstraction Layers)
 Version:         2.1.0
-Release_Version: 301
+Release_Version: 310
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
+RELATIONAL_ID:   2df2da57-cfd6-44dd-b7c8-11f9aa594e75
 
 Changelog:
   2.1.0 (2026-11-17) -- Release 301: geminirest now carries tools (tool_declarations -> functionDeclarations), tool_calls/tool results and verbatim wire_parts both directions; tool-role messages become functionResponse parts.
@@ -33,7 +34,7 @@ from lib_bejson_AI_Core_errors import (  # noqa: E402
 )
 from lib_bejson_AI_Core_features_common import build_bejson_105_ai_response  # noqa: E402
 
-VERSION = "1.3.2"
+VERSION = "2.1.0"
 _LOGGER_INSTANCE = logging.getLogger("lib_bejson_AI_Core_translator")
 
 

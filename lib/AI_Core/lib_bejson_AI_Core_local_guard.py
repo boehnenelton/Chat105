@@ -1,3 +1,4 @@
+# @bejson:mod id=ai_core_local_guard deps=bejson_path_guard
 """
 Library:         lib_bejson_AI_Core_local_guard.py
 Family:          AI_Core
@@ -7,7 +8,7 @@ Architecture:    BEJSON 105 Multi-AI Gateway (Tier 2 support). Pure stdlib, no F
                  validator rules): install_flask_guard() receives Flask's `request`/`jsonify` from the caller, and path
                  confinement mirrors lib_bejson_Core_bejson_path_guard.bejson_safe_join semantics locally.
 Version:         1.0.0
-Release_Version: 301
+Release_Version: 310
 Date:            2026-11-27
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

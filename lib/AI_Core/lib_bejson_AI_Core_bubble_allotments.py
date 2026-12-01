@@ -1,14 +1,15 @@
+# @bejson:mod id=ai_core_bubble_allotments deps=ai_core_context_bubble,ai_core_context_files,ai_core_core_bridge
 """
 Library:         lib_bejson_AI_Core_bubble_allotments.py
 Family:          AI_Core
 Module Purpose:  Built-In BEJSON 105 Context Bubble Allotments (Policy, Profile, Attachments, Silent Context, URL Context, Chat History)
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 2: Context Bubble Allotment Builders)
 Version:         2.0.0
-Release_Version: 301
+Release_Version: 310
 Date:            2026-11-20
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
+RELATIONAL_ID:   d3cbfbe0-209d-4b00-bed3-7c0af9cb36a5
 
 Changelog:
   2.0.0 (2026-11-20) -- Ported from lib_bejson_AI_ai_bubble_allotments 1.2.0 (104 family AI) to BEJSON 105 AI_Core:
@@ -42,7 +43,7 @@ from lib_bejson_AI_Core_context_files import (  # noqa: E402
 )
 from lib_bejson_AI_Core_core_bridge import core_load_json  # noqa: E402
 
-VERSION = "1.3.2"
+VERSION = "2.0.0"
 logger = logging.getLogger("lib_bejson_AI_Core_bubble_allotments")
 
 HISTORY_MAX_MESSAGES = 200

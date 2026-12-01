@@ -1,0 +1,94 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "AIPluginManifest"
+  ],
+  "Plugin_API_Version": "1.0",
+  "Fields": [
+    {
+      "name": "plugin_id",
+      "type": "string",
+      "field_uuid": "7ec3caf3-f89b-47fe-9539-cc4096364925"
+    },
+    {
+      "name": "plugin_name",
+      "type": "string",
+      "field_uuid": "c346607a-a245-45e4-b68a-d031a7370ff1"
+    },
+    {
+      "name": "plugin_version",
+      "type": "string",
+      "field_uuid": "d77c209c-b502-4df8-872c-f599dbca8735"
+    },
+    {
+      "name": "stage",
+      "type": "string",
+      "field_uuid": "4a2dada4-309c-43cd-ba13-11b816b8c651"
+    },
+    {
+      "name": "priority",
+      "type": "integer",
+      "field_uuid": "5c2b0f5e-a5ed-4aba-89e1-67be1272c62e"
+    },
+    {
+      "name": "module_file",
+      "type": "string",
+      "field_uuid": "7a2c1070-0615-493b-9493-08c4b0cbcf7e"
+    },
+    {
+      "name": "entry_class",
+      "type": "string",
+      "field_uuid": "4ecb8b3a-2c35-4811-b376-e3b78f4c8ce3"
+    },
+    {
+      "name": "requires_plugin_api",
+      "type": "string",
+      "field_uuid": "d434eb61-d45e-4249-9bb4-0d3f805ee6fc"
+    },
+    {
+      "name": "enabled_default",
+      "type": "boolean",
+      "field_uuid": "7980ce9a-7211-48ea-9760-a64653533636"
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "field_uuid": "b2264e1e-2db8-4182-97b3-b1e73d2a8d71"
+    },
+    {
+      "name": "author",
+      "type": "string",
+      "field_uuid": "6f2297c9-4753-421c-b34e-1a9a43d32ea9"
+    },
+    {
+      "name": "module_sha256",
+      "type": "string",
+      "field_uuid": "e5fde60f-a119-47b6-a203-ce6841a37286"
+    },
+    {
+      "name": "config_json",
+      "type": "string",
+      "field_uuid": "20a470d2-6790-489a-8f98-9a1680a5015c"
+    }
+  ],
+  "Values": [
+    [
+      "0d902f0a-100f-48a7-b2ba-be34d0835f5f",
+      "post_cognitive_commit",
+      "Post Cognitive Commit",
+      "1.0.0",
+      "post",
+      60,
+      "lib_bejson_AI_Extensions_post_cognitive_commit.py",
+      "PostCognitiveCommitPlugin",
+      "1.0",
+      false,
+      "Commit <cognitive_episode> tags after post_think_stripper and log AuditLog WRITE.",
+      "Elton Boehnen",
+      "1b3ecd6e4bfd00d1dc5641322dabac3748b2d1bb162a47dea42a591c741b6351",
+      "{}"
+    ]
+  ]
+}

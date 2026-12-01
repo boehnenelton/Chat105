@@ -1,0 +1,56 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105",
+  "Format_Creator": "Elton Boehnen",
+  "Parent_Hierarchy": "../104a.mfdb.bejson",
+  "Records_Type": [
+    "AuditLog"
+  ],
+  "Fields": [
+    {
+      "name": "log_id",
+      "type": "string",
+      "field_uuid": "2af9daad-be5f-4978-a3cd-f0986cd0bdfb"
+    },
+    {
+      "name": "agent_id_fk",
+      "type": "string",
+      "fk_target_entity": "AgentProfile",
+      "fk_on_delete": "restrict",
+      "field_uuid": "1317773a-9ea4-4a66-a866-c1f648e6cc5b"
+    },
+    {
+      "name": "action",
+      "type": "string",
+      "field_uuid": "66d0680b-be8a-4d69-bb7b-427d0f305d1a"
+    },
+    {
+      "name": "resource_accessed",
+      "type": "string",
+      "field_uuid": "e0ce28d7-783e-4b43-8063-ffae02048054"
+    },
+    {
+      "name": "timestamp",
+      "type": "string",
+      "field_uuid": "f797a937-a754-4134-a593-9d4a86445756"
+    }
+  ],
+  "Values": [
+    [
+      "b1f4e251-d0a4-4ed8-a2cb-0b65635e6e4a",
+      "LOG-001",
+      "7f3d103b-4033-42c9-9a20-42210f00bb89",
+      "READ",
+      "BEJSON_Standard_Lib.py",
+      "2026-05-13T10:15:45Z"
+    ],
+    [
+      "e3057b1f-fbdd-447b-9f29-fd7743be5421",
+      "LOG-002",
+      "a9678d6f-ab10-485a-b80b-97821961b3f2",
+      "WRITE",
+      "data/agent_profile.bejson",
+      "2026-05-13T10:20:00Z"
+    ]
+  ]
+}

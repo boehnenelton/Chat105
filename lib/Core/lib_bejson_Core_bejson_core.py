@@ -1,3 +1,4 @@
+# @bejson:mod id=bejson_core deps=bejson_env,bejson_errors,bejson_validator
 """
 Library:        lib_bejson_Core_bejson_core.py
 Family:         Core
@@ -12,8 +13,8 @@ Date:           2026-10-26
 Author:         Elton Boehnen
 Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 Format_Creator: Elton Boehnen
-RELATIONAL_ID:  8203bb84-a1d5-437d-a0aa-34e111834f43
-Release_Version: 301
+RELATIONAL_ID:  b88322ed-e3a4-4890-99a0-57bb4de6a2b8
+Release_Version: 310
 
 Changelog:
   3.6.0 - 105 writers mirror 104 strictness: add_record_105 checks row length and
@@ -122,7 +123,7 @@ _105_SERIES = ("105", "105a", "105db")
 # Universal library release line (Policy 2026-08-14). Only this file --
 # the Core BEJSON file -- defines Release_Version as a real code variable;
 # all other library files declare it in the header comment only.
-RELEASE_VERSION: int = 300
+RELEASE_VERSION: int = 310
 
 class BEJSONCoreError(Exception):
     """Raised when a BEJSON core operation fails."""

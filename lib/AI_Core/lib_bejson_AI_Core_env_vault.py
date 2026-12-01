@@ -1,14 +1,15 @@
+# @bejson:mod id=ai_core_env_vault deps=ai_core_errors
 """
 Library:         lib_bejson_AI_Core_env_vault.py
 Family:          AI_Core
 Module Purpose:  Tier 3 Configurable Path & Vault Resolver (definitions.json/.py + secureenv_file.json)
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 3: Service Callers & Security)
 Version:         2.0.1
-Release_Version: 301
+Release_Version: 310
 Date:            2026-11-19
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
+RELATIONAL_ID:   5427cbf2-27ee-470c-a2f7-95bb45ccdc14
 
 Changelog:
   2.0.1 (2026-11-19) -- Adopted Nov-18 fallback env roots (EXTERNAL_STORAGE, ~/storage/shared/.env) in definitions/secureenv lookup.
@@ -35,7 +36,7 @@ from lib_bejson_AI_Core_errors import (  # noqa: E402
     ERR_AI_VAULT_PARSE_FAILED,
 )
 
-VERSION = "1.3.2"
+VERSION = "2.0.1"
 _LOGGER_INSTANCE = logging.getLogger("lib_bejson_AI_Core_env_vault")
 
 _ENV_KEY_RE = re.compile(r"^[A-Z][A-Z0-9_]*$")

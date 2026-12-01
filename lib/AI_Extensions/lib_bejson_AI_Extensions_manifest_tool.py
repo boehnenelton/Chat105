@@ -1,3 +1,4 @@
+# @bejson:mod id=ai_extensions_manifest_tool deps=ai_core_core_bridge,ai_core_errors,ai_core_plugin_schema
 """
 Library:         lib_bejson_AI_Extensions_manifest_tool.py
 Family:          AI_Extensions
@@ -5,11 +6,11 @@ Module Purpose:  Writes/refreshes a plugin's extension.105a.bejson (with the mod
                  AI_Core's schema + Core write. CLI: --plugin-dir DIR --id ID --name NAME --version V
                  --stage pre|post|render --module FILE --entry CLASS [--priority N] [--description T].
 Version:         1.0.0
-Release_Version: 301
+Release_Version: 310
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
+RELATIONAL_ID:   4f8e1b27-d903-4a56-8c7e-5b2a9d0e6c13
 """
 from __future__ import annotations
 
@@ -32,7 +33,7 @@ from lib_bejson_AI_Core_plugin_schema import (  # noqa: E402
     plugin_manifest_validate,
 )
 
-VERSION = "1.3.2"
+VERSION = "1.0.0"
 _LOGGER = logging.getLogger("lib_bejson_AI_Extensions_manifest_tool")
 
 

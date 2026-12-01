@@ -1,3 +1,4 @@
+# @bejson:mod id=mfdb_validator deps=bejson_chunking,bejson_errors,bejson_path_guard,bejson_validator
 """
 Library:        lib_bejson_Core_mfdb_validator.py
 Family:         Core
@@ -12,8 +13,8 @@ Date:           2026-10-30
 Author:         Elton Boehnen
 Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 Format_Creator: Elton Boehnen
-RELATIONAL_ID:  8203bb84-a1d5-437d-a0aa-34e111834f43
-Release_Version: 301
+RELATIONAL_ID:  0cddbfe6-f947-4719-912f-d8df012e929b
+Release_Version: 310
 
 Changelog:
   2.4.1 - 2026-10-30: Optional Network_Role manifest header validated (Master|Slave|Standalone, code 30); dict validator accepts 105 entities; missing-manifest error carries [37] (third-party, reviewed).  Path-escape error now carries [33] (parity with JS/TS/SH).

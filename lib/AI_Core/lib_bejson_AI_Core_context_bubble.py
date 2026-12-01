@@ -1,14 +1,15 @@
+# @bejson:mod id=ai_core_context_bubble deps=ai_core_core_bridge,ai_core_errors,ai_core_parser_base
 """
 Library:         lib_bejson_AI_Core_context_bubble.py
 Family:          AI_Core
 Module Purpose:  BEJSON 105 Context Bubble Engine & Preprocessor (Ranked Allotments, Spill-Up Allocator, Two-Level Chunk Verification)
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 2: Inbound Context Bubble & Preprocessor Gate)
 Version:         3.0.0
-Release_Version: 301
+Release_Version: 310
 Date:            2026-11-20
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
+RELATIONAL_ID:   2de45989-c5ac-499d-ada9-7378ff3f2508
 
 Changelog:
   3.0.0 (2026-11-20) -- Ported from lib_bejson_AI_ai_context_bubble 2.2.0 (104 family AI) to BEJSON 105 AI_Core:
@@ -56,12 +57,12 @@ from lib_bejson_AI_Core_core_bridge import (  # noqa: E402
 from lib_bejson_AI_Core_errors import AIException  # noqa: E402
 from lib_bejson_AI_Core_parser_base import BaseModularParser  # noqa: E402
 
-VERSION = "1.3.2"
+VERSION = "3.0.0"
 logger = logging.getLogger("lib_bejson_AI_Core_context_bubble")
 
 # ── Declared constants ────────────────────────────────────────────────────────
 
-BUBBLE_MAX_ALLOTMENTS = 8
+BUBBLE_MAX_ALLOTMENTS = 12
 
 DEFAULT_REBUILD_INTERVAL_TURNS = 7
 DEFAULT_MAX_CONTEXT_TOKENS = 16000

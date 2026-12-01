@@ -1,0 +1,50 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105",
+  "Format_Creator": "Elton Boehnen",
+  "Parent_Hierarchy": "../104a.mfdb.bejson",
+  "Records_Type": [
+    "FeedbackLoop"
+  ],
+  "Fields": [
+    {
+      "name": "feedback_id",
+      "type": "string",
+      "field_uuid": "eaa23ed8-7030-48d7-9690-5d506163c914"
+    },
+    {
+      "name": "memory_id_fk",
+      "type": "string",
+      "fk_target_entity": "EpisodicMemory",
+      "fk_on_delete": "cascade",
+      "field_uuid": "bc99c9ed-2323-4b08-b7c1-27016dc27322"
+    },
+    {
+      "name": "evaluator_id_fk",
+      "type": "string",
+      "fk_target_entity": "AgentProfile",
+      "fk_on_delete": "null",
+      "field_uuid": "f6055976-8a88-4bb3-87b4-12b9c9fdd168"
+    },
+    {
+      "name": "outcome_score",
+      "type": "number",
+      "field_uuid": "7598615d-b301-4bd0-92c4-c124ca3a2477"
+    },
+    {
+      "name": "adjustment_notes",
+      "type": "string",
+      "field_uuid": "3a73b7ed-b541-4d6f-ae86-44677e3bc58a"
+    }
+  ],
+  "Values": [
+    [
+      "ec843783-3f9c-4ddd-9bd5-194ca4b13ae8",
+      "FB-901",
+      "8b67588d-4f67-40ca-b583-eaf4d672ae9b",
+      "a9678d6f-ab10-485a-b80b-97821961b3f2",
+      0.95,
+      "Search was highly accurate. Increase weight of local MFDB docs for future queries."
+    ]
+  ]
+}

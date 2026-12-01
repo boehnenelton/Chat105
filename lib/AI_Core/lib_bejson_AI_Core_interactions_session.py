@@ -1,14 +1,15 @@
+# @bejson:mod id=ai_core_interactions_session deps=ai_core_core_bridge,ai_core_errors
 """
 Library:         lib_bejson_AI_Core_interactions_session.py
 Family:          AI_Core
 Module Purpose:  Tier 2 Stateful Session Chaining, Attachment Normalizer, and Tool Directory Coordinator for Gemini Interactions API
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 2: Model Features & Gates)
 Version:         1.0.0
-Release_Version: 301
+Release_Version: 310
 Date:            2026-11-26
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
+RELATIONAL_ID:   7c91e3a4-5b28-4d6f-8a19-3e72c9b40f12
 
 Changelog:
   1.0.0 (2026-11-26) -- Initial creation. Separates Gemini Interactions session chaining (previous_interaction_id),
@@ -33,7 +34,7 @@ from lib_bejson_AI_Core_errors import (  # noqa: E402
     ERR_AI_PROVIDER_ERROR,
 )
 
-VERSION = "1.3.2"
+VERSION = "1.0.0"
 _LOGGER_INSTANCE = logging.getLogger("lib_bejson_AI_Core_interactions_session")
 
 _GEMINI_STRIP_SCHEMA_KEYS = frozenset({"additionalProperties", "$schema", "$id", "examples"})

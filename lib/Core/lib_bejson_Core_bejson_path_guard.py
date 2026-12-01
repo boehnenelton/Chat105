@@ -1,3 +1,4 @@
+# @bejson:mod id=bejson_path_guard
 """
 Library:         lib_bejson_Core_bejson_path_guard.py
 Family:          Core
@@ -8,13 +9,13 @@ Glossary:        BEJSON 104, 104a and 104db are the three file formats (Format_V
                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
                  (104a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. MFDB-132 = an MFDB packed into one Chunked-104a document.
 Version:         1.3.1
-Release_Version: 301
+Release_Version: 310
 Date:            2026-10-30
 Changelog:
   1.3.1 - 2026-10-30: _bejson_mfdb_escapes_root treats absolute paths (POSIX root, drive letter) as escaping the MFDB root. Previously an absolute file_path to an existing file outside the root validated as VALID.
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
+RELATIONAL_ID:   4c045122-aeb8-40af-b79f-336857da8c3d
 """
 
 import os
@@ -120,4 +121,4 @@ def safe_extract_zip(zf, dest_dir: str) -> None:
     zf.extractall(dest_dir)
 
 
-VERSION = "1.3.2"
+VERSION = "1.3.1"

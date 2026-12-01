@@ -1,14 +1,15 @@
+# @bejson:mod id=ai_core_tooling_base
 """
 Library:         lib_bejson_AI_Core_tooling_base.py
 Family:          AI_Core
 Module Purpose:  Tier 2 Abstract Base Contract for Configuration-Gated Tooling & Skill Systems
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 2: Model Features & Gates)
 Version:         2.0.0
-Release_Version: 301
+Release_Version: 310
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
+RELATIONAL_ID:   0d32910f-214b-403d-839c-727056f28ba2
 
 Changelog:
   2.0.0 (2026-11-17) -- AI family renamed to AI_Core (was lib_bejson_ai_*). BEJSON read/write now via Core bridge where applicable.
@@ -24,7 +25,7 @@ _CURRENT_MODULE_DIR = Path(__file__).resolve().parent
 if str(_CURRENT_MODULE_DIR) not in sys.path:
     sys.path.insert(0, str(_CURRENT_MODULE_DIR))
 
-VERSION = "1.3.2"
+VERSION = "2.0.0"
 
 
 class BaseToolingSystem(ABC):

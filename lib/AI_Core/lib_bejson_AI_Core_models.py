@@ -1,14 +1,15 @@
+# @bejson:mod id=ai_core_models deps=ai_core_errors,ai_core_features_common
 """
 Library:         lib_bejson_AI_Core_models.py
 Family:          AI_Core
 Module Purpose:  Modern Gemini and Multi-AI Model Taxonomy Registry (Name_Case Constants and Catalog)
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 1: Service Abstractor & Catalog)
 Version:         2.0.1
-Release_Version: 301
+Release_Version: 310
 Date:            2026-11-19
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
+RELATIONAL_ID:   202c2b3d-0d55-4cd7-ba59-0f0345798b10
 
 Changelog:
   2.0.1 (2026-11-19) -- Single default-model constant DEFAULT_TEXT_MODEL_ID (gemini-3.8-flash, registry-verified); merged newest Nov-18 agent-side changes.
@@ -30,7 +31,7 @@ if str(_CURRENT_MODULE_DIR) not in sys.path:
 from lib_bejson_AI_Core_errors import AIException, ERR_AI_PROVIDER_ERROR  # noqa: E402
 from lib_bejson_AI_Core_features_common import DEFAULT_TEXT_MODEL_ID, redact_provider_error_text  # noqa: E402
 
-VERSION = "1.3.2"
+VERSION = "2.0.1"
 _LOGGER_INSTANCE = logging.getLogger("lib_bejson_AI_Core_models")
 
 # ---------------------------------------------------------------------------

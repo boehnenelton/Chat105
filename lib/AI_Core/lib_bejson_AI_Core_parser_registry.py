@@ -1,14 +1,15 @@
+# @bejson:mod id=ai_core_parser_registry deps=ai_core_parser_base,ai_core_tooling_registry
 """
 Library:         lib_bejson_AI_Core_parser_registry.py
 Family:          AI_Core
 Module Purpose:  Tier 2 Configuration-Gated Registry & Pipeline Coordinator for Modular Parsers
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 2: Model Features & Gates)
 Version:         2.0.0
-Release_Version: 301
+Release_Version: 310
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
+RELATIONAL_ID:   38f95b30-fb1e-4452-aa81-46538190bcd0
 
 Changelog:
   2.0.0 (2026-11-17) -- AI family renamed to AI_Core (was lib_bejson_ai_*). BEJSON read/write now via Core bridge where applicable.
@@ -27,7 +28,7 @@ if str(_CURRENT_MODULE_DIR) not in sys.path:
 from lib_bejson_AI_Core_parser_base import BaseModularParser  # noqa: E402
 from lib_bejson_AI_Core_tooling_registry import AIGlobalConfigManager  # noqa: E402
 
-VERSION = "1.3.2"
+VERSION = "2.0.0"
 
 _LOGGER_INSTANCE = logging.getLogger("lib_bejson_AI_Core_parser_registry")
 

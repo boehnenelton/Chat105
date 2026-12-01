@@ -5,7 +5,7 @@ Family:          cli
 Module Purpose:  Cinematic terminal showcase for Gemini CLI ecosystem.
 Architecture:    MFDB provides multi-file database federation coordinating a 104a central manifest (104a.mfdb.bejson) with dense 104 entity tables, supporting atomic transaction locks and cross-disk relational foreign keys.
 Version:         2.0.3
-Release_Version: 300
+Release_Version: 310
 Date:            2026-09-14
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

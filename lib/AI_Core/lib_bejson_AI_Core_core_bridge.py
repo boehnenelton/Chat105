@@ -1,3 +1,4 @@
+# @bejson:mod id=ai_core_core_bridge deps=ai_core_errors,bejson_chunking,bejson_core,bejson_validator
 """
 Library:         lib_bejson_AI_Core_core_bridge.py
 Family:          AI_Core
@@ -6,11 +7,11 @@ Module Purpose:  The single point where AI_Core touches the main Core family. Co
                  map, add record). Nothing else in AI_Core opens a BEJSON file directly.
 Architecture:    AI_Core depends on Core for BEJSON data handling; Core never depends on AI_Core.
 Version:         3.0.0
-Release_Version: 301
+Release_Version: 310
 Date:            2026-11-22
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
+RELATIONAL_ID:   5b0c7e1d-3a64-4f2b-9d85-c1a47e90b2f3
 """
 from __future__ import annotations
 
@@ -31,7 +32,7 @@ from lib_bejson_AI_Core_errors import (
     ERR_AI_DOCUMENT_WRITE_FAILED,
 )
 
-VERSION = "1.3.2"
+VERSION = "3.0.0"
 _LOGGER = logging.getLogger("lib_bejson_AI_Core_core_bridge")
 _HERE = Path(__file__).resolve().parent
 _CORE_MARKER = "lib_bejson_Core_bejson_core.py"

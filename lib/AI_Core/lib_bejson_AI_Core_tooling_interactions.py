@@ -1,14 +1,15 @@
+# @bejson:mod id=ai_core_tooling_interactions deps=ai_core_errors,ai_core_tooling_base
 """
 Library:         lib_bejson_AI_Core_tooling_interactions.py
 Family:          AI_Core
 Module Purpose:  Tier 2 Generic Tooling System for Gemini Interactions API
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 2: Model Features & Gates)
 Version:         2.0.0
-Release_Version: 301
+Release_Version: 310
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
+RELATIONAL_ID:   be2afa91-c89e-4b84-96e4-d8f3bf917148
 
 Changelog:
   2.0.0 (2026-11-17) -- AI family renamed to AI_Core (was lib_bejson_ai_*). BEJSON read/write now via Core bridge where applicable.
@@ -32,7 +33,7 @@ from lib_bejson_AI_Core_errors import (  # noqa: E402
 )
 from lib_bejson_AI_Core_tooling_base import BaseToolingSystem  # noqa: E402
 
-VERSION = "1.3.2"
+VERSION = "2.0.0"
 
 _LOGGER_INSTANCE = logging.getLogger("lib_bejson_AI_Core_tooling_interactions")
 

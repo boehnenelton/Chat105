@@ -1,8 +1,8 @@
 {
-  "turn": 15,
-  "turns_since_rebuild": 1,
-  "rebuild_count": 5,
-  "package_version": "5",
+  "turn": 24,
+  "turns_since_rebuild": 0,
+  "rebuild_count": 12,
+  "package_version": "12",
   "stable": {
     "persistent_policy": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "profile": "7ed5daca1f9732cb6523d88c44e1c8206bcd0337f026d618c2a13573c91a43f0",

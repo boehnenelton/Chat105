@@ -1,0 +1,124 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "104a",
+  "Format_Creator": "Elton Boehnen",
+  "MFDB_Version": "1.31",
+  "Network_Role": "Master",
+  "DB_Name": "Agentic_Cognitive_Core",
+  "DB_Description": "Memory and signal routing cluster for multi-agent systems (Format 105 + Ref_Integrity).",
+  "Schema_Version": "2.0.0",
+  "Author": "Elton Boehnen",
+  "Created_At": "2026-11-30T02:35:00Z",
+  "Records_Type": [
+    "mfdb"
+  ],
+  "Fields": [
+    {
+      "name": "entity_name",
+      "type": "string"
+    },
+    {
+      "name": "file_path",
+      "type": "string"
+    },
+    {
+      "name": "description",
+      "type": "string"
+    },
+    {
+      "name": "record_count",
+      "type": "integer"
+    },
+    {
+      "name": "schema_version",
+      "type": "string"
+    },
+    {
+      "name": "primary_key",
+      "type": "string"
+    }
+  ],
+  "Values": [
+    [
+      "AgentProfile",
+      "data/agent_profile.bejson",
+      "Core identity and state of individual agents",
+      2,
+      "1.0",
+      "agent_id"
+    ],
+    [
+      "EpisodicMemory",
+      "data/episodic_memory.bejson",
+      "Time-bound events and agent experiences",
+      2,
+      "1.0",
+      "memory_id"
+    ],
+    [
+      "SemanticMemory",
+      "data/semantic_memory.bejson",
+      "Fact-based knowledge and learned concepts",
+      2,
+      "1.0",
+      "concept_id"
+    ],
+    [
+      "WorkingMemory",
+      "data/working_memory.bejson",
+      "Short-term context buffer for active tasks",
+      1,
+      "1.0",
+      "session_id"
+    ],
+    [
+      "SignalDispatch",
+      "data/signal_dispatch.bejson",
+      "Inter-agent communication and event triggers",
+      2,
+      "1.0",
+      "signal_id"
+    ],
+    [
+      "TaskQueue",
+      "data/task_queue.bejson",
+      "Actionable jobs generated from signals",
+      2,
+      "1.0",
+      "task_id"
+    ],
+    [
+      "StateSnapshot",
+      "data/state_snapshot.bejson",
+      "Point-in-time recovery data for agent states",
+      1,
+      "1.0",
+      "snapshot_id"
+    ],
+    [
+      "FeedbackLoop",
+      "data/feedback_loop.bejson",
+      "Evaluations of past actions to adjust weights",
+      1,
+      "1.0",
+      "feedback_id"
+    ],
+    [
+      "ConnectionGraph",
+      "data/connection_graph.bejson",
+      "Relationships between agents or semantic concepts",
+      2,
+      "1.0",
+      "edge_id"
+    ],
+    [
+      "AuditLog",
+      "data/audit_log.bejson",
+      "System-level tracing for security and debugging",
+      2,
+      "1.0",
+      "log_id"
+    ]
+  ],
+  "Ref_Integrity": "true"
+}

@@ -1,0 +1,94 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "AIPluginManifest"
+  ],
+  "Plugin_API_Version": "1.0",
+  "Fields": [
+    {
+      "name": "plugin_id",
+      "type": "string",
+      "field_uuid": "b6659db4-eb57-4bd1-bf30-2c05b0b128b3"
+    },
+    {
+      "name": "plugin_name",
+      "type": "string",
+      "field_uuid": "0b5361ff-ce3f-4f2a-a268-48d08d6cbe67"
+    },
+    {
+      "name": "plugin_version",
+      "type": "string",
+      "field_uuid": "18655046-f940-4baa-af3e-b13315897665"
+    },
+    {
+      "name": "stage",
+      "type": "string",
+      "field_uuid": "4d87f260-d09e-4516-b0d5-3695936ede9a"
+    },
+    {
+      "name": "priority",
+      "type": "integer",
+      "field_uuid": "d01f49dc-d5c5-490f-843c-354ef2aaa6c0"
+    },
+    {
+      "name": "module_file",
+      "type": "string",
+      "field_uuid": "3ac36450-13da-43a8-8d0a-35bcff6dbb70"
+    },
+    {
+      "name": "entry_class",
+      "type": "string",
+      "field_uuid": "a2610d0f-54eb-4c89-a892-d4bae16d8e5b"
+    },
+    {
+      "name": "requires_plugin_api",
+      "type": "string",
+      "field_uuid": "65ac73c3-ad11-43ee-99c4-5e1028333f67"
+    },
+    {
+      "name": "enabled_default",
+      "type": "boolean",
+      "field_uuid": "2a17deaa-b1a5-40fa-b2e4-450bcd3180b1"
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "field_uuid": "5d5d2385-e4ac-42c2-86e7-0498b026b1ce"
+    },
+    {
+      "name": "author",
+      "type": "string",
+      "field_uuid": "2eef6551-297c-4016-82e4-cba17ffac910"
+    },
+    {
+      "name": "module_sha256",
+      "type": "string",
+      "field_uuid": "d291cf5c-44fd-44e7-a6cc-22bb6dc093d9"
+    },
+    {
+      "name": "config_json",
+      "type": "string",
+      "field_uuid": "aa4df8a3-af21-4348-944c-0a54865f754e"
+    }
+  ],
+  "Values": [
+    [
+      "62d9727e-4e54-454f-823d-3e6080ac1dcd",
+      "pre_cognitive_hydrate",
+      "Pre Cognitive Hydrate",
+      "1.0.0",
+      "pre",
+      20,
+      "lib_bejson_AI_Extensions_pre_cognitive_hydrate.py",
+      "PreCognitiveHydratePlugin",
+      "1.0",
+      true,
+      "Set active agent status, prune expired WorkingMemory, and log AuditLog READ.",
+      "Elton Boehnen",
+      "8d9f4ac97d053047a30fc600403b3fa5651f4d17efa3a67b7da28ba84acf93fa",
+      "{}"
+    ]
+  ]
+}

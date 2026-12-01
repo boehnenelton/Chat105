@@ -1,0 +1,76 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105",
+  "Format_Creator": "Elton Boehnen",
+  "Parent_Hierarchy": "../104a.mfdb.bejson",
+  "Records_Type": [
+    "SignalDispatch"
+  ],
+  "Fields": [
+    {
+      "name": "signal_id",
+      "type": "string",
+      "field_uuid": "9736502d-a423-49d7-8b84-1fffbc0f0b4c"
+    },
+    {
+      "name": "sender_id_fk",
+      "type": "string",
+      "fk_target_entity": "AgentProfile",
+      "fk_on_delete": "restrict",
+      "field_uuid": "4f361986-3069-4c1c-ba16-c87dd7ba76fb"
+    },
+    {
+      "name": "receiver_id_fk",
+      "type": "string",
+      "fk_target_entity": "AgentProfile",
+      "fk_on_delete": "null",
+      "field_uuid": "30dc4841-5ac2-4cbc-9f7b-15756ef43305"
+    },
+    {
+      "name": "signal_type",
+      "type": "string",
+      "field_uuid": "77467a3c-23f0-417b-ba0a-b66704f08b8d"
+    },
+    {
+      "name": "payload",
+      "type": "object",
+      "field_uuid": "3b6a0709-3c48-4302-ac56-44892da4cb44"
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "field_uuid": "bb133532-0d20-4051-91d2-f19f0ec62b1f"
+    },
+    {
+      "name": "dispatched_at",
+      "type": "string",
+      "field_uuid": "a8e10da4-865b-4bfb-bd84-271a9b0cf117"
+    }
+  ],
+  "Values": [
+    [
+      "e1749448-bdff-4a2f-be5b-ee6be45aaf44",
+      "SIG-0001",
+      "a9678d6f-ab10-485a-b80b-97821961b3f2",
+      "7f3d103b-4033-42c9-9a20-42210f00bb89",
+      "DATA_REQUEST",
+      {
+        "query": "Retrieve MFDB 104db schema limits"
+      },
+      "DELIVERED",
+      "2026-05-13T10:15:05Z"
+    ],
+    [
+      "bcef6713-33d9-45de-a753-e7d54739e7de",
+      "SIG-0002",
+      "7f3d103b-4033-42c9-9a20-42210f00bb89",
+      "a9678d6f-ab10-485a-b80b-97821961b3f2",
+      "DATA_RESPONSE",
+      {
+        "result": "104db requires Record_Type_Parent for all fields."
+      },
+      "PROCESSED",
+      "2026-05-13T10:16:02Z"
+    ]
+  ]
+}

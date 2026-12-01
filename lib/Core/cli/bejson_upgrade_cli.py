@@ -10,8 +10,8 @@ Date:           2026-08-16
 Author:         Elton Boehnen
 Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 Format_Creator: Elton Boehnen
-RELATIONAL_ID:  8203bb84-a1d5-437d-a0aa-34e111834f43
-Release_Version: 300
+RELATIONAL_ID:  e1f6b3a8-7c4d-4e29-9a5f-0d3c6b8e1f47
+Release_Version: 310
 
 Changelog:
   1.0.0 - Initial delivery. --dry-run prints the 3-line template from \u00a74.2:

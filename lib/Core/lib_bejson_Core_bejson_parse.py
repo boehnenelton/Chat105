@@ -1,3 +1,4 @@
+# @bejson:mod id=bejson_parse deps=bejson_core,bejson_path_guard,bejson_validator
 """
 Library:        lib_bejson_Core_bejson_parse.py
 Family:         Core
@@ -7,8 +8,8 @@ Date:           2026-10-09
 Author:         Elton Boehnen
 Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 Format_Creator: Elton Boehnen
-RELATIONAL_ID:  8203bb84-a1d5-437d-a0aa-34e111834f43
-Release_Version: 301
+RELATIONAL_ID:  a4a29040-a258-4621-96bb-8e27a0dd7387
+Release_Version: 310
 
 Changelog:
   2.1.1 - AUDIT FIX (best-practices sweep): replaced print() with

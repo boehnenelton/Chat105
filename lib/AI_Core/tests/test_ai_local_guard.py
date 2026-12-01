@@ -4,7 +4,7 @@ Family:          AI_Core
 Module Purpose:  Tests for lib_bejson_AI_Core_local_guard: loopback bind, Host/Origin guard, SSRF-safe fetch, redaction,
                  filename/path confinement, capped log. Uses loopback sockets only (no outbound network).
 Version:         1.0.0
-Release_Version: 301
+Release_Version: 310
 Date:            2026-11-27
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

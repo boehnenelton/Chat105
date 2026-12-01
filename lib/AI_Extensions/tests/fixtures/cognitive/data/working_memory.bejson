@@ -1,0 +1,55 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105",
+  "Format_Creator": "Elton Boehnen",
+  "Parent_Hierarchy": "../104a.mfdb.bejson",
+  "Records_Type": [
+    "WorkingMemory"
+  ],
+  "Fields": [
+    {
+      "name": "session_id",
+      "type": "string",
+      "field_uuid": "e564923e-fb9c-49b7-b147-80084bc551ae"
+    },
+    {
+      "name": "agent_id_fk",
+      "type": "string",
+      "fk_target_entity": "AgentProfile",
+      "fk_on_delete": "cascade",
+      "field_uuid": "ff799b8e-325a-45ad-8625-ce56fffe4c79"
+    },
+    {
+      "name": "active_context_tags",
+      "type": "array",
+      "field_uuid": "2d7ba889-c762-4d2d-8a1a-a519fcb9eff3"
+    },
+    {
+      "name": "ephemeral_state",
+      "type": "object",
+      "field_uuid": "e3f876b9-2294-4395-b992-a4cc178a24a0"
+    },
+    {
+      "name": "expires_at",
+      "type": "string",
+      "field_uuid": "12dda49a-adf3-414a-9e21-faca3883010b"
+    }
+  ],
+  "Values": [
+    [
+      "225a6415-8a33-46f3-b557-4686a3a10d03",
+      "SESS-999",
+      "a9678d6f-ab10-485a-b80b-97821961b3f2",
+      [
+        "schema_generation",
+        "mfdb",
+        "urgent"
+      ],
+      {
+        "current_step": 4,
+        "pending_schemas": 6
+      },
+      "2026-05-13T20:00:00Z"
+    ]
+  ]
+}

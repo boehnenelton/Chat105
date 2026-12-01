@@ -1,3 +1,4 @@
+# @bejson:mod id=ai_core_plugin_schema deps=ai_core_core_bridge
 """
 Library:         lib_bejson_AI_Core_plugin_schema.py
 Family:          AI_Core
@@ -6,11 +7,11 @@ Module Purpose:  Standard schema for AI plugin manifests (BEJSON 105a, record ty
                  describing itself; the registry refuses anything that does not validate here.
 Architecture:    AI_Core defines the contract; AI_Extensions supplies conforming modules.
 Version:         2.0.0
-Release_Version: 301
+Release_Version: 310
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
+RELATIONAL_ID:   0d6e3a92-8b14-4c57-a1f0-72c9e5d4b8a1
 """
 from __future__ import annotations
 

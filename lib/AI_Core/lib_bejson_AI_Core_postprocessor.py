@@ -1,14 +1,15 @@
+# @bejson:mod id=ai_core_postprocessor deps=ai_core_errors,ai_core_features_common
 """
 Library:         lib_bejson_AI_Core_postprocessor.py
 Family:          AI_Core
 Module Purpose:  Tier 2 Outbound Pipeline Gate (Response Cleaning, JSON/XML Parsing, Content Sanitizers)
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 2: Model Features & Gates)
 Version:         2.1.0
-Release_Version: 301
+Release_Version: 310
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   8203bb84-a1d5-437d-a0aa-34e111834f43
+RELATIONAL_ID:   a3b7ea06-7fe4-4a28-bb28-630fbaeced39
 
 Changelog:
   2.1.0 (2026-11-17) -- Release 301: a turn that carries tool_calls may have empty text (tool-call-only turns no longer rejected).
@@ -36,7 +37,7 @@ from lib_bejson_AI_Core_features_common import (  # noqa: E402
     extract_xml_blocks,
 )
 
-VERSION = "1.3.2"
+VERSION = "2.1.0"
 
 _KEY_LEAK_RE = re.compile(r"AIza[0-9A-Za-z\-_]{20,}")
 

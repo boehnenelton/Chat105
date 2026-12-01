@@ -6,6 +6,7 @@ Purpose   : Regression tests for Doc_Chunker_Flask hardening (snapshot name vali
 VERSION   : 1.0.0
 Author    : Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID : 8203bb84-a1d5-437d-a0aa-34e111834f43
+Release_Version: 310
 Run       : python3 Lib_PY/Core/cli/CLI_Doc_Chunker/tests/test_flask_hardening.py
 """
 

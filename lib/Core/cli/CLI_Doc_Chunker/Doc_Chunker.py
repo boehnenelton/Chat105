@@ -4,7 +4,7 @@ Family:          CLI_Doc_Chunker
 Module Purpose:  Implements runtime functionality and logic for Doc_Chunker.py.
 Architecture:    BEJSON 104db provides single-file multi-entity relational storage with positional null-padding, Record_Type_Parent discriminator headers, and plain-text LLM readability.
 Version:         2.2.1
-Release_Version: 300
+Release_Version: 310
 Date:            2026-06-27
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

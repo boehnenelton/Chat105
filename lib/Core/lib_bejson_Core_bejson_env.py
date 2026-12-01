@@ -1,3 +1,4 @@
+# @bejson:mod id=bejson_env
 """
 Library:        lib_bejson_Core_bejson_env.py
 Family:         Core
@@ -7,8 +8,8 @@ Date:           2026-10-09
 Author:         Elton Boehnen
 Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 Format_Creator: Elton Boehnen
-RELATIONAL_ID:  8203bb84-a1d5-437d-a0aa-34e111834f43
-Release_Version: 301
+RELATIONAL_ID:  5eac17a2-eaef-4bf5-8106-7b2115b20401
+Release_Version: 310
 
 Changelog:
   2.1.4 - Adversarial-review remediation: source_env no longer exec()s the
@@ -30,7 +31,7 @@ import threading
 from pathlib import Path
 
 logger = logging.getLogger("lib_bejson_Core_bejson_env")
-VERSION = "1.3.2"
+VERSION = "2.3.1"
 
 _ENV_NAME_RE = re.compile(r"^[A-Z][A-Z0-9_]*$")
 

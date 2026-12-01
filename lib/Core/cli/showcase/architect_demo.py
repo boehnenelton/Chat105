@@ -4,7 +4,7 @@ Family:          showcase
 Module Purpose:  Version: 2.0.3
 Architecture:    BEJSON Core provides foundational format parsing, schema enforcement, path security, positional field map caching, and multi-format integration across runtime environments.
 Version:         2.0.3
-Release_Version: 300
+Release_Version: 310
 Date:            2026-09-14
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
