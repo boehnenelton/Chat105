@@ -1,15 +1,14 @@
-# @bejson:mod id=ai_core_interactions_session deps=ai_core_core_bridge,ai_core_errors
 """
 Library:         lib_bejson_AI_Core_interactions_session.py
 Family:          AI_Core
 Module Purpose:  Tier 2 Stateful Session Chaining, Attachment Normalizer, and Tool Directory Coordinator for Gemini Interactions API
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 2: Model Features & Gates)
-Version:         1.0.0
-Release_Version: 310
-Date:            2026-11-26
+Version:         1.1.1
+Release_Version: 311
+Date:            2026-12-04
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   7c91e3a4-5b28-4d6f-8a19-3e72c9b40f12
+RELATIONAL_ID:   7ba628cc-36e5-479f-9d04-7c4f7f5853a6
 
 Changelog:
   1.0.0 (2026-11-26) -- Initial creation. Separates Gemini Interactions session chaining (previous_interaction_id),
@@ -29,12 +28,13 @@ if str(_CURRENT_MODULE_DIR) not in sys.path:
     sys.path.insert(0, str(_CURRENT_MODULE_DIR))
 
 from lib_bejson_AI_Core_core_bridge import core_load_json  # noqa: E402
+from lib_bejson_AI_Core_profiles import RECORDS_TYPE_V3  # noqa: E402
 from lib_bejson_AI_Core_errors import (  # noqa: E402
     AIException,
     ERR_AI_PROVIDER_ERROR,
 )
 
-VERSION = "1.0.0"
+VERSION = "1.1.1"
 _LOGGER_INSTANCE = logging.getLogger("lib_bejson_AI_Core_interactions_session")
 
 _GEMINI_STRIP_SCHEMA_KEYS = frozenset({"additionalProperties", "$schema", "$id", "examples"})
@@ -262,8 +262,76 @@ class InteractionsSessionCoordinator:
             prev_id = None
         else:
             prev_id = None if force_new_turn else self.get_session_interaction_id(session_id)
+        candidate_doc = prepared.get("active_profile_doc") or prepared.get("active_profile")
+        is_v3_doc = (
+            isinstance(candidate_doc, dict)
+            and candidate_doc.get("Format") == "BEJSON"
+            and candidate_doc.get("Records_Type") == [RECORDS_TYPE_V3]
+        )
+
+        if is_v3_doc:
+            from lib_bejson_AI_Core_profile_extensions import (
+                ai_profile_ext_compile_instruction,
+                ai_profile_ext_resolve,
+            )
+            from lib_bejson_AI_Core_profiles import ai_profiles_resolve_core
+
+            ext_inter = ai_profile_ext_resolve(candidate_doc, "ext_interactions")
+            if ext_inter is not None:
+                if ext_inter.get("Session_Chaining_Enabled") is False:
+                    prev_id = None
+                if ext_inter.get("Background_Execution") is True:
+                    prepared["background"] = True
+
+            core_cfg = ai_profiles_resolve_core(candidate_doc)
+            prepared.setdefault("temperature", core_cfg["Temperature"])
+            prepared.setdefault("top_p", core_cfg["Top_P"])
+            prepared.setdefault("top_k", core_cfg["Top_K"])
+            prepared.setdefault("max_output_tokens", core_cfg["Max_Response_Tokens"])
+            if core_cfg["Stop_Sequences"]:
+                prepared.setdefault("stop_sequences", list(core_cfg["Stop_Sequences"]))
+            prepared.setdefault("thinking_supported", core_cfg["Thinking_Supported"])
+            prepared.setdefault("thinking_level", core_cfg["Thinking_Level"])
+            prepared.setdefault("include_thoughts", core_cfg["Include_Thoughts"])
+            prepared.setdefault("structured_thoughts_enabled", core_cfg["Structured_Thoughts_Enabled"])
+            if prepared.get("include_generation_config") is not False:
+                prepared["include_generation_config"] = True
+
+            ext_tools = ai_profile_ext_resolve(candidate_doc, "ext_tools")
+            if ext_tools is not None:
+                if ext_tools.get("Code_Execution_Enabled") is True:
+                    prepared["code_execution"] = True
+                if not active_tool_name:
+                    existing_tools = list(prepared.get("tools") or [])
+                    existing_names = {tool_item.get("name") for tool_item in existing_tools if isinstance(tool_item, dict)}
+                    for decl in (ext_tools.get("Function_Declarations") or []):
+                        if decl.get("name") not in existing_names:
+                            existing_tools.append(decl)
+                            existing_names.add(decl.get("name"))
+                    for tool_name, tool_meta in self._tools_catalog.items():
+                        if tool_name not in existing_names:
+                            existing_tools.append({
+                                "type": "function",
+                                "name": tool_name,
+                                "description": tool_meta.get("description", ""),
+                                "parameters": tool_meta.get("parameters", {"type": "object", "properties": {}}),
+                            })
+                            existing_names.add(tool_name)
+                    if existing_tools:
+                        prepared["tools"] = existing_tools
+
+            ext_safety = ai_profile_ext_resolve(candidate_doc, "ext_safety")
+            if ext_safety is not None and ext_safety.get("Safety_Settings"):
+                prepared.setdefault("safety_settings", list(ext_safety["Safety_Settings"]))
+
         if prev_id:
             prepared["previous_interaction_id"] = prev_id
+        elif is_v3_doc and not str(prepared.get("system_instruction") or "").strip():
+            prepared["system_instruction"] = ai_profile_ext_compile_instruction(
+                candidate_doc,
+                author_override=prepared.get("author_override"),
+                current_temper=prepared.get("current_temper"),
+            )
 
         # Direct tool activation (callToolDirect pattern: injects tool's system_instruction.md)
         if active_tool_name:

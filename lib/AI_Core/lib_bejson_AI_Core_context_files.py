@@ -1,11 +1,10 @@
-# @bejson:mod id=ai_core_context_files deps=ai_core_core_bridge,ai_core_errors
 """
 Library:         lib_bejson_AI_Core_context_files.py
 Family:          AI_Core
 Module Purpose:  BEJSON 105 Persistent Context Imports & Active Turn Attachment Imports Manager
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 2: Context Bubble Storage & Section Builders)
 Version:         2.0.0
-Release_Version: 310
+Release_Version: 311
 Date:            2026-11-20
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

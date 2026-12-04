@@ -30,6 +30,40 @@
   --ok-bg:     rgba(80,160,100,.12);
   --ok-border: rgba(80,160,100,.40);
   --ok-text:   #000000;
+  /* Centralized Z-Axis Layer Map */
+  --z-base:     1;
+  --z-sidebar:  40;
+  --z-menubar:  100;
+  --z-dropdown: 200;
+  --z-overlay:  300;
+  --z-modal:    400;
+}
+.be-menubar {
+  display: flex; align-items: center; gap: 2px; height: 32px; padding: 0 8px;
+  background: var(--bg2); border-bottom: 1px solid var(--border);
+  position: relative; z-index: var(--z-menubar); flex-shrink: 0;
+}
+.be-menubar__item { position: relative; }
+.be-menubar__trigger {
+  background: transparent; border: none; color: var(--text); font-family: var(--mono);
+  font-size: .74rem; padding: 4px 10px; cursor: pointer;
+}
+.be-menubar__trigger:hover, .be-menubar__item--open .be-menubar__trigger {
+  background: var(--bg3); color: var(--red);
+}
+.be-menubar__dropdown {
+  display: none; position: absolute; top: 100%; left: 0; min-width: 150px;
+  background: var(--bg); border: 1px solid var(--border-hi); z-index: var(--z-dropdown);
+  box-shadow: 0 4px 12px rgba(0,0,0,.12);
+}
+.be-menubar__item--open .be-menubar__dropdown { display: block; }
+.be-menubar__option {
+  display: block; width: 100%; text-align: left; background: transparent; border: none;
+  border-bottom: 1px solid var(--bg2); padding: 7px 12px; font-family: var(--mono);
+  font-size: .72rem; color: var(--text); cursor: pointer;
+}
+.be-menubar__option:last-child { border-bottom: none; }
+.be-menubar__option:hover { background: var(--red-dim); color: var(--red); }
   --blue:      #DE2626;
   --blue-dim:  rgba(222,38,38,.10);
   --blue-soft: rgba(222,38,38,.20);
@@ -320,15 +354,16 @@ html, body {
 .url-chip-remove { cursor: pointer; font-weight: bold; }
 
 .input-box-wrapper {
-  display: flex; align-items: flex-end; gap: 8px;
+  display: flex; align-items: flex-end; gap: 6px;
   border: 1px solid var(--border); border-radius: 10px;
-  padding: 8px 12px; background: var(--bg2); transition: border-color .15s;
+  padding: 4px 8px; background: var(--bg2); transition: border-color .15s;
 }
 .input-box-wrapper:focus-within { border-color: var(--red); background: var(--bg); }
 .chat-textarea {
   flex: 1; background: transparent; border: none; outline: none;
   font-family: var(--serif); font-size: .88rem; color: var(--text);
-  line-height: 1.5; resize: none; max-height: 160px; min-height: 24px; padding: 2px 0;
+  line-height: 1.5; resize: none; max-height: 160px; min-height: 42px; padding: 2px 0;
+  overflow-y: auto;
 }
 .input-actions { display: flex; align-items: center; gap: 6px; }
 .send-btn {
@@ -599,9 +634,47 @@ html, body {
 
   <!-- Main View -->
   <main class="main">
+    <nav class="be-menubar" id="beMenubar" aria-label="Main Menu">
+      <div class="be-menubar__item" data-menu="file">
+        <button type="button" class="be-menubar__trigger" aria-haspopup="true" aria-expanded="false">File</button>
+        <div class="be-menubar__dropdown" role="menu">
+          <button type="button" class="be-menubar__option" role="menuitem" data-action="file:new">New Chat</button>
+          <button type="button" class="be-menubar__option" role="menuitem" data-action="file:export">Export</button>
+        </div>
+      </div>
+      <div class="be-menubar__item" data-menu="edit">
+        <button type="button" class="be-menubar__trigger" aria-haspopup="true" aria-expanded="false">Edit</button>
+        <div class="be-menubar__dropdown" role="menu">
+          <button type="button" class="be-menubar__option" role="menuitem" data-action="edit:clear">Clear Input</button>
+        </div>
+      </div>
+      <div class="be-menubar__item" data-menu="view">
+        <button type="button" class="be-menubar__trigger" aria-haspopup="true" aria-expanded="false">View</button>
+        <div class="be-menubar__dropdown" role="menu">
+          <button type="button" class="be-menubar__option" role="menuitem" data-action="view:sidebar">Sidebar</button>
+        </div>
+      </div>
+      <div class="be-menubar__item" data-menu="tools">
+        <button type="button" class="be-menubar__trigger" aria-haspopup="true" aria-expanded="false">Tools</button>
+        <div class="be-menubar__dropdown" role="menu">
+          <button type="button" class="be-menubar__option" role="menuitem" data-action="tools:profiles">Profiles</button>
+        </div>
+      </div>
+      <div class="be-menubar__item" data-menu="about">
+        <button type="button" class="be-menubar__trigger" aria-haspopup="true" aria-expanded="false">About</button>
+        <div class="be-menubar__dropdown" role="menu">
+          <button type="button" class="be-menubar__option" role="menuitem" data-action="about:info">Chat105 Info</button>
+        </div>
+      </div>
+      <div class="be-menubar__item" data-menu="settings">
+        <button type="button" class="be-menubar__trigger" aria-haspopup="true" aria-expanded="false">Settings</button>
+        <div class="be-menubar__dropdown" role="menu">
+          <button type="button" class="be-menubar__option" role="menuitem" data-action="settings:prefs">Preferences</button>
+        </div>
+      </div>
+    </nav>
     <header class="chat-header">
       <div class="header-left">
-        <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
         <div class="chat-avatar" id="headerAvatar">🤖</div>
         <div class="chat-profile-meta">
           <div class="chat-profile-name" id="headerProfileName">Senior Collaborator</div>
@@ -651,16 +724,13 @@ html, body {
           class="chat-textarea"
           id="chatInput"
           placeholder="Type your message... (Enter to send, Shift+Enter for newline)"
-          rows="1"
+          rows="2"
           onkeydown="handleKey(event)"
           oninput="autoExpand(this)"
         ></textarea>
         <div class="input-actions">
           <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="Send Message">➤</button>
         </div>
-      </div>
-      <div class="input-footer-hint">
-        AI_Core 105 Runtime · PolyForm Noncommercial 1.0.0 · Pre-Parse & Render Pipeline Active
       </div>
     </div>
       </div>
@@ -700,14 +770,12 @@ html, body {
             <input type="text" class="form-input" id="profArchetype" />
           </div>
           <div class="form-group">
-            <label class="form-label">Job Role</label>
-            <select class="form-select" id="profJob">
-              <option value="Chat">Chat</option>
-              <option value="Author">Author</option>
-              <option value="Auditor">Auditor</option>
-              <option value="Architect">Architect</option>
-              <option value="Systems_Engineer">Systems_Engineer</option>
-            </select>
+            <label class="form-label">Temperature (0.0 - 2.0)</label>
+            <input type="number" class="form-input" id="profTemperature" step="0.1" min="0" max="2" value="0.7" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Contextual Knowledge (Internalized)</label>
+            <textarea class="form-textarea" id="profContextualKnowledge" rows="2"></textarea>
           </div>
           <div class="form-group">
             <label class="form-label">Avatar Emoji / Icon</label>
@@ -1146,7 +1214,7 @@ function renderProfileCards() {
       <div class="p-info">
         <div class="p-name-row">
           <div class="p-name">${escapeHtml(p.name)}</div>
-          <span class="p-job-badge">${escapeHtml(p.job || 'Chat')}</span>
+          <span class="p-job-badge">${escapeHtml(p.temperature != null ? 'T:' + p.temperature : 'v3')}</span>
         </div>
         <div class="p-arch">${escapeHtml(p.archetype || '')}</div>
       </div>
@@ -1175,7 +1243,7 @@ async function selectProfile(filename) {
     // Update Header
     document.getElementById('headerAvatar').textContent = doc.Avatar_Data || '🤖';
     document.getElementById('headerProfileName').textContent = doc.Name || 'Assistant';
-    document.getElementById('headerProfileArch').textContent = `${doc.Archetype || ''} · ${doc.Job || 'Chat'}`;
+    document.getElementById('headerProfileArch').textContent = `${doc.Archetype || 'AI Profile v3'}`;
     updateTemperUI(activeTemper, doc.State_Title || getTemperTitle(activeTemper));
 
     renderProfileCards();
@@ -2029,7 +2097,8 @@ function fillProfileEditor(profile) {
 
   document.getElementById('profName').value = profile ? profile.Name : '';
   document.getElementById('profArchetype').value = profile ? profile.Archetype : '';
-  document.getElementById('profJob').value = profile ? (profile.Job || 'Chat') : 'Chat';
+  document.getElementById('profTemperature').value = (profile && profile.Temperature != null) ? profile.Temperature : 0.7;
+  document.getElementById('profContextualKnowledge').value = (profile && profile.Contextual_Knowledge) ? profile.Contextual_Knowledge : '';
   document.getElementById('profAvatar').value = profile ? (profile.Avatar_Data || '🤖') : '🤖';
   document.getElementById('profStability').value = profile ? (profile.Stability || 2) : 2;
   document.getElementById('profStartingTemper').value = profile ? (profile.Starting_Temper || 0) : 0;
@@ -2061,7 +2130,8 @@ async function openProfileEditorModal(filename) {
     fillProfileEditor({
       Name: '',
       Archetype: '',
-      Job: 'Chat',
+      Temperature: 0.7,
+      Contextual_Knowledge: '',
       Avatar_Data: '🤖',
       Stability: 2,
       Starting_Temper: 0,
@@ -2098,7 +2168,8 @@ async function saveProfileData() {
     filename: editingProfileFilename || `${name.toLowerCase().replace(/\s+/g, '_')}.105.bejson`,
     Name: name,
     Archetype: document.getElementById('profArchetype').value.trim() || 'Custom',
-    Job: document.getElementById('profJob').value,
+    Temperature: parseFloat(document.getElementById('profTemperature').value) || 0.7,
+    Contextual_Knowledge: document.getElementById('profContextualKnowledge').value.trim(),
     Avatar_Data: document.getElementById('profAvatar').value.trim() || '🤖',
     Stability: parseInt(document.getElementById('profStability').value),
     Starting_Temper: parseInt(document.getElementById('profStartingTemper').value) || 0,
@@ -2152,6 +2223,32 @@ window.addEventListener('keydown', e => {
   }
 });
 window.addEventListener('DOMContentLoaded', init);
+(function () {
+  const menubar = document.getElementById('beMenubar');
+  if (!menubar) return;
+  menubar.addEventListener('click', function (e) {
+    const trigger = e.target.closest('.be-menubar__trigger');
+    if (trigger) {
+      const item = trigger.closest('.be-menubar__item');
+      const wasOpen = item.classList.contains('be-menubar__item--open');
+      menubar.querySelectorAll('.be-menubar__item--open').forEach(el => el.classList.remove('be-menubar__item--open'));
+      if (!wasOpen) item.classList.add('be-menubar__item--open');
+      return;
+    }
+    const opt = e.target.closest('.be-menubar__option');
+    if (opt) {
+      menubar.querySelectorAll('.be-menubar__item--open').forEach(el => el.classList.remove('be-menubar__item--open'));
+      if (opt.dataset.action === 'view:sidebar' && typeof toggleSidebar === 'function') {
+        toggleSidebar();
+      }
+    }
+  });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('#beMenubar')) {
+      menubar.querySelectorAll('.be-menubar__item--open').forEach(el => el.classList.remove('be-menubar__item--open'));
+    }
+  });
+})();
 </script>
 </body>
 </html>

@@ -3,7 +3,7 @@ Library:         test_ai_invariants.py
 Family:          AI_Core
 Module Purpose:  Invariant tests: single default model constant is registry-verified and used everywhere; env_vault fallback roots; no duplicate AI error codes.
 Version:         1.0.0
-Release_Version: 310
+Release_Version: 311
 Date:            2026-11-19
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

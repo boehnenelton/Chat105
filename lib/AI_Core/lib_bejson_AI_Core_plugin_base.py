@@ -1,4 +1,3 @@
-# @bejson:mod id=ai_core_plugin_base
 """
 Library:         lib_bejson_AI_Core_plugin_base.py
 Family:          AI_Core
@@ -6,7 +5,7 @@ Module Purpose:  Abstract contract every AI_Extensions plugin implements. One me
                  whose payload depends on the stage: pre -> request dict, post -> response
                  envelope dict, render -> cleaned envelope dict (set rendered_output / rendered_format).
 Version:         2.0.0
-Release_Version: 310
+Release_Version: 311
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

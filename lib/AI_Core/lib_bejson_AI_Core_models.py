@@ -1,11 +1,10 @@
-# @bejson:mod id=ai_core_models deps=ai_core_errors,ai_core_features_common
 """
 Library:         lib_bejson_AI_Core_models.py
 Family:          AI_Core
 Module Purpose:  Modern Gemini and Multi-AI Model Taxonomy Registry (Name_Case Constants and Catalog)
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 1: Service Abstractor & Catalog)
 Version:         2.0.1
-Release_Version: 310
+Release_Version: 311
 Date:            2026-11-19
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

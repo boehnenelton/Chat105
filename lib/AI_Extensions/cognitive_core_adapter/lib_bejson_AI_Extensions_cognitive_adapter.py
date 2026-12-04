@@ -1,11 +1,10 @@
-# @bejson:mod id=ai_extensions_cognitive_adapter deps=ai_core_core_bridge,mfdb_core
 """
 Library:         lib_bejson_AI_Extensions_cognitive_adapter.py
 Family:          AI_Extensions
 Module Purpose:  Native BEJSON 105 Agentic_Cognitive_Core MFDB adapter with UUIDAliasIndex, F14 object coercion,
                  ConnectionGraph orphan-edge cleanup, prompt-injection sanitization, and fail-closed gate loader.
 Version:         2.1.0
-Release_Version: 310
+Release_Version: 311
 Date:            2026-11-30
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

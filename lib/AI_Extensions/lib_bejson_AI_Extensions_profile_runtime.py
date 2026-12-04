@@ -1,10 +1,9 @@
-# @bejson:mod id=ai_extensions_profile_runtime deps=ai_core_profiles
 """
 Library:         lib_bejson_AI_Extensions_profile_runtime.py
 Family:          AI_Extensions
 Module Purpose:  Validate, fingerprint, run and sandbox-host the Parser/Renderer code carried inside a 105 AI profile (Parser_Language / Parser / Renderer columns). Stdlib only; python parsers run in an isolated subprocess, javascript in a node vm or the browser sandbox; unapproved code never runs.
 Version:         1.0.2
-Release_Version: 310
+Release_Version: 311
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

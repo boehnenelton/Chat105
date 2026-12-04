@@ -1,0 +1,141 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "AI_Profile_v3"
+  ],
+  "Fields": [
+    {
+      "name": "Name",
+      "type": "string",
+      "field_uuid": "d9b63778-c42e-4bff-9501-847ec2927c6d"
+    },
+    {
+      "name": "Archetype",
+      "type": "string",
+      "field_uuid": "4d49fe56-358c-4688-8b42-81d42e5f094e"
+    },
+    {
+      "name": "Persona",
+      "type": "string",
+      "field_uuid": "15c438d3-309b-4597-8829-dc500244b3d9"
+    },
+    {
+      "name": "System_Instruction",
+      "type": "string",
+      "field_uuid": "22c0a760-03bd-42ee-adaa-cb9a2e938406"
+    },
+    {
+      "name": "Active",
+      "type": "boolean",
+      "field_uuid": "8a033be8-1865-4547-96e9-e5065d1f5164"
+    },
+    {
+      "name": "Model_Id",
+      "type": "string",
+      "field_uuid": "336cf0b0-15c0-46ed-aeca-b981202f4edc"
+    },
+    {
+      "name": "Temperature",
+      "type": "number",
+      "field_uuid": "521d9728-399f-4e62-a50e-57e3e20d1458"
+    },
+    {
+      "name": "Top_P",
+      "type": "number",
+      "field_uuid": "2377073c-fa87-44ff-bf68-768ae42622fa"
+    },
+    {
+      "name": "Top_K",
+      "type": "integer",
+      "field_uuid": "037e3369-fd03-49da-8953-6b42c01aa07f"
+    },
+    {
+      "name": "Max_Response_Tokens",
+      "type": "integer",
+      "field_uuid": "838fca53-6a27-49dc-8a71-61e7235a08a8"
+    },
+    {
+      "name": "Stop_Sequences",
+      "type": "array",
+      "field_uuid": "f9633dad-b2fe-4185-8064-243e6b410cc2"
+    },
+    {
+      "name": "Thinking_Supported",
+      "type": "boolean",
+      "field_uuid": "968bdb8e-41ae-43cd-9712-65637ba484da"
+    },
+    {
+      "name": "Thinking_Level",
+      "type": "string",
+      "field_uuid": "5546ef72-5812-4f8a-a5ac-f0da849d5f0f"
+    },
+    {
+      "name": "Include_Thoughts",
+      "type": "boolean",
+      "field_uuid": "5e0ab00f-2279-4368-980c-0a6b0d5de539"
+    },
+    {
+      "name": "Structured_Thoughts_Enabled",
+      "type": "boolean",
+      "field_uuid": "b5ba147d-2aca-4920-b7e8-1bb47f1f9680"
+    },
+    {
+      "name": "Forbidden_Topics",
+      "type": "array",
+      "field_uuid": "0ae27531-36c7-47f1-9fc8-435f8db8ab64"
+    },
+    {
+      "name": "Contextual_Knowledge",
+      "type": "string",
+      "field_uuid": "a297f565-2bfe-4fd4-af56-bda47a606fee"
+    },
+    {
+      "name": "Tools_Enabled",
+      "type": "boolean",
+      "field_uuid": "b4763c27-729f-4b8a-8c6e-03e91a2031f7"
+    },
+    {
+      "name": "Code_Execution_Enabled",
+      "type": "boolean",
+      "field_uuid": "f4d4fd23-e330-43e9-a8b7-3256682b89c0"
+    },
+    {
+      "name": "Function_Declarations",
+      "type": "array",
+      "field_uuid": "a7f6868e-bbdb-4d3e-bb41-5662e358bc38"
+    },
+    {
+      "name": "Tool_Loop_Max_Turns",
+      "type": "integer",
+      "field_uuid": "799dcf9a-4289-4004-a47b-0aa0b9a5a3f7"
+    }
+  ],
+  "Values": [
+    [
+      "1aa7ada8-4c50-4b5a-9ff7-57cde941ca1d",
+      "Profile Schema Architect",
+      "Schema Generator & Validator",
+      "Precise BEJSON 105 AI_Profile_v3 schema architect. Always validates generated schemas with validate_profile_schema.",
+      "You generate valid AI_Profile_v3 BEJSON 105 profile schemas (Core + optional boolean-gated extensions). After generating a profile file, always call validate_profile_schema to verify it passes Core, Extension, and Agent validation.",
+      true,
+      "gemini-3.8-flash",
+      0.3,
+      0.95,
+      40,
+      42000,
+      [],
+      true,
+      "MEDIUM",
+      false,
+      true,
+      [],
+      "",
+      true,
+      false,
+      [],
+      5
+    ]
+  ]
+}

@@ -3,7 +3,7 @@ Library:         test_ai_remediation.py
 Family:          AI_Core
 Module Purpose:  Regression tests for the 2026-11-17 gap-audit remediation (G1, G2, G3, G4, G6, plugin discovery).
 Version:         1.0.0
-Release_Version: 310
+Release_Version: 311
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

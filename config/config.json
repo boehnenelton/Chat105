@@ -6,5 +6,5 @@
   "profiles_dir": "profiles",
   "library_path": "lib",
   "secureenv_path": "/storage/emulated/0/.env/secure/secureenv_file.json",
-  "debug_logging": false
+  "debug_logging": true
 }

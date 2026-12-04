@@ -1,11 +1,10 @@
-# @bejson:mod id=ai_core_parser_registry deps=ai_core_parser_base,ai_core_tooling_registry
 """
 Library:         lib_bejson_AI_Core_parser_registry.py
 Family:          AI_Core
 Module Purpose:  Tier 2 Configuration-Gated Registry & Pipeline Coordinator for Modular Parsers
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 2: Model Features & Gates)
 Version:         2.0.0
-Release_Version: 310
+Release_Version: 311
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

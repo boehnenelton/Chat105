@@ -1,12 +1,4 @@
-"""
-Library:         test_ai_core_router_and_12slot.py
-Family:          AI_Core
-Description:     Unit tests for AICoreRouter (fallback cascade, swap, lock, allow-list) and 12-slot Context Bubble ceiling.
-Release_Version: 310
-Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   5a21eb1b-358a-54d2-a6eb-6b5b7edda75c
-"""
+"""Unit tests for AICoreRouter (fallback cascade, swap, lock, allow-list) and 12-slot Context Bubble ceiling."""
 import asyncio
 import sys
 import unittest

@@ -1,11 +1,10 @@
-# @bejson:mod id=ai_core_env_vault deps=ai_core_errors
 """
 Library:         lib_bejson_AI_Core_env_vault.py
 Family:          AI_Core
 Module Purpose:  Tier 3 Configurable Path & Vault Resolver (definitions.json/.py + secureenv_file.json)
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 3: Service Callers & Security)
 Version:         2.0.1
-Release_Version: 310
+Release_Version: 311
 Date:            2026-11-19
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

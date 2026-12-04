@@ -1,16 +1,19 @@
 """
 Library:         test_ai_extensions_profiles.py
 Family:          AI_Extensions
-Module Purpose:  Tests for profile_compiler (temper engine, payload invariants, 105 document entry), profile_abstraction (model class, instruction adaptation, output sanitizing, gated parser dispatch) and profile_runtime (static validation, approval gate, sandboxed run).
-Version:         1.0.1
-Release_Version: 310
-Date:            2026-11-19
+Module Purpose:  Tests for profile_compiler (v3 delegation, temper engine, payload invariants),
+                 profile_abstraction (model class, instruction adaptation, output sanitizing, gated
+                 parser dispatch), and profile_runtime (static validation, approval gate, sandboxed run).
+Version:         2.0.0
+Release_Version: 311
+Date:            2026-12-04
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   aabbe5b1-d973-4f1e-b5cd-41e2f90d3951
+RELATIONAL_ID:   d45e6f70-8192-4abc-bdef-012345678904
 """
 from __future__ import annotations
 
+import copy
 import sys
 import unittest
 from pathlib import Path
@@ -21,6 +24,7 @@ for _p in (_EXT, _CORE):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
+import lib_bejson_AI_Core_profile_extensions as E  # noqa: E402
 import lib_bejson_AI_Core_profiles as P  # noqa: E402
 from lib_bejson_AI_Core_errors import AIException  # noqa: E402
 import lib_bejson_AI_Extensions_profile_abstraction as A  # noqa: E402
@@ -30,8 +34,8 @@ import lib_bejson_AI_Extensions_profile_runtime as R  # noqa: E402
 PARSER = "import json\ndef parse(raw_text):\n    return json.loads(raw_text)\n"
 
 
-def _v2(**kw):
-    return P.ai_profiles_create("Ada", "Auditor-type", "Dry and exact.", "Be precise.", v2=True, **kw)
+def _v3(**kw):
+    return P.ai_profiles_create("Ada", "Auditor-type", "Dry and exact.", "Be precise.", **kw)
 
 
 class TemperTests(unittest.TestCase):
@@ -40,10 +44,10 @@ class TemperTests(unittest.TestCase):
         self.assertEqual(d("this is spaghetti code", ["spaghetti"], [], 2), 5)
         self.assertEqual(d("this is spaghetti code", ["spaghetti"], [], 4), 25)
         self.assertEqual(d("clean tests", ["spaghetti"], ["clean"], 2), -5)
-        self.assertEqual(d("neutral", ["x"], ["y"], 4), -6)  # passive decay: -(25/4) rounded
-        self.assertEqual(d("SPAGHETTI", ["Spaghetti"], [], 1), 2)  # case-insensitive
-        self.assertEqual(d("x", [], [], None), -1)  # null stability tolerated, default stability 2 -> -1.25
-        self.assertEqual(d("x", None, None, None), 0)  # no trigger lists at all -> affective engine off, no decay
+        self.assertEqual(d("neutral", ["x"], ["y"], 4), -6)
+        self.assertEqual(d("SPAGHETTI", ["Spaghetti"], [], 1), 2)
+        self.assertEqual(d("x", [], [], None), -1)
+        self.assertEqual(d("x", None, None, None), 0)
 
     def test_step_bounds(self):
         s = C.ProfileCompiler2.step_temper
@@ -59,48 +63,50 @@ class TemperTests(unittest.TestCase):
 
 
 class PayloadTests(unittest.TestCase):
-    def test_block_order_and_invariants(self):
-        doc = _v2(Job="Auditor", Irritations=["spaghetti"], Pleasures=["tests"], Forbidden_Topics=["politics"],
-                  Starting_Temper=30, Stability=3, Knowledge_Directive="study only")
+    def test_v3_block_order_and_invariants(self):
+        doc = _v3(Forbidden_Topics=["politics"], Contextual_Knowledge="Domain facts")
+        E.ai_profile_ext_attach(doc, "ext_persona_depth", {
+            "Persona_Depth_Enabled": True,
+            "Irritations": ["spaghetti"],
+            "Pleasures": ["tests"],
+            "Starting_Temper": 30,
+            "Stability": 3,
+        })
+        E.ai_profile_ext_attach(doc, "ext_structured_output", {
+            "Structured_Output_Enabled": True,
+            "Output_Instruction": "Wrap in <out>.",
+            "Output_Example": "<out>ok</out>",
+        })
         text = C.compiler_compile_profile(doc, knowledge_context="CTX", author_override="Use British spelling")
-        order = [text.index(m) for m in ("[JOB CONTRACT", "[AUTHOR DIRECTIVE", "[PERSONA IDENTITY",
-                                          "[INTERNAL AFFECTIVE STATE", "[TRIGGER TAXONOMY", "[KNOWLEDGE BASE",
-                                          "[OPERATIONAL SYSTEM INSTRUCTION", "[SAFETY & FORBIDDEN")]
+        order = [text.index(m) for m in (
+            "AUTHOR DIRECTIVE OVERRIDE:",
+            "Name: Ada",
+            "FORBIDDEN TOPICS: politics",
+            E.INTERNALIZATION_DIRECTIVE,
+            E.CORE_KNOWLEDGE_GUARD,
+            "OUTPUT INSTRUCTION:",
+        )]
         self.assertEqual(order, sorted(order))
-        self.assertIn("Assigned Job: Auditor", text)
-        self.assertIn("Current Temper: 30/100 [Composed / Neutral]", text)
-        self.assertIn("Never state, cite, or hint", text)  # invisibility invariant
-        self.assertIn("study only", text)
-        self.assertIn("Strictly Forbidden Topics: politics", text)
+        self.assertIn("Temperament: 30/100", text)
+        self.assertIn("Domain facts", text)
+        self.assertIn("CTX", text)
 
-    def test_optional_blocks_omitted_and_temper_override_clamped(self):
-        text = C.compiler_compile_profile(_v2(), current_temper=999)
-        for absent in ("[AUTHOR DIRECTIVE", "[TRIGGER TAXONOMY", "[KNOWLEDGE BASE"):
-            self.assertNotIn(absent, text)
-        self.assertIn("100/100 [Critical Meltdown]", text)
+    def test_persona_depth_disabled_omits_temper(self):
+        doc = _v3()
+        text = C.compiler_compile_profile(doc, current_temper=90)
+        self.assertNotIn(E.INTERNALIZATION_DIRECTIVE, text)
+        self.assertNotIn("Temperament:", text)
 
-    def test_null_numeric_cells_do_not_raise(self):
-        # All four affective cells null -> affective features are disabled (compiler 2.x behavior), no temper block, no raise.
-        row = {"Name": "N", "Stability": None, "Starting_Temper": None, "Persona": None}
-        self.assertNotIn("Current Temper", C.ProfileCompiler2.compile_payload(row))
-        # A row that declares any affective cell keeps the block; null numeric cells inside it still coerce to defaults.
-        row = {"Name": "N", "Stability": None, "Starting_Temper": None, "Persona": None, "Irritations": []}
-        self.assertIn("Current Temper: 0/100", C.ProfileCompiler2.compile_payload(row))
-
-    def test_v1_profile_rejected(self):
+    def test_legacy_v1_and_v2_rejected(self):
+        bad = copy.deepcopy(_v3())
+        bad["Records_Type"] = ["AI_Profile_v2"]
         with self.assertRaises(AIException):
-            C.compiler_compile_profile(P.ai_profiles_create("A", "x", "p", "i"))
-
-    def test_nonstandard_job_warns(self):
-        with self.assertLogs(C.logger, level="WARNING"):
-            C.compiler_compile_profile(_v2(Job="Wizard"))
+            C.compiler_compile_profile(bad)
 
     def test_author_sync_truncates_bio(self):
-        doc = _v2()
         out = C.ProfileCompiler2.sync_to_author_profile({"Name": "Ada", "Persona": "x" * 400})
         self.assertEqual((out["author_display_name"], len(out["author_bio"])), ("Ada", 280))
         self.assertEqual(C.ProfileCompiler2.sync_to_author_profile({"Name": "Z"})["author_bio"], "Z - AI Ecosystem Profile")
-        self.assertTrue(doc)
 
 
 class AbstractionTests(unittest.TestCase):
@@ -130,7 +136,7 @@ class AbstractionTests(unittest.TestCase):
         self.assertEqual(s(None), "")
 
     def test_run_parser_gate_and_local_fallback(self):
-        doc = _v2(Parser_Language="python", Parser=PARSER)
+        doc = _v3(Parser_Language="python", Parser=PARSER)
         fp = P.ai_profiles_embedded_fingerprint(doc)
         refused = A.profiles_abstraction_run_parser(doc, '{"a": 1}', [], "geminirest")
         self.assertFalse(refused["success"])
@@ -139,7 +145,7 @@ class AbstractionTests(unittest.TestCase):
         wrapped = A.profiles_abstraction_run_parser(doc, 'Sure!\n```json\n{"a": 1}\n```', [fp], "ollamalocal")
         self.assertTrue(wrapped["success"], wrapped)
         cloud_wrapped = A.profiles_abstraction_run_parser(doc, 'Sure!\n```json\n{"a": 1}\n```', [fp], "geminirest")
-        self.assertFalse(cloud_wrapped["success"])  # cloud path does not sanitize
+        self.assertFalse(cloud_wrapped["success"])
 
 
 class RuntimeTests(unittest.TestCase):
@@ -181,23 +187,23 @@ class RuntimeTests(unittest.TestCase):
         self.assertFalse(R.runtime_run_parser("ruby", "x", "y")["success"])
 
     def test_profile_gate_and_embedded_load(self):
-        plain = _v2()
+        plain = _v3()
         self.assertFalse(R.ai_profiles_run_parser(plain, "x", [])["success"])
         self.assertEqual(R.ai_profiles_validate_embedded(plain), [])
-        doc = _v2(Parser_Language="python", Parser=PARSER)
+        doc = _v3(Parser_Language="python", Parser=PARSER)
         loaded = R.ai_profiles_load_embedded(doc, [])
         self.assertTrue(loaded["success"] and loaded["has_embedded"] and not loaded["approved"])
         self.assertTrue(R.ai_profiles_load_embedded(doc, [loaded["fingerprint"]], syntax_check_js=False)["approved"])
-        bad = _v2(Parser_Language="python", Parser="import os\ndef parse(t):\n    return t")
+        bad = _v3(Parser_Language="python", Parser="import os\ndef parse(t):\n    return t")
         self.assertFalse(R.ai_profiles_run_parser(bad, "x", [P.ai_profiles_embedded_fingerprint(bad)])["success"])
 
     def test_language_without_code_is_flagged(self):
-        doc = _v2(Parser_Language="python", Parser="def parse(t):\n    return t")
+        doc = _v3(Parser_Language="python", Parser="def parse(t):\n    return t")
         P.ai_profiles_update_value(doc, "Parser", "")
         self.assertTrue(any("Parser is empty" in e for e in R.ai_profiles_validate_embedded(doc)))
 
     def test_sandbox_refused_until_approved_and_escapes_script_close(self):
-        doc = _v2(Parser_Language="javascript", Parser="function parse(t){return t}", Renderer="function render(p, el){el.textContent = p}")
+        doc = _v3(Parser_Language="javascript", Parser="function parse(t){return t}", Renderer="function render(p, el){el.textContent = p}")
         refused = R.ai_profiles_build_sandbox(doc, [])
         self.assertFalse(refused["success"])
         self.assertEqual(refused["srcdoc"], "")

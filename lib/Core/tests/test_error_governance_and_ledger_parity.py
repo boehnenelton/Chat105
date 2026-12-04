@@ -3,7 +3,7 @@ Library:         test_error_governance_and_ledger_parity.py
 Family:          Core
 Module Purpose:  Regression suite verifying BEJSON/data/errors.bejson and families.bejson (Format 105) stay synchronized with all live family directories and source error registries on disk.
 Version:         1.1.0
-Release_Version: 310
+Release_Version: 311
 Date:            2026-11-24
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

@@ -1,11 +1,10 @@
-# @bejson:mod id=ai_core_key_rotator deps=ai_core_core_bridge,ai_core_errors
 """
 Library:         lib_bejson_AI_Core_key_rotator.py
 Family:          AI_Core
 Module Purpose:  Tier 3 Key Rotation, Cooldown, Quarantine & BEJSON 105a State Tracker
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 3: Service Callers & Security)
 Version:         2.0.0
-Release_Version: 310
+Release_Version: 311
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

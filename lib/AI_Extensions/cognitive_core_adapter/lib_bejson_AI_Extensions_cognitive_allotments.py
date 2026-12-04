@@ -1,11 +1,10 @@
-# @bejson:mod id=ai_extensions_cognitive_allotments deps=ai_core_context_bubble,ai_extensions_cognitive_adapter
 """
 Library:         lib_bejson_AI_Extensions_cognitive_allotments.py
 Family:          AI_Extensions
 Module Purpose:  Registers Slots 8 (cognitive_longterm) and 9 (cognitive_working) under BUBBLE_MAX_ALLOTMENTS=12
                  without colliding with Modern_Agent Rank 7 (core_necessity_instructions).
 Version:         2.1.0
-Release_Version: 310
+Release_Version: 311
 Date:            2026-11-30
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

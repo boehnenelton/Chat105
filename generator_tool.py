@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Name: generator_tool.py
-Description: Chat105 Profile & Chunked-104a Tool Generator mimicking Chat105's AI_Core client call with embedded AI_Profile_v2 generator libs.
+Description: Chat105 Profile & Chunked-104a Tool Generator mimicking Chat105's AI_Core client call with embedded AI_Profile_v3 generator libs.
 Version: 1.1.0
 Date Created: 2026-11-28
 Author: Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
@@ -226,7 +226,7 @@ def build_chat105_client_dispatcher() -> Tuple[AIDispatcher, ProfileModularPrePa
     """
     Initialize AIDispatcher identically to Chat105 app.py:
     - JITKeyHandler with secureenv vault discovery
-    - ProfileModularPreParser (Pre-Parse Gate compiling 31-field AI_Profile_v2 + Knowledge_Base)
+    - ProfileModularPreParser (Pre-Parse Gate compiling 17-field Core AI_Profile_v3 + Contextual_Knowledge)
     - ProfileModularRenderer (Post-Process Render Gate)
     - InteractionsSessionCoordinator bound to Tools/
     """
@@ -260,7 +260,7 @@ def build_chat105_client_dispatcher() -> Tuple[AIDispatcher, ProfileModularPrePa
 
 
 def select_embedded_generator_profile(generation_mode: str) -> Dict[str, Any]:
-    """Return the validated 31-field embedded AI_Profile_v2 row dict for 'profile' or 'tool' mode."""
+    """Return the validated 17-field Core embedded AI_Profile_v3 row dict for 'profile' or 'tool' mode."""
     normalized_mode = normalize_generation_mode_token(generation_mode) or generation_mode.strip().lower()
     if normalized_mode == "profile":
         if not ai_profiles_validate(EMBEDDED_PROFILE_GENERATOR_PROFILE):
@@ -279,9 +279,9 @@ def compose_generator_prompt(generation_mode: str, user_prompt_text: str, target
     name_directive = f"\nTarget Name / Identifier: {target_name.strip()}" if target_name and target_name.strip() else ""
     if normalized_mode == "profile":
         return (
-            f"Generate a complete 31-field BEJSON 105 AI_Profile_v2 profile specification for Chat105.\n"
+            f"Generate a complete 17-field Core BEJSON 105 AI_Profile_v3 profile specification for Chat105.\n"
             f"User Request: {user_prompt_text.strip()}{name_directive}\n"
-            f"Return ONLY valid JSON conforming to the 31 PROFILE_2_FIELDS contract."
+            f"Return ONLY valid JSON conforming to the 17 CORE_PROFILE_FIELDS contract."
         )
     return (
         f"Generate a complete Chat105 client tool packaged as a Chunked-105a (Records_Type ['105_Chunk']) chunk archive "
@@ -306,8 +306,8 @@ def execute_generator_workflow(
 ) -> Dict[str, Any]:
     """
     Execute the end-to-end generation workflow:
-    1. Load the embedded 31-field AI_Profile_v2 generator profile (Profile_Generator or Tool_Generator).
-    2. Compile the request payload through ProfileModularPreParser (including Knowledge_Base & Job Contract).
+    1. Load the embedded 17-field Core AI_Profile_v3 generator profile (Profile_Generator or Tool_Generator).
+    2. Compile the request payload through ProfileModularPreParser (including Contextual_Knowledge & Persona Depth).
     3. Dispatch via AIDispatcher (with geminiinteractions -> geminirest fallback matching Chat105 app.py),
        or read from response_file_path when supplied.
     4. Parse the response and build the validated artifact directly into Chat105's profiles/ or Tools/ folder.
@@ -324,7 +324,7 @@ def execute_generator_workflow(
         cleaned_user_prompt or "offline response parse",
         target_name=target_name_override,
     )
-    knowledge_context_text = "\n".join(str(kb_entry) for kb_entry in (embedded_profile_row.get("Knowledge_Base") or []))
+    knowledge_context_text = str(embedded_profile_row.get("Contextual_Knowledge") or "")
 
     dispatcher, profile_pre_parser, interactions_coordinator = build_chat105_client_dispatcher()
 
@@ -342,7 +342,7 @@ def execute_generator_workflow(
             "mode": normalized_mode,
             "profile_name": embedded_profile_row.get("Name"),
             "profile_archetype": embedded_profile_row.get("Archetype"),
-            "profile_job": embedded_profile_row.get("Job"),
+            "profile_model": embedded_profile_row.get("Model_Id"),
             "model": canonical_model,
             "provider": provider_name,
             "target_folder": str(profiles_directory if normalized_mode == "profile" else tools_directory),

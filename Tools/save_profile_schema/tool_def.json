@@ -1,0 +1,20 @@
+{
+  "name": "save_profile_schema",
+  "description": "Create, validate, and save a new AI_Profile_v3 BEJSON 105 profile into Chat105/profiles/ using AI_Core.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "filename": {
+        "type": "string",
+        "description": "Target filename in Chat105/profiles/ (e.g. my_agent.105.bejson)."
+      },
+      "name": { "type": "string", "description": "Profile display name." },
+      "archetype": { "type": "string", "description": "Profile archetype." },
+      "persona": { "type": "string", "description": "Profile persona description." },
+      "system_instruction": { "type": "string", "description": "Base system instruction." },
+      "temperature": { "type": "number", "description": "Sampling temperature (0.0-2.0)." },
+      "structured_thoughts_enabled": { "type": "boolean", "description": "Enable structured thoughts." }
+    },
+    "required": ["filename", "name", "archetype", "persona", "system_instruction"]
+  }
+}

@@ -47,7 +47,7 @@ def test_flask_endpoints():
     assert res_def_profile.status_code == 200
     data_def_profile = res_def_profile.get_json()
     assert data_def_profile.get("Name") == "Senior Collaborator"
-    assert data_def_profile.get("Job") == "Chat"
+    assert data_def_profile.get("Archetype") == "Architect & Peer"
     print("✓ GET /api/profile/default.105.bejson returned valid profile data.")
 
     # 5. Test POST /api/profile/save (create new test profile)
@@ -55,7 +55,7 @@ def test_flask_endpoints():
         "filename": "unit_test_profile.105.bejson",
         "Name": "Unit Test Agent",
         "Archetype": "Automated Tester",
-        "Job": "Auditor",
+        "Temperature": 0.5,
         "Avatar_Data": "⚡",
         "Stability": 1,
         "Starting_Temper": 10,

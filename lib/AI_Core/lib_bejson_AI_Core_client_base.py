@@ -1,11 +1,10 @@
-# @bejson:mod id=ai_core_client_base deps=ai_core_jit_key_handler
 """
 Library:         lib_bejson_AI_Core_client_base.py
 Family:          AI_Core
 Module Purpose:  Tier 3 Parent Abstract Interface for all AI Provider Drivers
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 3: Service Callers & Security)
 Version:         2.0.0
-Release_Version: 310
+Release_Version: 311
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

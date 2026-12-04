@@ -1,11 +1,10 @@
-# @bejson:mod id=ai_core_renderer_base
 """
 Library:         lib_bejson_AI_Core_renderer_base.py
 Family:          AI_Core
 Module Purpose:  Tier 2 Abstract Base Contract for Modular Post-Processing Renderers
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 2: Model Features & Gates)
 Version:         2.0.0
-Release_Version: 310
+Release_Version: 311
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

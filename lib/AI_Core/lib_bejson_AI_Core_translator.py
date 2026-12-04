@@ -1,15 +1,14 @@
-# @bejson:mod id=ai_core_translator deps=ai_core_errors,ai_core_features_common
 """
 Library:         lib_bejson_AI_Core_translator.py
 Family:          AI_Core
 Module Purpose:  Tier 1 Payload Normalizer (BEJSON 105 <-> Provider-Specific Schemas)
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 1: Abstraction Layers)
-Version:         2.1.0
-Release_Version: 310
-Date:            2026-11-17
+Version:         2.2.2
+Release_Version: 311
+Date:            2026-12-04
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   2df2da57-cfd6-44dd-b7c8-11f9aa594e75
+RELATIONAL_ID:   d8b0aad1-8aa3-4d5e-82f3-415644366cf4
 
 Changelog:
   2.1.0 (2026-11-17) -- Release 301: geminirest now carries tools (tool_declarations -> functionDeclarations), tool_calls/tool results and verbatim wire_parts both directions; tool-role messages become functionResponse parts.
@@ -34,7 +33,7 @@ from lib_bejson_AI_Core_errors import (  # noqa: E402
 )
 from lib_bejson_AI_Core_features_common import build_bejson_105_ai_response  # noqa: E402
 
-VERSION = "2.1.0"
+VERSION = "2.2.2"
 _LOGGER_INSTANCE = logging.getLogger("lib_bejson_AI_Core_translator")
 
 
@@ -180,14 +179,74 @@ class AITranslator:
             }]
 
         generation_config_dictionary: Dict[str, Any] = {}
-        if "temperature" in standardized_request_payload_dict and standardized_request_payload_dict["temperature"] is not None:
-            generation_config_dictionary["temperature"] = float(standardized_request_payload_dict["temperature"])
-        if "max_tokens" in standardized_request_payload_dict and standardized_request_payload_dict["max_tokens"] is not None:
-            generation_config_dictionary["maxOutputTokens"] = int(standardized_request_payload_dict["max_tokens"])
+        temp_val = standardized_request_payload_dict.get("temperature")
+        if temp_val is None:
+            temp_val = standardized_request_payload_dict.get("Temperature")
+        if temp_val is not None:
+            generation_config_dictionary["temperature"] = float(temp_val)
+
+        top_p_val = standardized_request_payload_dict.get("top_p")
+        if top_p_val is None:
+            top_p_val = standardized_request_payload_dict.get("Top_P")
+        if top_p_val is not None:
+            generation_config_dictionary["topP"] = float(top_p_val)
+
+        top_k_val = standardized_request_payload_dict.get("top_k")
+        if top_k_val is None:
+            top_k_val = standardized_request_payload_dict.get("Top_K")
+        if top_k_val is not None:
+            generation_config_dictionary["topK"] = int(top_k_val)
+
+        max_tok_val = standardized_request_payload_dict.get("max_tokens")
+        if max_tok_val is None:
+            max_tok_val = standardized_request_payload_dict.get("max_output_tokens")
+        if max_tok_val is None:
+            max_tok_val = standardized_request_payload_dict.get("Max_Response_Tokens")
+        if max_tok_val is not None:
+            generation_config_dictionary["maxOutputTokens"] = int(max_tok_val)
+
+        stop_seqs = standardized_request_payload_dict.get("stop_sequences")
+        if stop_seqs is None:
+            stop_seqs = standardized_request_payload_dict.get("Stop_Sequences")
+        if isinstance(stop_seqs, list) and stop_seqs:
+            generation_config_dictionary["stopSequences"] = [str(s) for s in stop_seqs]
+
+        thinking_supported = standardized_request_payload_dict.get("thinking_supported")
+        if thinking_supported is None:
+            thinking_supported = standardized_request_payload_dict.get("Thinking_Supported")
+        thinking_level = standardized_request_payload_dict.get("thinking_level")
+        if thinking_level is None:
+            thinking_level = standardized_request_payload_dict.get("Thinking_Level")
+        include_thoughts = standardized_request_payload_dict.get("include_thoughts")
+        if include_thoughts is None:
+            include_thoughts = standardized_request_payload_dict.get("Include_Thoughts")
+        structured_thoughts = standardized_request_payload_dict.get("structured_thoughts_enabled")
+        if structured_thoughts is None:
+            structured_thoughts = standardized_request_payload_dict.get("Structured_Thoughts_Enabled")
+        if thinking_supported is not False and (
+            thinking_level is not None or include_thoughts is not None or structured_thoughts is True
+        ):
+            thinking_cfg: Dict[str, Any] = {}
+            if isinstance(thinking_level, str) and thinking_level.strip():
+                thinking_cfg["thinkingLevel"] = thinking_level.strip().upper()
+            if include_thoughts is not None or structured_thoughts is True:
+                thinking_cfg["includeThoughts"] = bool(include_thoughts) or (structured_thoughts is True)
+            if thinking_cfg:
+                generation_config_dictionary["thinkingConfig"] = thinking_cfg
+
         if str(standardized_request_payload_dict.get("response_format", "")).lower() == "json":
             generation_config_dictionary["responseMimeType"] = "application/json"
         if generation_config_dictionary:
             outbound_payload_dict["generationConfig"] = generation_config_dictionary
+
+        safety_settings = standardized_request_payload_dict.get("safety_settings")
+        if safety_settings is None:
+            safety_settings = standardized_request_payload_dict.get("Safety_Settings")
+        if isinstance(safety_settings, list) and safety_settings:
+            outbound_payload_dict["safetySettings"] = list(safety_settings)
+
+        if standardized_request_payload_dict.get("code_execution") is True:
+            outbound_payload_dict.setdefault("tools", []).append({"codeExecution": {}})
 
         return outbound_payload_dict
 
@@ -268,6 +327,60 @@ class AITranslator:
             if filtered_tools:
                 outbound_payload_dict["tools"] = filtered_tools
 
+        # Opt-in generation_config for Interactions API when explicitly supplied by Core v3 profile
+        if standardized_request_payload_dict.get("include_generation_config") is True:
+            inter_gen: Dict[str, Any] = {}
+            temp_val = standardized_request_payload_dict.get("temperature")
+            if temp_val is None:
+                temp_val = standardized_request_payload_dict.get("Temperature")
+            if temp_val is not None:
+                inter_gen["temperature"] = float(temp_val)
+
+            top_p_val = standardized_request_payload_dict.get("top_p")
+            if top_p_val is None:
+                top_p_val = standardized_request_payload_dict.get("Top_P")
+            if top_p_val is not None:
+                inter_gen["top_p"] = float(top_p_val)
+
+            # Interactions API does not support top_k in generation_config; omit to prevent HTTP 400.
+
+            max_tok_val = standardized_request_payload_dict.get("max_output_tokens")
+            if max_tok_val is None:
+                max_tok_val = standardized_request_payload_dict.get("max_tokens")
+            if max_tok_val is None:
+                max_tok_val = standardized_request_payload_dict.get("Max_Response_Tokens")
+            if max_tok_val is not None:
+                inter_gen["max_output_tokens"] = int(max_tok_val)
+
+            stop_seqs = standardized_request_payload_dict.get("stop_sequences")
+            if stop_seqs is None:
+                stop_seqs = standardized_request_payload_dict.get("Stop_Sequences")
+            if isinstance(stop_seqs, list) and stop_seqs:
+                inter_gen["stop_sequences"] = [str(s) for s in stop_seqs]
+
+            thinking_supported = standardized_request_payload_dict.get("thinking_supported")
+            if thinking_supported is None:
+                thinking_supported = standardized_request_payload_dict.get("Thinking_Supported")
+            thinking_level = standardized_request_payload_dict.get("thinking_level")
+            if thinking_level is None:
+                thinking_level = standardized_request_payload_dict.get("Thinking_Level")
+            if thinking_supported is not False and isinstance(thinking_level, str) and thinking_level.strip():
+                inter_gen["thinking_level"] = thinking_level.strip().lower()
+            structured_thoughts = standardized_request_payload_dict.get("structured_thoughts_enabled")
+            if structured_thoughts is None:
+                structured_thoughts = standardized_request_payload_dict.get("Structured_Thoughts_Enabled")
+            if thinking_supported is not False and structured_thoughts is True:
+                inter_gen["thinking_summaries"] = "auto"
+
+            if inter_gen:
+                outbound_payload_dict["generation_config"] = inter_gen
+
+        if standardized_request_payload_dict.get("background") is True:
+            outbound_payload_dict["background"] = True
+
+        if standardized_request_payload_dict.get("code_execution") is True:
+            outbound_payload_dict.setdefault("tools", []).append({"type": "code_execution"})
+
         return outbound_payload_dict
 
     def _from_gemini_rest(
@@ -343,7 +456,11 @@ class AITranslator:
         """
         interaction_session_id_token = str(raw_provider_response_dict.get("id", ""))
         interaction_lifecycle_status_token = str(raw_provider_response_dict.get("status", "completed"))
-        interaction_execution_steps_list = raw_provider_response_dict.get("steps", [])
+        interaction_execution_steps_list = (
+            raw_provider_response_dict.get("outputs")
+            or raw_provider_response_dict.get("steps")
+            or []
+        )
 
         extracted_text_chunks_list: List[str] = []
         extracted_thought_chunks_list: List[str] = []
@@ -355,7 +472,12 @@ class AITranslator:
                     continue
                 step_type_name_token = str(step_record_dictionary.get("type", "")).lower()
 
-                if step_type_name_token == "model_output":
+                if step_type_name_token == "text":
+                    direct_text_payload = step_record_dictionary.get("text", "")
+                    if isinstance(direct_text_payload, str) and direct_text_payload:
+                        extracted_text_chunks_list.append(direct_text_payload)
+
+                elif step_type_name_token == "model_output":
                     output_content_payload = step_record_dictionary.get("content", [])
                     if isinstance(output_content_payload, list):
                         for output_part_record in output_content_payload:
@@ -365,8 +487,15 @@ class AITranslator:
                         extracted_text_chunks_list.append(output_content_payload)
 
                 elif step_type_name_token in ("thought", "thought_summary"):
-                    if step_record_dictionary.get("summary"):
-                        extracted_thought_chunks_list.append(str(step_record_dictionary["summary"]))
+                    raw_summary_payload = step_record_dictionary.get("summary")
+                    if isinstance(raw_summary_payload, list):
+                        for summary_part_record in raw_summary_payload:
+                            if isinstance(summary_part_record, dict) and "text" in summary_part_record:
+                                extracted_thought_chunks_list.append(str(summary_part_record["text"]))
+                            elif isinstance(summary_part_record, str) and summary_part_record:
+                                extracted_thought_chunks_list.append(summary_part_record)
+                    elif isinstance(raw_summary_payload, str) and raw_summary_payload:
+                        extracted_thought_chunks_list.append(raw_summary_payload)
                     thought_content_payload = step_record_dictionary.get("content") or step_record_dictionary.get("text", "")
                     if isinstance(thought_content_payload, list):
                         for thought_part_record in thought_content_payload:
@@ -376,7 +505,9 @@ class AITranslator:
                         extracted_thought_chunks_list.append(thought_content_payload)
 
                 elif step_type_name_token == "function_call":
-                    raw_tool_arguments_payload = step_record_dictionary.get("arguments", {})
+                    raw_tool_arguments_payload = step_record_dictionary.get("arguments")
+                    if raw_tool_arguments_payload is None:
+                        raw_tool_arguments_payload = step_record_dictionary.get("args", {})
                     parsed_arguments_dict: Dict[str, Any] = {}
                     if isinstance(raw_tool_arguments_payload, dict):
                         parsed_arguments_dict = raw_tool_arguments_payload
@@ -387,7 +518,7 @@ class AITranslator:
                             parsed_arguments_dict = {"raw": raw_tool_arguments_payload}
 
                     extracted_tool_calls_list.append({
-                        "id": str(step_record_dictionary.get("id", "")),
+                        "id": str(step_record_dictionary.get("id") or step_record_dictionary.get("call_id") or ""),
                         "name": str(step_record_dictionary.get("name", "")),
                         "arguments": parsed_arguments_dict,
                     })

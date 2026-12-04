@@ -1,4 +1,3 @@
-# @bejson:mod id=ai_core_validator deps=ai_core_core_bridge,ai_core_errors
 """
 Library:         lib_bejson_AI_Core_validator.py
 Family:          AI_Core
@@ -15,7 +14,7 @@ Pragma:          A line (or the line above it) containing "# ai-core: allow <rul
                  rule for that line. A reason is mandatory; a bare pragma is ignored.
 Architecture:    CLI: --family-dir DIR [--family AI_Core|AI_Extensions] [--write-freeze FILE | --verify-freeze FILE]
 Version:         2.1.0
-Release_Version: 310
+Release_Version: 311
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

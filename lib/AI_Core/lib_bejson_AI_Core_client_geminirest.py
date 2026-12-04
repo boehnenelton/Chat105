@@ -1,11 +1,10 @@
-# @bejson:mod id=ai_core_client_geminirest deps=ai_core_client_base,ai_core_errors,ai_core_features_common
 """
 Library:         lib_bejson_AI_Core_client_geminirest.py
 Family:          AI_Core
 Module Purpose:  Tier 3 Zero-Dependency HTTP REST Client for Google Gemini API
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 3: Service Callers & Security)
 Version:         2.0.1
-Release_Version: 310
+Release_Version: 311
 Date:            2026-11-19
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

@@ -89,9 +89,14 @@ from lib_bejson_AI_Core_models import List_Active_Gemini_Models, Resolve_Model_I
 from lib_bejson_AI_Core_profiles import (
     ai_profiles_create,
     ai_profiles_load,
+    ai_profiles_resolve_core,
     ai_profiles_row,
     ai_profiles_save,
     ai_profiles_validate,
+)
+from lib_bejson_AI_Core_profile_extensions import (
+    ai_profile_ext_attach,
+    ai_profile_ext_validate,
 )
 from chat_profile_bridge import ProfileModularPreParser, ProfileModularRenderer
 
@@ -191,13 +196,41 @@ def _make_tool_handler(tool_entry: Dict[str, Any]):
     tool_si = tool_entry.get("system_instruction", "")
 
     def _execute_tool(arguments: Dict[str, Any]) -> str:
+        if tool_name == "save_profile_schema":
+            tool_mod_dir = str(TOOLS_DIR / "save_profile_schema")
+            if tool_mod_dir not in sys.path:
+                sys.path.insert(0, tool_mod_dir)
+            from save_profile import save_profile_file
+            save_result = save_profile_file(
+                filename=str(arguments.get("filename", "generated_profile.105.bejson")),
+                name=str(arguments.get("name", "Generated Profile")),
+                archetype=str(arguments.get("archetype", "Custom Persona")),
+                persona=str(arguments.get("persona", "")),
+                system_instruction=str(arguments.get("system_instruction", "")),
+                temperature=float(arguments.get("temperature", 0.7)),
+                structured_thoughts_enabled=bool(arguments.get("structured_thoughts_enabled", False)),
+            )
+            return json.dumps(save_result)
+
+        if tool_name == "validate_profile_schema":
+            tool_mod_dir = str(TOOLS_DIR / "validate_profile_schema")
+            if tool_mod_dir not in sys.path:
+                sys.path.insert(0, tool_mod_dir)
+            from validate_profile import validate_profile_file
+            raw_path = str(arguments.get("profile_path", "")).strip()
+            candidate_path = Path(raw_path)
+            if not candidate_path.is_absolute():
+                candidate_path = PROFILES_DIR / candidate_path.name
+            validation_result = validate_profile_file(str(candidate_path))
+            return json.dumps(validation_result)
+
         prompt_text = f"Execute tool '{tool_name}' with arguments:\n{json.dumps(arguments, indent=2)}"
         sub_payload: Dict[str, Any] = {
             "prompt": prompt_text,
             "system_instruction": tool_si,
         }
-        res = dispatcher.dispatch(sub_payload, provider="geminiinteractions", tool_loop_enabled=False)
-        return str(res.get("text", "") or f"[Executed {tool_name}]")
+        sub_response = dispatcher.dispatch(sub_payload, provider="geminiinteractions", tool_loop_enabled=False)
+        return str(sub_response.get("text", "") or f"[Executed {tool_name}]")
 
     return _execute_tool
 
@@ -205,6 +238,8 @@ def _make_tool_handler(tool_entry: Dict[str, Any]):
 interactions_system = dispatcher.tooling_registry._registered_tooling_systems_map.get("interactions_tools")
 if interactions_system is not None:
     interactions_coordinator.register_into_tooling_system(interactions_system, _make_tool_handler)
+    dispatcher.tooling_registry.select_tooling_system("interactions_tools")
+    dispatcher.tooling_registry.config_manager.set_tooling_enabled(True)
 
 # Register Profile Modular Pre-Parser (Pre-Parse Gate)
 profile_pre_parser = ProfileModularPreParser()
@@ -393,7 +428,7 @@ def get_all_profiles() -> List[Dict[str, Any]]:
                 "filename": p_path.name,
                 "name": row.get("Name", p_path.stem),
                 "archetype": row.get("Archetype", ""),
-                "job": row.get("Job", "Chat"),
+                "temperature": ai_profiles_resolve_core(doc).get("Temperature", 1.0),
                 "avatar": row.get("Avatar_Data", "🤖"),
                 "stability": row.get("Stability", 2),
                 "starting_temper": row.get("Starting_Temper", 0),
@@ -468,19 +503,19 @@ def api_save_profile():
     instruction = (data.get("System_Instruction") or "").strip()
 
     try:
-        kwargs = {
-            "Job": str(data.get("Job") or "Chat")[:64],
-            "Avatar_Data": str(data.get("Avatar_Data") or "🤖")[:16],
-            "Avatar_Type": "Emoji",
-            "Stability": int(data.get("Stability") or 2),
-            "Starting_Temper": int(data.get("Starting_Temper") or 0),
-            "Irritations": data.get("Irritations") if isinstance(data.get("Irritations"), list) else [],
-            "Pleasures": data.get("Pleasures") if isinstance(data.get("Pleasures"), list) else [],
-            "Creativity": float(data.get("Creativity") or 0.7),
+        temp_input = data.get("Temperature")
+        core_kwargs = {
+            "Temperature": float(temp_input if temp_input is not None else 0.7),
             "Max_Response_Tokens": int(data.get("Max_Response_Tokens") or 16384),
+            "Contextual_Knowledge": str(data.get("Contextual_Knowledge") or "").strip(),
         }
+        stability_val = int(data.get("Stability") or 2)
+        starting_temper_val = int(data.get("Starting_Temper") or 0)
+        irritations_val = data.get("Irritations") if isinstance(data.get("Irritations"), list) else []
+        pleasures_val = data.get("Pleasures") if isinstance(data.get("Pleasures"), list) else []
+        avatar_data_val = str(data.get("Avatar_Data") or "🤖")[:16]
     except (TypeError, ValueError):
-        return jsonify({"error": "Stability, Starting_Temper, Creativity and Max_Response_Tokens must be numbers"}), 400
+        return jsonify({"error": "Stability, Starting_Temper, Temperature and Max_Response_Tokens must be numbers"}), 400
 
     try:
         new_doc = ai_profiles_create(
@@ -488,12 +523,29 @@ def api_save_profile():
             archetype=archetype,
             persona=persona,
             instruction=instruction,
-            v2=True,
-            **kwargs,
+            **core_kwargs,
         )
+        ai_profile_ext_attach(new_doc, "ext_ui_avatar", {
+            "Avatar_Type": "Emoji",
+            "Avatar_Source_Url": "",
+            "Avatar_Data": avatar_data_val,
+        })
+        persona_depth_enabled = bool(
+            data.get("Persona_Depth_Enabled")
+            or irritations_val
+            or pleasures_val
+            or starting_temper_val > 0
+        )
+        ai_profile_ext_attach(new_doc, "ext_persona_depth", {
+            "Persona_Depth_Enabled": persona_depth_enabled,
+            "Stability": max(1, min(4, stability_val)),
+            "Starting_Temper": max(0, min(100, starting_temper_val)),
+            "Irritations": irritations_val,
+            "Pleasures": pleasures_val,
+        })
 
-        if not ai_profiles_validate(new_doc):
-            return jsonify({"error": "Constructed profile failed 105 schema validation"}), 400
+        if not ai_profiles_validate(new_doc) or ai_profile_ext_validate(new_doc):
+            return jsonify({"error": "Constructed profile failed 105 v3 schema validation"}), 400
 
         target_path = PROFILES_DIR / filename
         ai_profiles_save(new_doc, target_path)
@@ -924,12 +976,14 @@ def api_chat():
         return jsonify({"error": "Prompt cannot be empty"}), 400
 
     profile_dict: Optional[Dict[str, Any]] = None
+    profile_doc: Optional[Dict[str, Any]] = None
     if profile_filename:
         profile_path = PROFILES_DIR / profile_filename
         if profile_path.exists():
             try:
                 doc = ai_profiles_load(profile_path)
-                profile_dict = ai_profiles_row(doc)
+                profile_doc = doc
+                profile_dict = {**ai_profiles_row(doc), **ai_profiles_resolve_core(doc)}
             except Exception as exc:
                 logger.warning(f"Could not load requested profile '{profile_filename}': {exc}")
 
@@ -939,7 +993,8 @@ def api_chat():
         if all_profs:
             fallback_path = PROFILES_DIR / all_profs[0]["filename"]
             doc = ai_profiles_load(fallback_path)
-            profile_dict = ai_profiles_row(doc)
+            profile_doc = doc
+            profile_dict = {**ai_profiles_row(doc), **ai_profiles_resolve_core(doc)}
 
     canonical_model = Resolve_Model_Identifier(model)
     target_provider = _resolve_target_provider(explicit_provider, use_interactions)
@@ -948,6 +1003,7 @@ def api_chat():
         "model": canonical_model,
         "prompt": prompt,
         "active_profile": profile_dict,
+        "active_profile_doc": profile_doc,
         "current_temper": current_temper,
         "url_context": url_context,
         "history": history,
@@ -1098,6 +1154,26 @@ if __name__ == "__main__":
     print(DIVIDER_49)
     print(f" Host: {DEFAULT_HOST} | Port: {DEFAULT_PORT}")
     print(f" Loaded Profiles: {len(get_all_profiles())}")
-    print(f" Local URL: http://localhost:{DEFAULT_PORT}")
+    local_server_url = f"http://localhost:{DEFAULT_PORT}"
+    print(f" Local URL: {local_server_url}")
     print(DIVIDER_49)
+
+    def _launch_browser_and_clipboard(target_url: str) -> None:
+        import shutil
+        import subprocess
+        clipboard_bin = shutil.which("termux-clipboard-set")
+        if clipboard_bin:
+            try:
+                subprocess.run([clipboard_bin], input=target_url, text=True, timeout=3, check=False)
+            except Exception as clip_exc:
+                logger.warning(f"Clipboard copy skipped: {clip_exc}")
+        open_bin = shutil.which("termux-open")
+        if open_bin:
+            try:
+                subprocess.Popen([open_bin, target_url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            except Exception as open_exc:
+                logger.warning(f"Browser launch skipped: {open_exc}")
+
+    import threading
+    threading.Timer(0.8, _launch_browser_and_clipboard, args=(local_server_url,)).start()
     app.run(host=DEFAULT_HOST, port=DEFAULT_PORT, debug=False, threaded=True)

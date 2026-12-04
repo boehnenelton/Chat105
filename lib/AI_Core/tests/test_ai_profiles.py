@@ -3,7 +3,7 @@ Library:         test_ai_profiles.py
 Family:          AI_Core
 Module Purpose:  Tests for lib_bejson_AI_Core_profiles: 105 create/validate/update, optional parser columns, 104->105 conversion (never in place, lossless), save/load.
 Version:         1.0.0
-Release_Version: 310
+Release_Version: 311
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

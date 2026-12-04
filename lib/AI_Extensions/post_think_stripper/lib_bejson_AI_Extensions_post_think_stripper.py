@@ -1,10 +1,9 @@
-# @bejson:mod id=ai_extensions_post_think_stripper deps=ai_core_plugin_base
 """
 Library:         lib_bejson_AI_Extensions_post_think_stripper.py
 Family:          AI_Extensions
 Module Purpose:  Post-stage plugin: removes <think>...</think> reasoning blocks from the response text.
 Version:         1.0.0
-Release_Version: 310
+Release_Version: 311
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

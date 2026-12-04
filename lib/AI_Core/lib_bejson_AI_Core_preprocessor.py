@@ -1,11 +1,10 @@
-# @bejson:mod id=ai_core_preprocessor deps=ai_core_context_bubble,ai_core_errors,ai_core_features_common
 """
 Library:         lib_bejson_AI_Core_preprocessor.py
 Family:          AI_Core
 Module Purpose:  Tier 2 Inbound Pipeline Gate (XML Parsing, System Injection, Buffer Formatting, Token Limits)
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 2: Model Features & Gates)
 Version:         2.0.0
-Release_Version: 310
+Release_Version: 311
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

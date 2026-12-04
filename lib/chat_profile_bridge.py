@@ -100,16 +100,7 @@ class ProfileModularPreParser(BaseModularParser):
         else:
             current_temper = self.session_temper_cache.get(profile_name, starting_temper)
 
-        affective_disabled = (
-            profile.get("Affective_Features_Disabled", False) is True
-            or profile.get("Affective_Engine_Enabled", True) is False
-            or (
-                profile.get("Starting_Temper") is None
-                and profile.get("Stability") is None
-                and profile.get("Irritations") is None
-                and profile.get("Pleasures") is None
-            )
-        )
+        affective_disabled = profile.get("Persona_Depth_Enabled") is not True
         if affective_disabled:
             delta_t = 0
             new_temper = 0
@@ -185,13 +176,40 @@ class ProfileModularPreParser(BaseModularParser):
             incoming_request_payload_dict["system_instruction"] = compiled_sys_instruction
             self.last_bubble = {}
 
-        # Parameter governance from profile
-        creativity = profile.get("Creativity")
-        if creativity is not None and "temperature" not in incoming_request_payload_dict:
+        # Parameter governance from Core v3 profile
+        temperature = profile.get("Temperature")
+        if temperature is not None and "temperature" not in incoming_request_payload_dict:
             try:
-                incoming_request_payload_dict["temperature"] = float(creativity)
+                incoming_request_payload_dict["temperature"] = float(temperature)
             except (ValueError, TypeError):
                 pass
+        if profile.get("Top_P") is not None and "top_p" not in incoming_request_payload_dict:
+            try:
+                incoming_request_payload_dict["top_p"] = float(profile["Top_P"])
+            except (ValueError, TypeError):
+                pass
+        if profile.get("Top_K") is not None and "top_k" not in incoming_request_payload_dict:
+            try:
+                incoming_request_payload_dict["top_k"] = int(profile["Top_K"])
+            except (ValueError, TypeError):
+                pass
+        if isinstance(profile.get("Stop_Sequences"), list) and profile["Stop_Sequences"] and "stop_sequences" not in incoming_request_payload_dict:
+            incoming_request_payload_dict["stop_sequences"] = list(profile["Stop_Sequences"])
+        if profile.get("Thinking_Supported") is not None and "thinking_supported" not in incoming_request_payload_dict:
+            incoming_request_payload_dict["thinking_supported"] = bool(profile["Thinking_Supported"])
+        if profile.get("Thinking_Level") is not None and "thinking_level" not in incoming_request_payload_dict:
+            incoming_request_payload_dict["thinking_level"] = str(profile["Thinking_Level"])
+        if profile.get("Include_Thoughts") is not None and "include_thoughts" not in incoming_request_payload_dict:
+            incoming_request_payload_dict["include_thoughts"] = bool(profile["Include_Thoughts"])
+        if profile.get("Structured_Thoughts_Enabled") is not None and "structured_thoughts_enabled" not in incoming_request_payload_dict:
+            incoming_request_payload_dict["structured_thoughts_enabled"] = bool(profile["Structured_Thoughts_Enabled"])
+        if profile.get("Safety_Override_Enabled") is True and isinstance(profile.get("Safety_Settings"), list) and profile["Safety_Settings"]:
+            incoming_request_payload_dict.setdefault("safety_settings", list(profile["Safety_Settings"]))
+        if profile.get("Interactions_Extension_Enabled") is True and profile.get("Background_Execution") is True:
+            incoming_request_payload_dict.setdefault("background", True)
+        if profile.get("Tools_Enabled") is True and profile.get("Code_Execution_Enabled") is True:
+            incoming_request_payload_dict.setdefault("code_execution", True)
+        incoming_request_payload_dict.setdefault("include_generation_config", True)
 
         max_tokens = profile.get("Max_Response_Tokens")
         if max_tokens and "max_output_tokens" not in incoming_request_payload_dict:
@@ -203,7 +221,7 @@ class ProfileModularPreParser(BaseModularParser):
         telemetry_payload: Dict[str, Any] = {
             "name": profile_name,
             "archetype": profile.get("Archetype", ""),
-            "job": profile.get("Job", "Chat"),
+            "archetype": profile.get("Archetype", ""),
             "temper": new_temper,
             "delta_t": delta_t,
             "state_title": state_title,

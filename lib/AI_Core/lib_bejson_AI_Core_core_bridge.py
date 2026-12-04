@@ -1,4 +1,3 @@
-# @bejson:mod id=ai_core_core_bridge deps=ai_core_errors,bejson_chunking,bejson_core,bejson_validator
 """
 Library:         lib_bejson_AI_Core_core_bridge.py
 Family:          AI_Core
@@ -7,7 +6,7 @@ Module Purpose:  The single point where AI_Core touches the main Core family. Co
                  map, add record). Nothing else in AI_Core opens a BEJSON file directly.
 Architecture:    AI_Core depends on Core for BEJSON data handling; Core never depends on AI_Core.
 Version:         3.0.0
-Release_Version: 310
+Release_Version: 311
 Date:            2026-11-22
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

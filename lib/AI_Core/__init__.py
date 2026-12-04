@@ -3,18 +3,21 @@ Library:         __init__.py
 Family:          AI_Core
 Module Purpose:  Package entry point for BEJSON 105 Multi-AI Provider Gateway prototypes.
 Architecture:    3-Tier AI Gateway (Dispatcher/Translator -> Pre/Post Gates + Tooling/Parser/Extension Registries -> JIT Key/Rotator/Vault/Clients)
-Version:         2.1.1
-Release_Version: 310
-Date:            2026-11-19
+Version:         2.2.1
+Release_Version: 311
+Date:            2026-12-04
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   04414238-9e2d-4268-98ce-c72c0376566c
+RELATIONAL_ID:   96e6952e-8cdd-447f-8c5f-8cd0a0c57f21
 """
 from lib_bejson_AI_Core_errors import (  # noqa: F401
     AIException,
     ERR_AI_HTTP_AUTH_FAILED,
     ERR_AI_HTTP_RATE_LIMITED,
     ERR_AI_KEY_MISSING,
+    ERR_AI_PROFILE_INVALID,
+    ERR_AI_PROFILE_MIGRATION_FAILED,
+    ERR_AI_PROFILE_NOT_FOUND,
     ERR_AI_PROVIDER_NOT_REGISTERED,
     ERR_AI_RENDERER_FAILED,
     ERR_AI_RENDERER_NOT_FOUND,
@@ -143,6 +146,58 @@ from lib_bejson_AI_Core_plugin_schema import (  # noqa: F401
 )
 from lib_bejson_AI_Core_postprocessor import AIPostprocessor  # noqa: F401
 from lib_bejson_AI_Core_preprocessor import AIPreprocessor  # noqa: F401
+from lib_bejson_AI_Core_profiles import (  # noqa: F401
+    CORE_PROFILE_DEFAULTS,
+    CORE_PROFILE_FIELDS,
+    OPTIONAL_PARSER_FIELDS,
+    RECORDS_TYPE_V3,
+    ai_profiles_create,
+    ai_profiles_embedded_fingerprint,
+    ai_profiles_get_config_value,
+    ai_profiles_get_field_map,
+    ai_profiles_get_parser,
+    ai_profiles_get_renderer,
+    ai_profiles_get_selected,
+    ai_profiles_get_value,
+    ai_profiles_is_enabled,
+    ai_profiles_load,
+    ai_profiles_problems,
+    ai_profiles_query_by_name,
+    ai_profiles_resolve_core,
+    ai_profiles_row,
+    ai_profiles_save,
+    ai_profiles_set_parser,
+    ai_profiles_set_renderer,
+    ai_profiles_update_value,
+    ai_profiles_upgrade_file,
+    ai_profiles_upgrade_to_v3,
+    ai_profiles_validate,
+)
+from lib_bejson_AI_Core_profile_extensions import (  # noqa: F401
+    CORE_KNOWLEDGE_GUARD,
+    EXTENSION_REGISTRY,
+    INTERACTIONS_EXTENSION_FIELDS,
+    INTERNALIZATION_DIRECTIVE,
+    PERSONA_DEPTH_FIELDS,
+    SAFETY_EXTENSION_FIELDS,
+    STRUCTURED_OUTPUT_FIELDS,
+    TOOLS_EXTENSION_FIELDS,
+    UI_AVATAR_EXTENSION_FIELDS,
+    ai_profile_ext_attach,
+    ai_profile_ext_compile_instruction,
+    ai_profile_ext_resolve,
+    ai_profile_ext_validate,
+)
+from lib_bejson_AI_Core_profiles_agents import (  # noqa: F401
+    SUBAGENT_PROFILE_DEFAULTS,
+    SUBAGENT_PROFILE_FIELDS,
+    VALID_WORKSPACE_MODES,
+    ai_profile_agents_attach,
+    ai_profile_agents_build_handoff,
+    ai_profile_agents_is_enabled,
+    ai_profile_agents_resolve,
+    ai_profile_agents_validate,
+)
 from lib_bejson_AI_Core_renderer_base import (  # noqa: F401
     Base_Renderer,
     BaseRenderer,
@@ -169,3 +224,18 @@ from lib_bejson_AI_Core_translator import (  # noqa: F401
     AI_Translator,
     AITranslator,
 )
+
+# Name_Case Aliases for 3-Library Profile Architecture
+AI_Profiles_Create = ai_profiles_create
+AI_Profiles_Load = ai_profiles_load
+AI_Profiles_Save = ai_profiles_save
+AI_Profiles_Validate = ai_profiles_validate
+AI_Profiles_Resolve_Core = ai_profiles_resolve_core
+AI_Profile_Ext_Attach = ai_profile_ext_attach
+AI_Profile_Ext_Resolve = ai_profile_ext_resolve
+AI_Profile_Ext_Validate = ai_profile_ext_validate
+AI_Profile_Ext_Compile_Instruction = ai_profile_ext_compile_instruction
+AI_Profile_Agents_Attach = ai_profile_agents_attach
+AI_Profile_Agents_Resolve = ai_profile_agents_resolve
+AI_Profile_Agents_Validate = ai_profile_agents_validate
+AI_Profile_Agents_Build_Handoff = ai_profile_agents_build_handoff

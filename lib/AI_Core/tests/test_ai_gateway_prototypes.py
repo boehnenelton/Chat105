@@ -3,7 +3,7 @@ Test Suite:      test_ai_gateway_prototypes.py
 Family:          AI_Core
 Purpose:         Unit & integration tests for BEJSON 105 Multi-AI Gateway prototypes (Gemini REST)
 Version:         1.6.0
-Release_Version: 310
+Release_Version: 311
 Date:            2026-11-14
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:   7d5293df-655c-485a-994b-48b81c497ab7

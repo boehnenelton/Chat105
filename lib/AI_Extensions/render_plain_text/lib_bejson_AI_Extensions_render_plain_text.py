@@ -1,10 +1,9 @@
-# @bejson:mod id=ai_extensions_render_plain_text deps=ai_core_plugin_base
 """
 Library:         lib_bejson_AI_Extensions_render_plain_text.py
 Family:          AI_Extensions
 Module Purpose:  Render-stage plugin: strips Markdown emphasis/heading/fence markers into terminal-friendly plain text (rendered_output, rendered_format=text).
 Version:         1.0.0
-Release_Version: 310
+Release_Version: 311
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

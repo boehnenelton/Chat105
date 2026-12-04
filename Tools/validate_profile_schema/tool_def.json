@@ -1,0 +1,14 @@
+{
+  "name": "validate_profile_schema",
+  "description": "Validate an AI_Profile_v3 BEJSON 105 profile file using AI_Core core_validate, ai_profiles_problems, ai_profile_ext_validate, and ai_profile_agents_validate.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "profile_path": {
+        "type": "string",
+        "description": "Absolute path to the .105.bejson profile file to validate."
+      }
+    },
+    "required": ["profile_path"]
+  }
+}

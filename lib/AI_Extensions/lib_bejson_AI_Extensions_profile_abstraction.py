@@ -1,4 +1,3 @@
-# @bejson:mod id=ai_extensions_profile_abstraction deps=ai_extensions_profile_runtime
 """
 Library:         lib_bejson_AI_Extensions_profile_abstraction.py
 Family:          AI_Extensions
@@ -7,7 +6,7 @@ Module Purpose:  Profile execution abstraction for multi-environment dispatch (c
                  resilient pre-parser output sanitization. Never mutates the 105 profile; parser execution is
                  delegated to the profile runtime (approval-gated). Stdlib only.
 Version:         1.0.0
-Release_Version: 310
+Release_Version: 311
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

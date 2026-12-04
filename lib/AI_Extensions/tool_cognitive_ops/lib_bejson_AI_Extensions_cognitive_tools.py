@@ -1,11 +1,10 @@
-# @bejson:mod id=ai_extensions_cognitive_tools deps=ai_extensions_cognitive_adapter
 """
 Library:         lib_bejson_AI_Extensions_cognitive_tools.py
 Family:          AI_Extensions
 Module Purpose:  Flat /v1beta/interactions cognitive tool declarations and alias-translating handlers
                  with exact F14 parameter-to-column mapping and Format 105 object coercion.
 Version:         1.0.0
-Release_Version: 310
+Release_Version: 311
 Date:            2026-11-30
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

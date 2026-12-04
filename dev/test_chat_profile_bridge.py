@@ -35,9 +35,9 @@ def test_bridge_pre_parser():
     # 1. System instruction should be compiled and non-empty
     assert "system_instruction" in modified_payload
     sys_inst = modified_payload["system_instruction"]
-    assert "=== [JOB CONTRACT: SUPREME PRECEDENCE] ===" in sys_inst
+    assert "Name: Leethaxor69" in sys_inst
     assert "Leethaxor69" in sys_inst
-    assert "=== [INTERNAL AFFECTIVE STATE - STRICTLY INVISIBLE] ===" in sys_inst
+    assert "IMPLICIT CHARACTER DEPTH (INTERNALIZED ONLY):" in sys_inst
 
     # 2. Telemetry should record temper shift
     telemetry = modified_payload.get("_profile_telemetry")

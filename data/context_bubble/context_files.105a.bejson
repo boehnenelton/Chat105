@@ -39,9 +39,17 @@
       "3c2e8e09-9b1a-4d92-b834-335282725593",
       "ccc8c227ad1a",
       "Chunked_Lib_PY_Metrics.104a.bejson.txt",
-      true,
+      false,
       80946,
       "2026-11-28T22:23:06Z"
+    ],
+    [
+      "4c391085-ce4b-48ed-ba08-e57a83a1daa8",
+      "170c941afcec",
+      "embedded_lib_bejson.py",
+      true,
+      200000,
+      "2026-12-04T19:10:34Z"
     ]
   ]
 }

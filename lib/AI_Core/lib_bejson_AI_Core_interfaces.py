@@ -1,11 +1,10 @@
-# @bejson:mod id=ai_core_interfaces deps=ai_core_client_base,ai_core_extension_parser,ai_core_parser_base,ai_core_plugin_base,ai_core_renderer_base,ai_core_tooling_base
 """
 Library:         lib_bejson_AI_Core_interfaces.py
 Family:          AI_Core
 Module Purpose:  Consolidated SPI interfaces and engine lifecycle mixin for AI_Core multi-engine routing.
                  Re-exports all legacy Base* classes as canonical *Interface contracts without breaking subclasses.
 Version:         2.2.0
-Release_Version: 310
+Release_Version: 311
 Date:            2026-11-29
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

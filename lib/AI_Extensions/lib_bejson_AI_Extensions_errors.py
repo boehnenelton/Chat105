@@ -1,10 +1,9 @@
-# @bejson:mod id=ai_extensions_errors
 """
 Library:         lib_bejson_AI_Extensions_errors.py
 Family:          AI_Extensions
 Description:     Canonical error-code registry (760-769) for the AI_Extensions 105 library family.
 Version:         1.0.0
-Release_Version: 310
+Release_Version: 311
 Date:            2026-11-24
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:   6ae47892-0e30-4f29-8eff-be460f8337eb
