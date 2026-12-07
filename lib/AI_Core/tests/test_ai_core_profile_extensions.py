@@ -248,5 +248,53 @@ class ProfileExtensionsTests(unittest.TestCase):
         self.assertEqual(len(rest_wire["safetySettings"]), 1)
         self.assertTrue(rest_wire["generationConfig"]["thinkingConfig"]["includeThoughts"])
 
+    def test_job_type_and_job_instructions_override_precedence(self):
+        # Standard / null job with empty instructions must NOT emit the job override block
+        standard_doc = P.ai_profiles_create(
+            "Standard Bot",
+            "Assistant",
+            "Concise helper.",
+            "You do not write books.",
+            Job_Type="standard",
+            Job_Instructions="",
+        )
+        compiled_standard = E.ai_profile_ext_compile_instruction(standard_doc)
+        self.assertNotIn(E.JOB_OVERRIDE_DIRECTIVE, compiled_standard)
+        self.assertIn("You do not write books.", compiled_standard)
+
+        null_job_doc = P.ai_profiles_create(
+            "Null Job Bot",
+            "Assistant",
+            "Concise helper.",
+            "You do not write books.",
+            Job_Type=None,
+            Job_Instructions=None,
+        )
+        compiled_null = E.ai_profile_ext_compile_instruction(null_job_doc)
+        self.assertNotIn(E.JOB_OVERRIDE_DIRECTIVE, compiled_null)
+
+        # Author job with explicit book-writing instructions MUST appear before and override contradictory instructions
+        author_doc = P.ai_profiles_create(
+            "Book Author",
+            "Writer",
+            "Grumpy engineer.",
+            "You do not write books.",
+            Job_Type="author",
+            Job_Instructions="Write complete technical books and chapters when requested.",
+        )
+        compiled_author = E.ai_profile_ext_compile_instruction(author_doc)
+        self.assertIn(E.JOB_OVERRIDE_DIRECTIVE, compiled_author)
+        self.assertIn("Job Type: author", compiled_author)
+        self.assertIn("Write complete technical books and chapters when requested.", compiled_author)
+        self.assertLess(
+            compiled_author.index(E.JOB_OVERRIDE_DIRECTIVE),
+            compiled_author.index("Name: Book Author"),
+        )
+        self.assertLess(
+            compiled_author.index("Write complete technical books and chapters when requested."),
+            compiled_author.index("You do not write books."),
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

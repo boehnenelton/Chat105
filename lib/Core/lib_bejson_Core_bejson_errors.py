@@ -3,8 +3,8 @@
 Library:        lib_bejson_Core_bejson_errors.py
 Family:         Core
 Description:    Unified error registry for BEJSON ecosystem.
-Version:        2.9.0
-Date:           2026-09-25
+Version:        2.10.0
+Date:           2026-12-06
 Author:         Elton Boehnen
 Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 Format_Creator: Elton Boehnen
@@ -153,7 +153,11 @@ E_RECORD_NOT_FOUND                   = 82  # record_uuid does not resolve to any
 E_UPGRADE_VALIDATION_FAILED          = 83  # bejson_core_upgrade_to_105 built a doc that failed strict-integrity validation
 E_DUPLICATE_FIELD_NAME               = 84  # add_field called with a name already present in Fields
 E_DUPLICATE_FIELD_UUID               = 85  # a generated/supplied field_uuid collides with an existing one
-# 86-89 reserved, unassigned — held for the next 105-era validation failure.
+# 86-89: BEJSON SF (104SF / 105SF Single-File Multi-Entity) & Legacy DB isolation (v2.10.0)
+E_SF_ENTITY_KEY_MISMATCH             = 86  # missing or orphaned Fields_<ENTITY> / Values_<ENTITY> key pair
+E_SF_INVALID_ENTITY_NAME             = 87  # invalid or duplicate entity identifier in Records_Type
+E_SF_DUPLICATE_RECORD_UUID           = 88  # duplicate document-wide record_uuid across SF entities
+E_SF_DEPRECATED_DB_REDIRECT          = 89  # legacy 104db/105db routed to isolated legacy module
 
 # ---------------------------------------------------------------------------
 # Core nesting (130-159)

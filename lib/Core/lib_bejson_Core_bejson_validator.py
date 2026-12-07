@@ -1,10 +1,10 @@
-# @bejson:mod id=bejson_validator deps=bejson_errors
+# @bejson:mod id=bejson_validator deps=bejson_errors,sf_validator
 """
 Library:        lib_bejson_Core_bejson_validator.py
 Family:         Core
 Description:    Structural integrity checker for positional values and mandatory keys.
-Version:        3.4.0
-Date:           2026-10-26
+Version:        3.5.0
+Date:           2026-12-06
 Author:         Elton Boehnen
 Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 Format_Creator: Elton Boehnen
@@ -86,8 +86,8 @@ except ImportError as e:
     raise SystemExit(1)
 
 VALID_VERSIONS = {
-    "104", "104a", "104db",
-    "105", "105a", "105db",  # Integrity Era (Format105_Master_Plan_Rev2)
+    "104", "104a", "104db", "104SF",
+    "105", "105a", "105db", "105SF",  # Integrity Era + SF Single-File Multi-Entity
 }
 VALID_FIELD_TYPES = {"string", "integer", "number", "boolean", "array", "object"}
 MANDATORY_KEYS = ("Format", "Format_Version", "Format_Creator", "Records_Type", "Fields", "Values")
@@ -376,6 +376,17 @@ def validate_bejson(input_data: Union[str, dict], is_file: bool = False) -> Vali
     res = ValidationResult()
     try:
         doc = bejson_validator_check_json_syntax(input_data, res, is_file=is_file)
+        if isinstance(doc, dict) and doc.get("Format_Version") in ("104SF", "105SF"):
+            from lib_bejson_Core_sf_validator import validate_sf_document
+            persisted = is_file or not isinstance(input_data, dict)
+            sf_res = validate_sf_document(doc, persisted=persisted, strict_fk=True)
+            for err in sf_res.errors:
+                res.add_error(f"[{err.code}] {err.message}")
+            return res
+        if isinstance(doc, dict) and doc.get("Format_Version") in ("104db", "105db"):
+            from lib_bejson_Core_legacy_104db_validator import db_validator_validate_into_result
+            persisted = is_file or not isinstance(input_data, dict)
+            return db_validator_validate_into_result(doc, res, persisted=persisted)
         version = bejson_validator_check_mandatory_keys(doc)
         persisted = is_file or not isinstance(input_data, dict)
         bejson_validator_check_custom_headers(doc, version, persisted)

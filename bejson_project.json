@@ -3,13 +3,13 @@
   "Format_Version": "104a",
   "Format_Creator": "Elton Boehnen",
   "Project_Name": "Chat105",
-  "Project_Version": "2.0.2",
-  "Package_Version": "110",
+  "Project_Version": "2.0.3",
+  "Package_Version": 113,
   "Project_GUID": "GUID_PLACEHOLDER",
   "Type": "project",
   "Status": "Active",
   "Date_Created": "2026-11-18",
-  "Project_Description": "Chat105 — BEJSON 105 Profile Chat and AI interface utilizing Core, AI_Core, and AI_Extensions.",
+  "Project_Description": "Chat105 \u2014 BEJSON 105 Profile Chat and AI interface utilizing Core, AI_Core, and AI_Extensions.",
   "Schema_Version": "1.0.0",
   "Records_Type": [
     "RootPackage"
@@ -70,7 +70,7 @@
       "2.0.0 / PKG108: Clean breaking cutover to AI_Profile_v3 in Chat105 testing grounds. Implemented lib_bejson_AI_Core_profiles.py v3.0.0, lib_bejson_AI_Core_profile_extensions.py v1.0.0, and lib_bejson_AI_Core_profiles_agents.py v1.0.0; updated AI_Core/__init__.py, translator, AI_Extensions profile_compiler, chat_profile_bridge, app.py, and all 6 Chat105 .105.bejson profiles. Verified 0 family validator violations (AI_Core 38 files, AI_Extensions 15 files), 115 AI_Core tests, 29 AI_Extensions tests, bridge tests, and 3/3 mutation kills."
     ],
     [
-      "Hostile audit remediation pass: atomic non-clobbering attach, Core validator hooks, Plan §4.1.B and §6 completion, legacy caller cleanup, all 8 profiles upgraded to AI_Profile_v3, freeze manifest refreshed, and dev/change-log.md synced.",
+      "Hostile audit remediation pass: atomic non-clobbering attach, Core validator hooks, Plan \u00a74.1.B and \u00a76 completion, legacy caller cleanup, all 8 profiles upgraded to AI_Profile_v3, freeze manifest refreshed, and dev/change-log.md synced.",
       "2026-12-04",
       "2.0.1 / PKG109: Remediated all 5 hostile audit defect groups across lib/AI_Core, app.py, chat_profile_bridge.py, seed_profiles.py, generator_tool.py, test_app_endpoints.py, and all 8 profiles in profiles/. Added regression tests and refreshed ai_core_freeze_manifest.105a.bejson."
     ],
@@ -78,8 +78,13 @@
       "Red-team lockdown pass: deterministic cold-import validation, Core numeric bounds, Safety_Settings schema check, full runtime wiring of ext_tools/ext_safety/ext_interactions/include_generation_config/ai_profiles_resolve_core, index.html v3 form parity, and full regression tests.",
       "2026-12-04",
       "2.0.2 / PKG110: Closed all 5 adversarial red-team findings across lib/AI_Core, app.py, chat_profile_bridge.py, templates/index.html, and unit test suites; refreshed freeze manifest and synced dev/change-log.md."
+    ],
+    [
+      "Added AI_Core physical BEJSON 105a session logger (history/<profile>/<session>/<yy-mm-dd>_.bejson and global history/<session>/<yy-mm-dd>_.bejson), SessionLogExtensionParser post-dispatch hook, conditional debug_log field, /api/session/config toggle, History scope/session viewer, and localStorage client persistence across reloads.",
+      "2026-12-05",
+      "2.0.3 / PKG111: Created lib/AI_Core/lib_bejson_AI_Core_session_logger.py backed by Core O(1) Field Map Cache, bejson_core_load_file, bejson_core_add_record_105, ResilientPIDLock, and atomic writes; refactored lib/chat_session_logger.py as thin facade; updated app.py, templates/index.html, .gitignore, dev/test_chat_session_logger.py, and dev/test_playwright_e2e.py; all unit, hardening, and Playwright E2E tests passed."
     ]
   ],
-  "Versioned_UUID": "27799a8a-b3ec-42d3-b24c-bc60d329722b",
-  "Project_Modified_Date": "2026-12-04"
+  "Versioned_UUID": "98428b86-ac10-4887-9fcf-61d054f8d397",
+  "Project_Modified_Date": "2026-12-05"
 }

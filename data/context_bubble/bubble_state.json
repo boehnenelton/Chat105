@@ -1,11 +1,11 @@
 {
-  "turn": 52,
-  "turns_since_rebuild": 0,
-  "rebuild_count": 19,
-  "package_version": "24",
+  "turn": 59,
+  "turns_since_rebuild": 6,
+  "rebuild_count": 20,
+  "package_version": "25",
   "stable": {
     "persistent_policy": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "profile": "88b3abbbe5892662bc5f89b551cf086dcf4ea655b05d4ee12d1886981786d94e",
+    "profile": "bcef90b96dcd3e10b445db9dbe8e86463b928c001feb82b3f5164aa64089219b",
     "attachments": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "context": "b22e2e3af0c72eb46751eb71c4585b855b181d3ff8807c91778fc0285c8694ed",
     "url_context": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"

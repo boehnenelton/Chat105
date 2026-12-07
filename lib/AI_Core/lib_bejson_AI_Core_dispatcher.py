@@ -3,14 +3,15 @@ Library:         lib_bejson_AI_Core_dispatcher.py
 Family:          AI_Core
 Module Purpose:  Tier 1 Master Ingress & Universal Router for the Multi-AI Provider Gateway
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 1: Abstraction Layers)
-Version:         2.1.0
+Version:         2.2.0
 Release_Version: 311
-Date:            2026-11-17
+Date:            2026-12-05
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   b1db7ab7-9c4a-4532-a126-3876e8283f03
+RELATIONAL_ID:   60be5ba7-3226-40ce-b30b-78807b18b89b
 
 Changelog:
+  2.2.0 (2026-12-05) -- Added `paid_only`, `required_flags`, and `excluded_flags` key-selection/rotation parameters across dispatch and tool loops.
   2.1.0 (2026-11-17) -- Release 301: per-call tool_loop_enabled switch (False skips tooling injection and the internal tool loop, so a caller that executes tools itself never has AI_Core run them).
   2.0.0 (2026-11-17) -- AI family renamed to AI_Core (was lib_bejson_ai_*). BEJSON read/write now via Core bridge where applicable.
 """
@@ -52,7 +53,7 @@ from lib_bejson_AI_Core_translator import AITranslator  # noqa: E402
 
 _LOGGER_INSTANCE = logging.getLogger("lib_bejson_AI_Core_dispatcher")
 
-VERSION = "2.1.0"
+VERSION = "2.2.0"
 
 
 class AIDispatcher:
@@ -170,6 +171,9 @@ class AIDispatcher:
         vault_custom_file_path: Optional[Path] = None,
         explicit_api_keys_list: Optional[List[str]] = None,
         maximum_key_rotation_retries: int = 2,
+        required_flags: Optional[List[str]] = None,
+        excluded_flags: Optional[List[str]] = None,
+        paid_only: bool = False,
     ) -> Dict[str, Any]:
         """Execute client call with automated JIT key injection, 429/401/403 rotation, and Interactions 400/503 recovery."""
         key_rotation_attempt_counter = 0
@@ -183,6 +187,9 @@ class AIDispatcher:
                 target_provider_identifier_name,
                 vault_path=vault_custom_file_path,
                 explicit_keys=explicit_api_keys_list,
+                required_flags=required_flags,
+                excluded_flags=excluded_flags,
+                paid_only=paid_only,
             )
             try:
                 raw_provider_response_dict = client_driver_instance.execute_call(
@@ -272,6 +279,9 @@ class AIDispatcher:
         output_sink: Optional[Any] = None,
         max_key_retries: int = 2,
         tool_loop_enabled: bool = True,
+        required_flags: Optional[List[str]] = None,
+        excluded_flags: Optional[List[str]] = None,
+        paid_only: bool = False,
         **extra_keyword_arguments: Any,
     ) -> Dict[str, Any]:
         """
@@ -329,6 +339,27 @@ class AIDispatcher:
             if "maximum_key_rotation_retries" not in extra_keyword_arguments
             else int(extra_keyword_arguments["maximum_key_rotation_retries"])
         )
+        resolved_required_flags = (
+            required_flags
+            if required_flags is not None
+            else (
+                extra_keyword_arguments.get("required_flags")
+                or normalized_request_payload.get("required_flags")
+            )
+        )
+        resolved_excluded_flags = (
+            excluded_flags
+            if excluded_flags is not None
+            else (
+                extra_keyword_arguments.get("excluded_flags")
+                or normalized_request_payload.get("excluded_flags")
+            )
+        )
+        resolved_paid_only_flag = bool(
+            paid_only
+            or extra_keyword_arguments.get("paid_only", False)
+            or normalized_request_payload.get("paid_only", False)
+        )
 
         # Tier 2 Inbound Gate (AIPreprocessor + Modular Pre-Parsers + Extension Pre-Parsers)
         preprocessed_request_payload = self.preprocessor.process(normalized_request_payload)
@@ -361,6 +392,9 @@ class AIDispatcher:
             vault_custom_file_path=resolved_vault_file_path,
             explicit_api_keys_list=resolved_explicit_keys,
             maximum_key_rotation_retries=resolved_maximum_key_retries,
+            required_flags=resolved_required_flags,
+            excluded_flags=resolved_excluded_flags,
+            paid_only=resolved_paid_only_flag,
         )
 
         # Tier 1 Initial Inbound Translation
@@ -423,6 +457,9 @@ class AIDispatcher:
                     vault_custom_file_path=resolved_vault_file_path,
                     explicit_api_keys_list=resolved_explicit_keys,
                     maximum_key_rotation_retries=resolved_maximum_key_retries,
+                    required_flags=resolved_required_flags,
+                    excluded_flags=resolved_excluded_flags,
+                    paid_only=resolved_paid_only_flag,
                 )
 
                 normalized_response_envelope = self.translator.from_provider_response(
@@ -479,6 +516,9 @@ class AIDispatcher:
         output_sink: Optional[Any] = None,
         max_key_retries: int = 2,
         tool_loop_enabled: bool = True,
+        required_flags: Optional[List[str]] = None,
+        excluded_flags: Optional[List[str]] = None,
+        paid_only: bool = False,
         **extra_keyword_arguments: Any,
     ) -> Dict[str, Any]:
         """Asynchronous non-blocking wrapper around dispatch()."""
@@ -496,6 +536,9 @@ class AIDispatcher:
             output_sink=output_sink,
             max_key_retries=max_key_retries,
             tool_loop_enabled=tool_loop_enabled,
+            required_flags=required_flags,
+            excluded_flags=excluded_flags,
+            paid_only=paid_only,
             **extra_keyword_arguments,
         )
 
@@ -586,6 +629,9 @@ def AI_Dispatch(
     stdout_routing: bool = False,
     output_sink: Optional[Any] = None,
     max_key_retries: int = 2,
+    required_flags: Optional[List[str]] = None,
+    excluded_flags: Optional[List[str]] = None,
+    paid_only: bool = False,
 ) -> Dict[str, Any]:
     """Top-level Name_Case dispatch entrypoint."""
     global _DEFAULT_DISPATCHER_SINGLETON
@@ -601,6 +647,9 @@ def AI_Dispatch(
         stdout_routing_flag=stdout_routing,
         stdout_destination_sink=output_sink,
         maximum_key_rotation_retries=max_key_retries,
+        required_flags=required_flags,
+        excluded_flags=excluded_flags,
+        paid_only=paid_only,
     )
 
 
@@ -614,6 +663,9 @@ async def AI_Dispatch_Async(
     stdout_routing: bool = False,
     output_sink: Optional[Any] = None,
     max_key_retries: int = 2,
+    required_flags: Optional[List[str]] = None,
+    excluded_flags: Optional[List[str]] = None,
+    paid_only: bool = False,
 ) -> Dict[str, Any]:
     """Top-level Name_Case asynchronous dispatch entrypoint."""
     global _DEFAULT_DISPATCHER_SINGLETON
@@ -629,6 +681,9 @@ async def AI_Dispatch_Async(
         stdout_routing_flag=stdout_routing,
         stdout_destination_sink=output_sink,
         maximum_key_rotation_retries=max_key_retries,
+        required_flags=required_flags,
+        excluded_flags=excluded_flags,
+        paid_only=paid_only,
     )
 
 

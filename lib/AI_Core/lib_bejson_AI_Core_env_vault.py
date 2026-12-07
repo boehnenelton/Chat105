@@ -3,14 +3,15 @@ Library:         lib_bejson_AI_Core_env_vault.py
 Family:          AI_Core
 Module Purpose:  Tier 3 Configurable Path & Vault Resolver (definitions.json/.py + secureenv_file.json)
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 3: Service Callers & Security)
-Version:         2.0.1
+Version:         2.1.0
 Release_Version: 311
-Date:            2026-11-19
+Date:            2026-12-05
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   5427cbf2-27ee-470c-a2f7-95bb45ccdc14
+RELATIONAL_ID:   f05630a6-367c-438e-8d6d-1819335af76f
 
 Changelog:
+  2.1.0 (2026-12-05) -- Added `flags` column parsing for BEJSON 104a/105a stores (`paid`/`free` key tier support).
   2.0.1 (2026-11-19) -- Adopted Nov-18 fallback env roots (EXTERNAL_STORAGE, ~/storage/shared/.env) in definitions/secureenv lookup.
   2.0.0 (2026-11-17) -- AI family renamed to AI_Core (was lib_bejson_ai_*). BEJSON read/write now via Core bridge where applicable.
 """
@@ -35,7 +36,7 @@ from lib_bejson_AI_Core_errors import (  # noqa: E402
     ERR_AI_VAULT_PARSE_FAILED,
 )
 
-VERSION = "2.0.1"
+VERSION = "2.1.0"
 _LOGGER_INSTANCE = logging.getLogger("lib_bejson_AI_Core_env_vault")
 
 _ENV_KEY_RE = re.compile(r"^[A-Z][A-Z0-9_]*$")
@@ -72,16 +73,35 @@ def _canonical_secureenv_json() -> Path:
     return _canonical_env_root() / "secure" / "secureenv_file.json"
 
 
-def _extract_bejson_104a_env(parsed_bejson_manifest_document: Dict[str, Any]) -> Dict[str, Any]:
+def _normalize_flag_tokens(raw_flags_value: Any) -> List[str]:
+    if isinstance(raw_flags_value, list):
+        candidate_tokens = [str(flag_entry).strip().lower() for flag_entry in raw_flags_value if str(flag_entry).strip()]
+    elif isinstance(raw_flags_value, str):
+        candidate_tokens = [flag_part.strip().lower() for flag_part in raw_flags_value.split(",") if flag_part.strip()]
+    else:
+        candidate_tokens = []
+    seen_tokens = set()
+    normalized_tokens: List[str] = []
+    for flag_token_str in candidate_tokens:
+        if flag_token_str not in seen_tokens:
+            seen_tokens.add(flag_token_str)
+            normalized_tokens.append(flag_token_str)
+    return normalized_tokens
+
+
+def _extract_bejson_104a_env_with_flags(
+    parsed_bejson_manifest_document: Dict[str, Any],
+) -> Tuple[Dict[str, Any], Dict[str, List[str]]]:
     """
-    Extract `{var_name: var_value}` from BEJSON 104a/105a tabular stores
-    such as `definitions.json` (UserPaths) and `secureenv_file.json` (GlobalEnv).
+    Extract `({var_name: var_value}, {var_name: [flags...]})` from BEJSON 104a/105a
+    tabular stores such as `definitions.json` and `secureenv_file.json`.
     """
     bejson_table_field_names_list = [
         field_spec_dict.get("name") if isinstance(field_spec_dict, dict) else str(field_spec_dict)
         for field_spec_dict in parsed_bejson_manifest_document.get("Fields", [])
     ]
     extracted_environment_variables_map: Dict[str, Any] = {}
+    extracted_variable_flags_map: Dict[str, List[str]] = {}
     for entity_table_record_row in parsed_bejson_manifest_document.get("Values", []):
         if not isinstance(entity_table_record_row, list):
             continue
@@ -98,8 +118,15 @@ def _extract_bejson_104a_env(parsed_bejson_manifest_document: Dict[str, Any]) ->
             else entity_record_field_map.get("key_value", entity_record_field_map.get("value", entity_record_field_map.get("secret")))
         )
         if environment_variable_key_name and environment_variable_secret_value is not None and environment_variable_secret_value != "":
-            extracted_environment_variables_map[str(environment_variable_key_name)] = environment_variable_secret_value
-    return extracted_environment_variables_map
+            key_name_str = str(environment_variable_key_name)
+            extracted_environment_variables_map[key_name_str] = environment_variable_secret_value
+            extracted_variable_flags_map[key_name_str] = _normalize_flag_tokens(entity_record_field_map.get("flags"))
+    return extracted_environment_variables_map, extracted_variable_flags_map
+
+
+def _extract_bejson_104a_env(parsed_bejson_manifest_document: Dict[str, Any]) -> Dict[str, Any]:
+    extracted_values_map, _ = _extract_bejson_104a_env_with_flags(parsed_bejson_manifest_document)
+    return extracted_values_map
 
 
 def _safe_parse_python_definitions(raw_python_source_str: str, path: Path) -> Dict[str, Any]:
@@ -128,9 +155,10 @@ def _safe_parse_python_definitions(raw_python_source_str: str, path: Path) -> Di
     return parsed_definitions_map
 
 
-def _safe_parse_env_file(path: Path) -> Dict[str, Any]:
+def _safe_parse_env_file_with_flags(path: Path) -> Tuple[Dict[str, Any], Dict[str, List[str]]]:
     """
-    Safely parse `.json`, `.bejson`, `.py`, or `.env` files as pure data.
+    Safely parse `.json`, `.bejson`, `.py`, or `.env` files as pure data,
+    returning `(values_map, flags_map)`.
     """
     try:
         raw_file_content_str = path.read_text(encoding="utf-8")
@@ -145,12 +173,12 @@ def _safe_parse_env_file(path: Path) -> Dict[str, Any]:
             raise AIException(ERR_AI_VAULT_PARSE_FAILED, f"Invalid JSON in {path}: {exc}") from exc
         if isinstance(vault_json_payload, dict):
             if "Fields" in vault_json_payload and "Values" in vault_json_payload and isinstance(vault_json_payload["Values"], list):
-                return _extract_bejson_104a_env(vault_json_payload)
-            return {str(payload_entry_key): payload_entry_value for payload_entry_key, payload_entry_value in vault_json_payload.items()}
+                return _extract_bejson_104a_env_with_flags(vault_json_payload)
+            return {str(payload_entry_key): payload_entry_value for payload_entry_key, payload_entry_value in vault_json_payload.items()}, {}
         raise AIException(ERR_AI_VAULT_PARSE_FAILED, f"Unsupported JSON root in {path}")
 
     if suffix == ".py":
-        return _safe_parse_python_definitions(raw_file_content_str, path)
+        return _safe_parse_python_definitions(raw_file_content_str, path), {}
 
     parsed_env_file_entries_map: Dict[str, Any] = {}
     for line_number_index, line_content_str in enumerate(raw_file_content_str.splitlines(), start=1):
@@ -173,13 +201,18 @@ def _safe_parse_env_file(path: Path) -> Dict[str, Any]:
                 parsed_env_file_entries_map[environment_variable_key_identifier] = raw_value_token_str[1:-1]
         else:
             parsed_env_file_entries_map[environment_variable_key_identifier] = raw_value_token_str
-    return parsed_env_file_entries_map
+    return parsed_env_file_entries_map, {}
+
+
+def _safe_parse_env_file(path: Path) -> Dict[str, Any]:
+    parsed_values_map, _ = _safe_parse_env_file_with_flags(path)
+    return parsed_values_map
 
 
 class AIEnvVault:
     """
     Resolves configurable `definitions` (non-sensitive paths) and `secureenv_file`
-    (API secrets) with $SCRIPT_PATH-relative and canonical Android/Termux fallbacks.
+    (API secrets + per-key flags) with $SCRIPT_PATH-relative and canonical Android/Termux fallbacks.
     """
 
     def __init__(
@@ -193,6 +226,7 @@ class AIEnvVault:
         self.secureenv_path: Optional[Path] = Path(secureenv_path).resolve() if secureenv_path else None
         self._definitions_cache: Dict[str, Any] = {}
         self._secrets_cache: Dict[str, Any] = {}
+        self._flags_cache: Dict[str, List[str]] = {}
         self._loaded_sources: List[str] = []
 
     def get_definitions_search_paths(self) -> List[Path]:
@@ -244,7 +278,7 @@ class AIEnvVault:
     ) -> Dict[str, Any]:
         """
         Load definitions first (to resolve `SECUREENV_FILE` if configured),
-        then load secure credentials from `secureenv_file.json` or explicit `vault_path`.
+        then load secure credentials + flags from `secureenv_file.json` or explicit `vault_path`.
         """
         if definitions_path is not None:
             self.definitions_path = Path(definitions_path).resolve()
@@ -259,29 +293,36 @@ class AIEnvVault:
             return merged
 
         self._loaded_sources = []
-        if force_reload:
+        if force_reload or vault_path is not None:
             self._definitions_cache.clear()
             self._secrets_cache.clear()
+            self._flags_cache.clear()
 
         if vault_path is not None:
             target = Path(vault_path).resolve()
             if not target.exists():
                 raise AIException(ERR_AI_VAULT_NOT_FOUND, f"Vault file does not exist: {target}")
-            self._secrets_cache.update(_safe_parse_env_file(target))
+            parsed_values_map, parsed_flags_map = _safe_parse_env_file_with_flags(target)
+            self._secrets_cache.update(parsed_values_map)
+            self._flags_cache.update(parsed_flags_map)
             self._loaded_sources.append(str(target))
             return dict(self._secrets_cache)
 
         # Step 1: Load definitions (non-sensitive paths, including SECUREENV_FILE pointer)
         for candidate in self.get_definitions_search_paths():
             if candidate.is_file():
-                self._definitions_cache.update(_safe_parse_env_file(candidate))
+                parsed_defs_map, parsed_def_flags = _safe_parse_env_file_with_flags(candidate)
+                self._definitions_cache.update(parsed_defs_map)
+                self._flags_cache.update(parsed_def_flags)
                 self._loaded_sources.append(str(candidate))
                 break
 
-        # Step 2: Load secureenv_file (API keys & secrets)
+        # Step 2: Load secureenv_file (API keys & secrets + flags)
         for candidate in self.get_secureenv_search_paths():
             if candidate.is_file():
-                self._secrets_cache.update(_safe_parse_env_file(candidate))
+                parsed_secrets_map, parsed_secret_flags = _safe_parse_env_file_with_flags(candidate)
+                self._secrets_cache.update(parsed_secrets_map)
+                self._flags_cache.update(parsed_secret_flags)
                 self._loaded_sources.append(str(candidate))
                 break
 
@@ -301,6 +342,50 @@ class AIEnvVault:
                 if env_variable_name_token not in merged_environment_secrets_dictionary and env_variable_value_token:
                     merged_environment_secrets_dictionary[env_variable_name_token] = env_variable_value_token
         return merged_environment_secrets_dictionary
+
+    def get_key_flags(
+        self,
+        key: str,
+        vault_path: Optional[Path] = None,
+    ) -> List[str]:
+        """Return normalized lowercase flags list for `key` from loaded vault."""
+        if not self._secrets_cache or vault_path is not None:
+            self.load_vault(vault_path=vault_path)
+        return list(self._flags_cache.get(key, []))
+
+    def get_all_secrets_with_flags(
+        self,
+        vault_path: Optional[Path] = None,
+        allow_process_env: bool = True,
+    ) -> Tuple[Dict[str, Any], Dict[str, List[str]]]:
+        """Return `(secrets_dict, {var_name: [flags...]})`."""
+        merged_secrets = self.get_all_secrets(vault_path=vault_path, allow_process_env=allow_process_env)
+        flags_snapshot = {var_name: list(flag_list) for var_name, flag_list in self._flags_cache.items()}
+        return merged_secrets, flags_snapshot
+
+    def get_secrets_by_flags(
+        self,
+        required_flags: Optional[List[str]] = None,
+        excluded_flags: Optional[List[str]] = None,
+        vault_path: Optional[Path] = None,
+        allow_process_env: bool = True,
+    ) -> Dict[str, Any]:
+        """Return secrets whose flags contain all `required_flags` and none of `excluded_flags`."""
+        merged_secrets, flags_snapshot = self.get_all_secrets_with_flags(
+            vault_path=vault_path,
+            allow_process_env=allow_process_env,
+        )
+        required_set = set(_normalize_flag_tokens(required_flags or []))
+        excluded_set = set(_normalize_flag_tokens(excluded_flags or []))
+        filtered_secrets: Dict[str, Any] = {}
+        for var_name, var_value in merged_secrets.items():
+            var_flags_set = set(flags_snapshot.get(var_name, []))
+            if required_set and not required_set.issubset(var_flags_set):
+                continue
+            if excluded_set and not excluded_set.isdisjoint(var_flags_set):
+                continue
+            filtered_secrets[var_name] = var_value
+        return filtered_secrets
 
     def get_path(self, name: str) -> Optional[str]:
         """Retrieve a path/definition variable from loaded definitions."""

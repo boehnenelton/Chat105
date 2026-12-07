@@ -1,4 +1,4 @@
-# @bejson:mod id=bejson_upgrade deps=bejson_core,bejson_errors,bejson_validator
+# @bejson:mod id=bejson_upgrade deps=bejson_core,bejson_errors,bejson_validator,legacy_104db_validator,sf_validator
 """
 Library:        lib_bejson_Core_bejson_upgrade.py
 Family:         Core
@@ -8,8 +8,8 @@ Description:    Canonical 104/104a/104db -> 105/105a/105db migration utility
                  once. Never mutates the source file directly: the new
                  105-series document is built entirely in memory, validated,
                  backed up, and only then atomically swapped into place.
-Version:        1.1.0
-Date:           2026-08-15
+Version:        1.2.0
+Date:           2026-12-06
 Author:         Elton Boehnen
 Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 Format_Creator: Elton Boehnen
@@ -166,4 +166,146 @@ def bejson_core_upgrade_dry_run(doc_data: dict, source_path: str) -> dict:
         "errors": errors,
         "source_path": source_path,
         "target_version": target_version,
+    }
+
+
+# ---------------------------------------------------------------------------
+# 104db / 105db / 104SF -> 105SF Upgrade Paths (v1.2.0)
+# ---------------------------------------------------------------------------
+
+def _build_105sf_from_source(doc_data: dict) -> dict:
+    """Convert a validated 104db, 105db, or 104SF document into a dense 105SF document in memory."""
+    from lib_bejson_Core_sf_validator import validate_sf_document
+    from lib_bejson_Core_legacy_104db_validator import validate_db_document
+
+    src_version = doc_data.get("Format_Version")
+    if src_version not in ("104db", "105db", "104SF"):
+        raise BEJSONUpgradeError(
+            f"E_FORMAT_UNSUPPORTED: upgrade_to_105sf takes 104db, 105db, or 104SF, got {src_version!r}",
+            code=E_FORMAT_UNSUPPORTED,
+        )
+
+    if src_version == "104SF":
+        src_res = validate_sf_document(doc_data)
+        if not src_res.valid:
+            raise BEJSONUpgradeError(
+                f"E_UPGRADE_VALIDATION_FAILED: source 104SF invalid: {src_res.errors}",
+                code=E_UPGRADE_VALIDATION_FAILED,
+            )
+        new_doc: dict = {
+            "Format": "BEJSON",
+            "Format_Version": "105SF",
+            "Format_Creator": "Elton Boehnen",
+            "Records_Type": list(doc_data["Records_Type"]),
+        }
+        for ent in doc_data["Records_Type"]:
+            new_doc[f"Fields_{ent}"] = [
+                {**f, "field_uuid": str(_uuid.uuid4())} for f in doc_data[f"Fields_{ent}"]
+            ]
+            new_doc[f"Values_{ent}"] = [
+                [str(_uuid.uuid4())] + list(row) for row in doc_data[f"Values_{ent}"]
+            ]
+        return new_doc
+
+    # 104db or 105db -> 105SF (strips Record_Type_Parent and all sparse null-padding)
+    leg_res = validate_db_document(doc_data)
+    if not leg_res.valid:
+        raise BEJSONUpgradeError(
+            f"E_UPGRADE_VALIDATION_FAILED: source {src_version} invalid: {leg_res.errors}",
+            code=E_UPGRADE_VALIDATION_FAILED,
+        )
+
+    is_105db = src_version == "105db"
+    entities = list(doc_data["Records_Type"])
+    raw_fields = doc_data["Fields"]
+
+    # Map each entity -> list of (source_row_col_idx, new_field_dict)
+    entity_col_plan: dict = {ent: [] for ent in entities}
+    for f_idx, f_def in enumerate(raw_fields):
+        if f_idx == 0 and f_def.get("name") == "Record_Type_Parent":
+            continue
+        owner = f_def.get("Record_Type_Parent")
+        if owner not in entity_col_plan:
+            continue
+        new_f = {k: v for k, v in f_def.items() if k != "Record_Type_Parent"}
+        if not is_105db or not new_f.get("field_uuid"):
+            new_f["field_uuid"] = str(_uuid.uuid4())
+        src_row_col = (f_idx + 1) if is_105db else f_idx
+        entity_col_plan[owner].append((src_row_col, new_f))
+
+    new_doc = {
+        "Format": "BEJSON",
+        "Format_Version": "105SF",
+        "Format_Creator": "Elton Boehnen",
+        "Records_Type": entities,
+    }
+    for ent in entities:
+        new_doc[f"Fields_{ent}"] = [f_spec for _, f_spec in entity_col_plan[ent]]
+        new_doc[f"Values_{ent}"] = []
+
+    for row in doc_data.get("Values", []):
+        if not row:
+            continue
+        ent = row[0]
+        rec_uuid = row[1] if is_105db else str(_uuid.uuid4())
+        dense_row = [rec_uuid] + [row[src_col] for src_col, _ in entity_col_plan[ent]]
+        new_doc[f"Values_{ent}"].append(dense_row)
+
+    return new_doc
+
+
+def bejson_core_upgrade_to_105sf(doc_data: dict, source_path: str = None) -> dict:
+    """
+    Upgrades a 104db, 105db, or 104SF document to BEJSON 105SF in memory, validates
+    it with validate_sf_document(), and (when source_path is provided) backs up the
+    original to Backups/<filename>.legacy.bak before atomically swapping into place.
+    """
+    from lib_bejson_Core_sf_validator import validate_sf_document
+
+    new_doc = _build_105sf_from_source(doc_data)
+    res = validate_sf_document(new_doc)
+    if not res.valid:
+        raise BEJSONUpgradeError(
+            f"E_UPGRADE_VALIDATION_FAILED: built 105SF failed validation: {res.errors}",
+            code=E_UPGRADE_VALIDATION_FAILED,
+        )
+
+    if source_path is not None:
+        backups_dir = os.path.join(os.path.dirname(source_path) or ".", "Backups")
+        os.makedirs(backups_dir, exist_ok=True)
+        backup_path = os.path.join(backups_dir, os.path.basename(source_path) + ".legacy.bak")
+        shutil.copy2(source_path, backup_path)
+
+        tmp_fd, tmp_path = tempfile.mkstemp(dir=os.path.dirname(source_path) or ".", suffix=".105sftmp")
+        try:
+            with os.fdopen(tmp_fd, "w", encoding="utf-8") as f:
+                json.dump(new_doc, f, indent=2, ensure_ascii=False)
+                f.write("\n")
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tmp_path, source_path)
+        except Exception:
+            if os.path.exists(tmp_path):
+                os.unlink(tmp_path)
+            raise
+
+    from lib_bejson_Core_sf_core import sf_core_get_field_map
+    sf_core_get_field_map(new_doc)  # born warm
+    return new_doc
+
+
+def bejson_core_upgrade_to_105sf_dry_run(doc_data: dict, source_path: str = "") -> dict:
+    """Dry-run 104db / 105db / 104SF -> 105SF conversion without touching disk."""
+    from lib_bejson_Core_sf_validator import validate_sf_document
+
+    new_doc = _build_105sf_from_source(doc_data)
+    res = validate_sf_document(new_doc)
+    return {
+        "entity_count": len(new_doc["Records_Type"]),
+        "field_counts": {ent: len(new_doc[f"Fields_{ent}"]) for ent in new_doc["Records_Type"]},
+        "record_counts": {ent: len(new_doc[f"Values_{ent}"]) for ent in new_doc["Records_Type"]},
+        "validation_pass": res.valid,
+        "errors": [f"[{e.code}] {e.message}" for e in res.errors],
+        "source_path": source_path,
+        "target_version": "105SF",
     }

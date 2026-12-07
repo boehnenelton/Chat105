@@ -109,14 +109,18 @@ class CoreProfileV3Tests(unittest.TestCase):
             Max_Response_Tokens=None,
             Thinking_Level=None,
             Model_Id=None,
+            Job_Type=None,
+            Job_Instructions=None,
         )
         self.assertTrue(P.ai_profiles_validate(doc))
         self.assertEqual(doc["Records_Type"], ["AI_Profile_v3"])
-        self.assertEqual(len(doc["Fields"]), 17)
+        self.assertEqual(len(doc["Fields"]), 19)
 
         raw = P.ai_profiles_row(doc)
         self.assertIsNone(raw["Top_P"])
         self.assertIsNone(raw["Top_K"])
+        self.assertIsNone(raw["Job_Type"])
+        self.assertIsNone(raw["Job_Instructions"])
 
         resolved = P.ai_profiles_resolve_core(doc)
         self.assertEqual(resolved["Top_P"], 0.95)
@@ -125,6 +129,8 @@ class CoreProfileV3Tests(unittest.TestCase):
         self.assertEqual(resolved["Max_Response_Tokens"], 42000)
         self.assertEqual(resolved["Thinking_Level"], "MEDIUM")
         self.assertEqual(resolved["Model_Id"], DEFAULT_TEXT_MODEL)
+        self.assertEqual(resolved["Job_Type"], "standard")
+        self.assertEqual(resolved["Job_Instructions"], "")
 
     def test_permissive_validator_ignores_extra_fields(self):
         doc = P.ai_profiles_create("Flex", "Arch", "persona", "instr")

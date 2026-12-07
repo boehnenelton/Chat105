@@ -175,6 +175,16 @@
       "name": "Handoff_Schema",
       "type": "string",
       "field_uuid": "276d8510-4cdd-4c73-8ff2-abc550492a4b"
+    },
+    {
+      "name": "Job_Type",
+      "type": "string",
+      "field_uuid": "b35acba3-baa9-42d0-8778-cadc60e26b3e"
+    },
+    {
+      "name": "Job_Instructions",
+      "type": "string",
+      "field_uuid": "0a58a084-4148-4fbf-8805-0c3ff08f72e8"
     }
   ],
   "Values": [
@@ -226,7 +236,9 @@
       ],
       2,
       8,
-      "BEJSON_Audit_Finding_105"
+      "BEJSON_Audit_Finding_105",
+      "standard",
+      ""
     ]
   ]
 }

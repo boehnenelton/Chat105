@@ -218,6 +218,61 @@ class TestAIGatewayPrototypes(unittest.TestCase):
             self.assertNotIn("AIzaSyKeyOne1111111111", persisted)
             self.assertIn("AIza...1111", persisted)
 
+    def test_paid_only_dispatcher_skips_free_keys_and_rotates_paid_only(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            vault_path = tmp / "secureenv_file.json"
+            state_path = tmp / "rotator_state.105a.bejson"
+            vault_path.write_text(
+                json.dumps(
+                    {
+                        "Format": "BEJSON",
+                        "Format_Version": "104a",
+                        "Format_Creator": "Elton Boehnen",
+                        "Records_Type": ["GlobalEnv"],
+                        "Fields": [
+                            {"name": "var_name", "type": "string"},
+                            {"name": "var_value", "type": "string"},
+                            {"name": "var_type", "type": "string"},
+                            {"name": "flags", "type": "string"},
+                        ],
+                        "Values": [
+                            ["GEMINI_KEY_1", "AIzaFreeOne1111111111", "secret", "free"],
+                            ["GEMINI_KEY_2", "AIzaPaidTwo2222222222", "secret", "paid"],
+                            ["GEMINI_KEY_3", "AIzaPaidThree33333333", "secret", "paid"],
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            vault = AIEnvVault(secureenv_path=vault_path)
+            rotator = KeyRotator(cooldown_seconds=30.0, state_path=state_path)
+            jit = JITKeyHandler(vault=vault, rotator=rotator)
+            seen_keys = []
+
+            def paid_only_transport(req, timeout):
+                key = req.get_header("X-goog-api-key")
+                seen_keys.append(key)
+                if key == "AIzaPaidTwo2222222222":
+                    raise urllib.error.HTTPError(
+                        url=req.full_url,
+                        code=429,
+                        msg="Too Many Requests",
+                        hdrs={},
+                        fp=io.BytesIO(b'{"error": "rate limited"}'),
+                    )
+                return json.dumps(
+                    {"candidates": [{"content": {"parts": [{"text": f"OK via {mask_key(key)}"}]}, "finishReason": "STOP"}]}
+                ).encode("utf-8")
+
+            dispatcher = AIDispatcher(key_handler=jit)
+            dispatcher.register_provider(GeminiRestClient(transport=paid_only_transport))
+
+            resp = dispatcher.dispatch({"prompt": "Paid call"}, paid_only=True)
+            self.assertEqual(resp["text"], "OK via AIza...3333")
+            self.assertEqual(seen_keys, ["AIzaPaidTwo2222222222", "AIzaPaidThree33333333"])
+            self.assertNotIn("AIzaFreeOne1111111111", seen_keys)
+
     def test_quarantine_on_401_auth_failure(self) -> None:
         def auth_fail_on_first_transport(req, timeout):
             key = req.get_header("X-goog-api-key")

@@ -37,6 +37,9 @@
   --z-dropdown: 200;
   --z-overlay:  300;
   --z-modal:    400;
+  --blue:       #DE2626;
+  --blue-dim:   rgba(222,38,38,.10);
+  --blue-soft:  rgba(222,38,38,.20);
 }
 .be-menubar {
   display: flex; align-items: center; gap: 2px; height: 32px; padding: 0 8px;
@@ -64,21 +67,17 @@
 }
 .be-menubar__option:last-child { border-bottom: none; }
 .be-menubar__option:hover { background: var(--red-dim); color: var(--red); }
-  --blue:      #DE2626;
-  --blue-dim:  rgba(222,38,38,.10);
-  --blue-soft: rgba(222,38,38,.20);
-}
 *,*::before,*::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 input::placeholder, textarea::placeholder { color: #000000; opacity: 1; }
 html, body {
-  height: 100%; width: 100%; overflow: hidden;
+  height: 100%; width: 100%; max-width: 100%; overflow: hidden;
   font-family: var(--serif);
   background: var(--bg);
   color: var(--text);
   font-size: 14px;
   -webkit-font-smoothing: antialiased;
 }
-.app { display: flex; height: 100vh; height: 100dvh; overflow: hidden; position: relative; }
+.app { display: flex; width: 100%; max-width: 100%; height: 100vh; height: 100dvh; overflow: hidden; position: relative; }
 
 /* ── Sidebar ── */
 .sidebar {
@@ -770,6 +769,14 @@ html, body {
             <input type="text" class="form-input" id="profArchetype" />
           </div>
           <div class="form-group">
+            <label class="form-label">Job Type (Default: standard)</label>
+            <input type="text" class="form-input" id="profJobType" placeholder="standard, author, editor, reviewer..." value="standard" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Job Instructions (Overrides Contradictory Instructions Below)</label>
+            <textarea class="form-textarea" id="profJobInstructions" rows="3" placeholder="Optional job-specific instructions that override any conflicting persona/system instructions below..."></textarea>
+          </div>
+          <div class="form-group">
             <label class="form-label">Temperature (0.0 - 2.0)</label>
             <input type="number" class="form-input" id="profTemperature" step="0.1" min="0" max="2" value="0.7" />
           </div>
@@ -972,8 +979,20 @@ html, body {
       </details>
     </div>
 
-    <!-- History View (Blank for now) -->
-    <div class="view-history" id="viewHistory"></div>
+    <!-- History View (Physical 105a Session Chat Logs) -->
+    <div class="view-history" id="viewHistory">
+      <div class="settings-card" style="padding: 12px 14px;">
+        <div class="settings-toolbar" style="flex-wrap: wrap; gap: 8px; min-width: 0; max-width: 100%;">
+          <select class="form-select" id="historyScopeSelect" onchange="onHistoryScopeChange()" style="flex: 1 1 140px; min-width: 0; max-width: 100%;" aria-label="History Scope"></select>
+          <select class="form-select" id="historySessionSelect" onchange="loadHistoryLogs()" style="flex: 1 1 160px; min-width: 0; max-width: 100%;" aria-label="Session Filter">
+            <option value="">Latest Session</option>
+          </select>
+          <button class="btn-new-profile" onclick="loadHistoryLogs()">Refresh</button>
+        </div>
+        <div class="settings-note" id="historySummaryNote" style="margin-top: 8px;">Loading 105a session logs...</div>
+      </div>
+      <div id="historyList" style="display: flex; flex-direction: column; gap: 10px;"></div>
+    </div>
 
     <!-- Settings View (Secure Environment & Model) -->
     <div class="view-settings" id="viewSettings">
@@ -1003,7 +1022,7 @@ html, body {
         <div class="settings-card-body">
           <div class="form-group">
             <label class="form-label" for="modelSelect">Select Model</label>
-            <select class="form-select" id="modelSelect"></select>
+            <select class="form-select" id="modelSelect" onchange="persistCurrentClientScope()"></select>
           </div>
           <div class="settings-note">Active AI model dispatched for chat turns.</div>
         </div>
@@ -1014,9 +1033,20 @@ html, body {
         <div class="settings-card-body">
           <label class="file-check-label" style="font-family:var(--mono);font-size:.74rem;">
             <input type="checkbox" class="file-check-input" id="debugLoggingCheckbox" onchange="toggleDebugLogging(this.checked)" />
-            <span>Write gated debug traces to debug.txt</span>
+            <span>Write gated debug traces to debug.txt and session debug_log</span>
           </label>
           <div class="settings-note" id="debugLoggingNote">Disabled by default. Enable to record provider, model, interaction_id, latency, and error traces.</div>
+        </div>
+      </details>
+
+      <details class="settings-card" id="sessionConfigCard">
+        <summary><span>Sessions</span><span class="status-badge ok" id="perProfileSessionsBadge">Per-Profile</span></summary>
+        <div class="settings-card-body">
+          <label class="file-check-label" style="font-family:var(--mono);font-size:.74rem;">
+            <input type="checkbox" class="file-check-input" id="perProfileSessionsCheckbox" checked onchange="togglePerProfileSessions(this.checked)" />
+            <span>Maintain separate active session per profile</span>
+          </label>
+          <div class="settings-note" id="perProfileSessionsNote">Enabled by default: logs to history/&lt;profile&gt;/&lt;session&gt;/&lt;yy-mm-dd&gt;_.bejson. Disable for global sessions under history/&lt;session&gt;/&lt;yy-mm-dd&gt;_.bejson.</div>
         </div>
       </details>
     </div>
@@ -1024,6 +1054,7 @@ html, body {
 </div>
 
 <script>
+const CLIENT_STATE_STORAGE_KEY = 'chat105_client_state_v1';
 let profilesCatalog = [];
 let toolsCatalog = [];
 let activeToolName = "";
@@ -1036,17 +1067,172 @@ let attachmentsList = [];
 let contextFilesList = [];
 let contextBubbleState = { turn: 0, turns_since_rebuild: 0, turns_until_rebuild: 7, rebuild_interval: 7 };
 let chatHistory = [];
+let chatTranscript = [];
+let perProfileSessions = true;
 let activeAttachTab = 'attachments';
 let isSending = false;
 let currentView = 'chat';
 let profileEditorFilled = false;
 let editingProfileFilename = null;
 
+function loadClientStateStore() {
+  try {
+    const rawState = localStorage.getItem(CLIENT_STATE_STORAGE_KEY);
+    if (!rawState) return { scopes: {} };
+    const parsedState = JSON.parse(rawState);
+    if (!parsedState || typeof parsedState !== 'object') return { scopes: {} };
+    if (!parsedState.scopes || typeof parsedState.scopes !== 'object') parsedState.scopes = {};
+    return parsedState;
+  } catch (_) {
+    return { scopes: {} };
+  }
+}
+
+function saveClientStateStore(storeObj) {
+  try {
+    localStorage.setItem(CLIENT_STATE_STORAGE_KEY, JSON.stringify(storeObj));
+  } catch (_) {}
+}
+
+function getClientStateScopeKey(profileFilename) {
+  if (!perProfileSessions) return 'global';
+  const fname = profileFilename || (activeProfileData && activeProfileData._filename) || 'default.105.bejson';
+  return 'profile:' + fname;
+}
+
+function persistCurrentClientScope(overrideScopeKey) {
+  const storeObj = loadClientStateStore();
+  if (activeProfileData && activeProfileData._filename) {
+    storeObj.active_profile = activeProfileData._filename;
+  }
+  const modelEl = document.getElementById('modelSelect');
+  if (modelEl && modelEl.value) {
+    storeObj.active_model = modelEl.value;
+  }
+  const scopeKey = overrideScopeKey || getClientStateScopeKey();
+  storeObj.scopes[scopeKey] = {
+    session_id: activeSessionId,
+    active_tool: activeToolName || '',
+    url_context: attachedUrlContext || '',
+    url_label: attachedUrlLabel || '',
+    temper: Number.isFinite(Number(activeTemper)) ? Number(activeTemper) : 0,
+    transcript: chatTranscript.slice(-60),
+  };
+  saveClientStateStore(storeObj);
+}
+
+function renderMessagesFromTranscript() {
+  const container = document.getElementById('messagesContainer');
+  if (!container) return;
+  container.innerHTML = '';
+  if (!chatTranscript.length) {
+    container.innerHTML = `
+      <div class="welcome-hero" id="welcomeHero">
+        <div class="welcome-icon">✦</div>
+        <h2 class="welcome-title">BEJSON 105 Profile Chat</h2>
+        <p class="welcome-desc">Select a profile from the sidebar, attach context via 📎, and chat. All personas run through the modular Pre-Parse &amp; Render pipeline.</p>
+      </div>
+    `;
+    return;
+  }
+  chatTranscript.forEach(entry => {
+    if (entry.role === 'user') {
+      appendUserMessage(entry.content || '');
+    } else {
+      const msgId = appendAssistantSkeleton();
+      replaceAssistantMessage(msgId, {
+        text: entry.content || '',
+        rendered_output: entry.rendered_output || '',
+        provider: (entry.meta && entry.meta.provider) || '',
+        model: (entry.meta && entry.meta.model) || '',
+        telemetry: (entry.meta && entry.meta.telemetry) || null,
+      });
+    }
+  });
+}
+
+function applyClientScope(scopeKey, fallbackTemper) {
+  const storeObj = loadClientStateStore();
+  const savedScope = (storeObj.scopes && storeObj.scopes[scopeKey]) || null;
+  if (savedScope && typeof savedScope === 'object') {
+    activeSessionId = savedScope.session_id || ('session-' + Date.now());
+    activeToolName = savedScope.active_tool || '';
+    attachedUrlContext = savedScope.url_context || '';
+    attachedUrlLabel = savedScope.url_label || '';
+    if (savedScope.temper !== undefined && savedScope.temper !== null && Number.isFinite(Number(savedScope.temper))) {
+      activeTemper = Number(savedScope.temper);
+    } else if (fallbackTemper !== undefined) {
+      activeTemper = Number(fallbackTemper || 0);
+    }
+    chatTranscript = Array.isArray(savedScope.transcript) ? savedScope.transcript.slice(-60) : [];
+    chatHistory = chatTranscript.map(entry => ({ role: entry.role, content: entry.content || '' }));
+  } else {
+    activeSessionId = 'session-' + Date.now();
+    activeToolName = '';
+    attachedUrlContext = '';
+    attachedUrlLabel = '';
+    if (fallbackTemper !== undefined) activeTemper = Number(fallbackTemper || 0);
+    chatTranscript = [];
+    chatHistory = [];
+  }
+  renderMessagesFromTranscript();
+  renderToolsList();
+  renderToolbarChips();
+}
+
+function renderSessionConfigUI(isPerProfile) {
+  const badge = document.getElementById('perProfileSessionsBadge');
+  const checkbox = document.getElementById('perProfileSessionsCheckbox');
+  if (badge) {
+    badge.textContent = isPerProfile ? 'Per-Profile' : 'Global';
+    badge.className = 'status-badge ' + (isPerProfile ? 'ok' : 'warn');
+  }
+  if (checkbox) checkbox.checked = isPerProfile;
+}
+
+async function loadSessionConfig() {
+  try {
+    const res = await fetch('/api/session/config');
+    const data = await res.json();
+    perProfileSessions = data.per_profile_sessions !== false;
+    renderSessionConfigUI(perProfileSessions);
+  } catch (e) {
+    console.error('Failed to load session config:', e);
+  }
+}
+
+async function togglePerProfileSessions(enabled) {
+  try {
+    if (activeProfileData) persistCurrentClientScope();
+    const res = await fetch('/api/session/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ per_profile_sessions: Boolean(enabled) }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      perProfileSessions = Boolean(data.per_profile_sessions);
+      renderSessionConfigUI(perProfileSessions);
+      const targetScopeKey = getClientStateScopeKey();
+      const fallbackTemp = activeProfileData ? parseInt(activeProfileData.Starting_Temper || 0) : 0;
+      applyClientScope(targetScopeKey, fallbackTemp);
+      if (activeProfileData) {
+        updateTemperUI(activeTemper, activeProfileData.State_Title || getTemperTitle(activeTemper));
+      }
+      persistCurrentClientScope(targetScopeKey);
+    }
+  } catch (e) {
+    console.error('Failed to toggle per-profile sessions:', e);
+  }
+}
+
 async function init() {
+  await loadSessionConfig();
   await loadModels();
   await loadProfiles();
   await loadTools();
   await loadContextBubbleStatus();
+  await loadDebugConfig();
 }
 
 async function loadTools() {
@@ -1056,6 +1242,10 @@ async function loadTools() {
     toolsCatalog = data.tools || [];
     const countEl = document.getElementById('toolsCount');
     if (countEl) countEl.textContent = toolsCatalog.length;
+    if (activeToolName && !toolsCatalog.some(t => t.name === activeToolName)) {
+      activeToolName = '';
+      persistCurrentClientScope();
+    }
     renderToolsList();
     renderToolbarChips();
   } catch(e) {
@@ -1107,6 +1297,7 @@ function selectActiveTool(toolName) {
   activeToolName = (activeToolName === toolName) ? '' : toolName;
   renderToolsList();
   renderToolbarChips();
+  persistCurrentClientScope();
 }
 
 async function toggleToolEnabled(toolName, enabled) {
@@ -1171,12 +1362,13 @@ async function loadModels() {
     const data = await res.json();
     const sel = document.getElementById('modelSelect');
     sel.innerHTML = '';
-    const defaultModel = data.default || 'gemini-3.6-flash';
+    const storeObj = loadClientStateStore();
+    const preferredModel = storeObj.active_model || data.default || 'gemini-3.6-flash';
     (data.models || []).forEach(m => {
       const opt = document.createElement('option');
       opt.value = m;
       opt.textContent = m;
-      if (m === defaultModel) opt.selected = true;
+      if (m === preferredModel) opt.selected = true;
       sel.appendChild(opt);
     });
     if (!sel.value && sel.options.length > 0) {
@@ -1195,7 +1387,12 @@ async function loadProfiles() {
     document.getElementById('profilesCount').textContent = profilesCatalog.length;
     renderProfileCards();
     if (profilesCatalog.length > 0 && !activeProfileData) {
-      selectProfile(profilesCatalog[0].filename);
+      const storeObj = loadClientStateStore();
+      const savedProfile = storeObj.active_profile;
+      const targetProfile = (savedProfile && profilesCatalog.some(p => p.filename === savedProfile))
+        ? savedProfile
+        : profilesCatalog[0].filename;
+      await selectProfile(targetProfile);
     }
   } catch(e) {
     console.error('Failed to load profiles:', e);
@@ -1235,10 +1432,19 @@ function getTemperTitle(temper) {
 
 async function selectProfile(filename) {
   try {
+    const hadPreviousProfile = Boolean(activeProfileData && activeProfileData._filename);
+    if (hadPreviousProfile) {
+      persistCurrentClientScope();
+    }
     const res = await fetch(`/api/profile/${encodeURIComponent(filename)}`);
     const doc = await res.json();
     activeProfileData = doc;
-    activeTemper = parseInt(doc.Starting_Temper || 0);
+    if (!activeProfileData._filename) activeProfileData._filename = filename;
+    const defaultTemper = parseInt(doc.Starting_Temper || 0);
+    const nextScopeKey = getClientStateScopeKey(filename);
+    if (!hadPreviousProfile || perProfileSessions) {
+      applyClientScope(nextScopeKey, defaultTemper);
+    }
 
     // Update Header
     document.getElementById('headerAvatar').textContent = doc.Avatar_Data || '🤖';
@@ -1247,6 +1453,7 @@ async function selectProfile(filename) {
     updateTemperUI(activeTemper, doc.State_Title || getTemperTitle(activeTemper));
 
     renderProfileCards();
+    persistCurrentClientScope(nextScopeKey);
     if (currentView === 'profiles') fillProfileEditor(doc); else profileEditorFilled = false;
     if (window.innerWidth <= 768) closeSidebar();
   } catch(e) {
@@ -1727,6 +1934,7 @@ async function fetchUrlContext() {
       attachedUrlContext = d.text;
       attachedUrlLabel = url;
       renderToolbarChips();
+      persistCurrentClientScope();
       btn.textContent = 'Injected!';
       setMessage('urlDrawerStatus', 'URL context fetched and queued for Context Bubble.', false);
       setTimeout(() => {
@@ -1746,17 +1954,21 @@ function removeUrlContext() {
   attachedUrlContext = '';
   attachedUrlLabel = '';
   renderToolbarChips();
+  persistCurrentClientScope();
 }
 
 function clearChat() {
   chatHistory = [];
+  chatTranscript = [];
   const prevSession = activeSessionId;
   activeSessionId = "session-" + Date.now();
+  const profileFilename = activeProfileData ? activeProfileData._filename : null;
   fetch('/api/chat/clear', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ session_id: prevSession })
+    body: JSON.stringify({ session_id: prevSession, profile_filename: profileFilename })
   }).catch(() => {});
+  persistCurrentClientScope();
   const container = document.getElementById('messagesContainer');
   container.innerHTML = `
     <div class="welcome-hero" id="welcomeHero">
@@ -1832,6 +2044,17 @@ async function sendMessage() {
     if (res.ok && data) {
       chatHistory.push({ role: 'user', content: prompt });
       chatHistory.push({ role: 'assistant', content: data.text || '' });
+      chatTranscript.push({ role: 'user', content: prompt });
+      chatTranscript.push({
+        role: 'assistant',
+        content: data.text || '',
+        rendered_output: data.rendered_output || '',
+        meta: {
+          provider: data.provider || '',
+          model: data.model || '',
+          telemetry: data.telemetry || null,
+        },
+      });
       if (data.telemetry) {
         activeTemper = data.telemetry.temper;
         updateTemperUI(activeTemper, data.telemetry.state_title);
@@ -1845,6 +2068,7 @@ async function sendMessage() {
         renderAttachmentsChecklist();
       }
       renderToolbarChips();
+      persistCurrentClientScope();
       replaceAssistantMessage(assistantMsgId, data);
     } else {
       replaceAssistantError(assistantMsgId, ((data && data.error) || 'Error dispatching chat request.') + ((data && data.hint) ? ' ' + data.hint : ''));
@@ -2005,6 +2229,111 @@ function showView(viewName) {
   if (viewName === 'tools') {
     loadTools();
   }
+  if (viewName === 'history') {
+    loadHistoryLogs();
+  }
+}
+
+function onHistoryScopeChange() {
+  const sessionSelect = document.getElementById('historySessionSelect');
+  if (sessionSelect) sessionSelect.value = '';
+  loadHistoryLogs();
+}
+
+async function loadHistoryLogs() {
+  const scopeSelect = document.getElementById('historyScopeSelect');
+  const sessionSelect = document.getElementById('historySessionSelect');
+  const listEl = document.getElementById('historyList');
+  const noteEl = document.getElementById('historySummaryNote');
+  if (!listEl || !noteEl) return;
+
+  const selectedScope = scopeSelect ? scopeSelect.value : '';
+  const selectedSession = sessionSelect ? sessionSelect.value : '';
+  const params = new URLSearchParams();
+  if (selectedScope) params.set('scope', selectedScope);
+  if (selectedSession) params.set('session_id', selectedSession);
+
+  noteEl.textContent = 'Loading 105a session logs...';
+  try {
+    const resp = await fetch('/api/chat/logs' + (params.toString() ? '?' + params.toString() : ''));
+    const payload = await resp.json();
+    if (!resp.ok) throw new Error(payload.error || 'Failed to load logs');
+
+    if (scopeSelect) {
+      const scopes = payload.available_scopes || [];
+      const currentScope = payload.scope || '';
+      if (scopes.length === 0) {
+        scopeSelect.innerHTML = '<option value="">No history scopes yet</option>';
+      } else {
+        scopeSelect.innerHTML = scopes.map(scopeObj =>
+          '<option value="' + escapeHtml(scopeObj.scope) + '"' + (scopeObj.scope === currentScope ? ' selected' : '') + '>' + escapeHtml(scopeObj.label || scopeObj.scope) + '</option>'
+        ).join('');
+      }
+    }
+
+    if (sessionSelect) {
+      const sessions = payload.sessions || [];
+      const currentSession = payload.session_id || '';
+      if (sessions.length === 0) {
+        sessionSelect.innerHTML = '<option value="">No sessions yet</option>';
+      } else {
+        sessionSelect.innerHTML = sessions.map(sessObj => {
+          const sid = typeof sessObj === 'string' ? sessObj : (sessObj.session_id || 'default');
+          const label = (typeof sessObj === 'object' && sessObj.started_date)
+            ? `${sid} (${sessObj.started_date} · ${sessObj.entry_count || 0})`
+            : sid;
+          return '<option value="' + escapeHtml(sid) + '"' + (sid === currentSession ? ' selected' : '') + '>' + escapeHtml(label) + '</option>';
+        }).join('');
+      }
+    }
+
+    const entries = (payload.logs || []).slice().reverse();
+    noteEl.textContent = entries.length + ' turn(s) logged' +
+      (payload.scope ? ' · ' + payload.scope : '') +
+      (payload.session_id ? ' · session: ' + payload.session_id : '');
+
+    if (entries.length === 0) {
+      listEl.innerHTML = '<div class="settings-card" style="padding:14px;"><div class="settings-note">No session chat logs recorded for this filter yet.</div></div>';
+      return;
+    }
+
+    listEl.innerHTML = entries.map(entry => {
+      let tokenLabel = escapeHtml(entry.token_usage || '{}');
+      try {
+        const parsedTok = JSON.parse(entry.token_usage || '{}');
+        if (parsedTok && (parsedTok.total_tokens !== undefined || parsedTok.prompt_tokens !== undefined || parsedTok.promptTokenCount !== undefined || parsedTok.totalTokenCount !== undefined)) {
+          const inTok = Number(parsedTok.prompt_tokens ?? parsedTok.promptTokenCount ?? 0);
+          const outTok = Number(parsedTok.completion_tokens ?? parsedTok.candidatesTokenCount ?? 0);
+          const totTok = Number(parsedTok.total_tokens ?? parsedTok.totalTokenCount ?? (inTok + outTok));
+          tokenLabel = 'tokens: ' + escapeHtml(String(totTok)) +
+            ' (in ' + escapeHtml(String(inTok)) +
+            ' / out ' + escapeHtml(String(outTok)) + ')';
+        }
+      } catch (_) {}
+
+      const hasTools = entry.tool_calls && entry.tool_calls !== '[]';
+      const hasErrors = Boolean(entry.debug_errors && entry.debug_errors.trim());
+      const hasDebugLog = Boolean(entry.debug_log && entry.debug_log.trim());
+      const profileTag = entry.profile ? (' · profile: ' + escapeHtml(entry.profile)) : '';
+
+      return '<div class="settings-card" style="padding:12px 14px; display:flex; flex-direction:column; gap:8px;">' +
+        '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; font-family:var(--mono); font-size:.68rem; color:var(--text-dim); border-bottom:1px solid var(--border); padding-bottom:6px;">' +
+          '<span><strong>' + escapeHtml(entry.session_id || 'default') + '</strong>' + profileTag + ' · ' + escapeHtml(entry.timestamp || '') + '</span>' +
+          '<span>' + tokenLabel + '</span>' +
+        '</div>' +
+        '<div><div style="font-family:var(--mono); font-size:.66rem; color:var(--text-dim); margin-bottom:2px;">SENT</div>' +
+          '<div style="font-size:.82rem; white-space:pre-wrap; overflow-wrap:anywhere;">' + escapeHtml(entry.sent || '') + '</div></div>' +
+        '<div><div style="font-family:var(--mono); font-size:.66rem; color:var(--text-dim); margin-bottom:2px;">RECEIVED</div>' +
+          '<div style="font-size:.82rem; white-space:pre-wrap; overflow-wrap:anywhere;">' + escapeHtml(entry.received || '(empty)') + '</div></div>' +
+        (hasTools ? '<div><div style="font-family:var(--mono); font-size:.66rem; color:var(--text-dim); margin-bottom:2px;">TOOL CALLS</div><pre style="margin:0; font-family:var(--mono); font-size:.72rem; white-space:pre-wrap; overflow-wrap:anywhere;">' + escapeHtml(entry.tool_calls) + '</pre></div>' : '') +
+        (hasDebugLog ? '<div><div style="font-family:var(--mono); font-size:.66rem; color:var(--text-dim); margin-bottom:2px;">DEBUG LOG</div><pre style="margin:0; font-family:var(--mono); font-size:.72rem; white-space:pre-wrap; overflow-wrap:anywhere;">' + escapeHtml(entry.debug_log) + '</pre></div>' : '') +
+        (hasErrors ? '<div><div style="font-family:var(--mono); font-size:.66rem; color:var(--red); margin-bottom:2px;">DEBUG ERRORS</div><pre style="margin:0; font-family:var(--mono); font-size:.72rem; color:var(--red); white-space:pre-wrap; overflow-wrap:anywhere;">' + escapeHtml(entry.debug_errors) + '</pre></div>' : '') +
+      '</div>';
+    }).join('');
+  } catch (err) {
+    noteEl.textContent = 'Error loading logs: ' + (err.message || err);
+    listEl.innerHTML = '';
+  }
 }
 
 function setMessage(elementId, text, isError) {
@@ -2097,6 +2426,8 @@ function fillProfileEditor(profile) {
 
   document.getElementById('profName').value = profile ? profile.Name : '';
   document.getElementById('profArchetype').value = profile ? profile.Archetype : '';
+  document.getElementById('profJobType').value = (profile && profile.Job_Type) ? profile.Job_Type : 'standard';
+  document.getElementById('profJobInstructions').value = (profile && profile.Job_Instructions) ? profile.Job_Instructions : '';
   document.getElementById('profTemperature').value = (profile && profile.Temperature != null) ? profile.Temperature : 0.7;
   document.getElementById('profContextualKnowledge').value = (profile && profile.Contextual_Knowledge) ? profile.Contextual_Knowledge : '';
   document.getElementById('profAvatar').value = profile ? (profile.Avatar_Data || '🤖') : '🤖';
@@ -2130,6 +2461,8 @@ async function openProfileEditorModal(filename) {
     fillProfileEditor({
       Name: '',
       Archetype: '',
+      Job_Type: 'standard',
+      Job_Instructions: '',
       Temperature: 0.7,
       Contextual_Knowledge: '',
       Avatar_Data: '🤖',
@@ -2168,6 +2501,8 @@ async function saveProfileData() {
     filename: editingProfileFilename || `${name.toLowerCase().replace(/\s+/g, '_')}.105.bejson`,
     Name: name,
     Archetype: document.getElementById('profArchetype').value.trim() || 'Custom',
+    Job_Type: document.getElementById('profJobType').value.trim() || 'standard',
+    Job_Instructions: document.getElementById('profJobInstructions').value.trim(),
     Temperature: parseFloat(document.getElementById('profTemperature').value) || 0.7,
     Contextual_Knowledge: document.getElementById('profContextualKnowledge').value.trim(),
     Avatar_Data: document.getElementById('profAvatar').value.trim() || '🤖',

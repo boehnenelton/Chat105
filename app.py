@@ -32,10 +32,12 @@ CONFIG_PATH = CONFIG_DIR / "config.json"
 LOGS_DIR = SCRIPT_DIR / "logs"
 DEBUG_LOG_FILE = SCRIPT_DIR / "debug.txt"
 CONTEXT_DATA_DIR = SCRIPT_DIR / "data" / "context_bubble"
+CHAT_LOGS_DIR = SCRIPT_DIR / "history"
+HISTORY_DIR = CHAT_LOGS_DIR
 
-for p in (LIB_DIR, LIB_DIR / "Core", LIB_DIR / "AI_Core", LIB_DIR / "AI_Extensions"):
-    if p.exists() and str(p) not in sys.path:
-        sys.path.insert(0, str(p))
+for module_path in (LIB_DIR, LIB_DIR / "Core", LIB_DIR / "AI_Core", LIB_DIR / "AI_Extensions"):
+    if module_path.exists() and str(module_path) not in sys.path:
+        sys.path.insert(0, str(module_path))
 
 # ─── Setup Logging ────────────────────────────────────────────────────────────
 logging.basicConfig(
@@ -46,6 +48,14 @@ logging.basicConfig(
 logger = logging.getLogger("Chat105_Server")
 
 # ─── Imports from 105 AI_Core & AI_Extensions ─────────────────────────────────
+from chat_session_logger import (
+    SessionLogExtensionParser,
+    append_session_chat_log,
+    list_history_scopes,
+    list_history_sessions,
+    profile_slug_from_filename,
+    read_session_chat_logs,
+)
 from lib_bejson_AI_Core_bubble_allotments import register_builtin_allotments
 from lib_bejson_AI_Core_client_geminirest import GeminiRestClient
 from lib_bejson_AI_Core_context_bubble import (
@@ -142,6 +152,18 @@ def is_debug_logging_enabled() -> bool:
     return bool(app_config.get("debug_logging", False))
 
 
+def is_per_profile_sessions_enabled() -> bool:
+    """Boolean-gated per-profile session isolation flag (true by default)."""
+    return bool(app_config.get("per_profile_sessions", True))
+
+
+def _coordinator_session_key(session_id: str, profile_filename: Optional[str]) -> str:
+    """Scope InteractionsSessionCoordinator state by profile when per_profile_sessions is enabled."""
+    if is_per_profile_sessions_enabled():
+        return f"{profile_slug_from_filename(profile_filename)}::{session_id}"
+    return session_id
+
+
 def write_debug_log(event: str, details: Optional[Dict[str, Any]] = None) -> None:
     """Append a redacted, size-capped structured trace line to debug.txt when debug_logging is enabled."""
     if not is_debug_logging_enabled():
@@ -184,6 +206,8 @@ ai_attachment_files_init(CONTEXT_DATA_DIR)
 # Initialize Dispatcher with JIT Key Handler and Pre/Post Pipelines
 key_handler = JITKeyHandler()
 dispatcher = AIDispatcher(key_handler=key_handler, auto_register_defaults=True)
+session_log_extension = SessionLogExtensionParser(CHAT_LOGS_DIR)
+dispatcher.extension_parser_registry.register_extension_parser(session_log_extension)
 
 # Initialize Tier 2 Gemini Interactions Session & Tools Coordinator
 TOOLS_DIR.mkdir(parents=True, exist_ok=True)
@@ -504,10 +528,16 @@ def api_save_profile():
 
     try:
         temp_input = data.get("Temperature")
+        raw_job_type = data.get("Job_Type")
+        job_type_val = str(raw_job_type).strip() if isinstance(raw_job_type, str) and raw_job_type.strip() else "standard"
+        raw_job_instructions = data.get("Job_Instructions")
+        job_instructions_val = str(raw_job_instructions).strip() if isinstance(raw_job_instructions, str) else ""
         core_kwargs = {
             "Temperature": float(temp_input if temp_input is not None else 0.7),
             "Max_Response_Tokens": int(data.get("Max_Response_Tokens") or 16384),
             "Contextual_Knowledge": str(data.get("Contextual_Knowledge") or "").strip(),
+            "Job_Type": job_type_val,
+            "Job_Instructions": job_instructions_val,
         }
         stability_val = int(data.get("Stability") or 2)
         starting_temper_val = int(data.get("Starting_Temper") or 0)
@@ -892,13 +922,75 @@ def api_tools_toggle():
     })
 
 
+@app.route("/api/session/config", methods=["GET", "POST"])
+def api_session_config():
+    """Get or toggle per-profile session isolation (per_profile_sessions, true by default)."""
+    if request.method == "POST":
+        request_payload_dict = request.get_json(silent=True) or {}
+        if "per_profile_sessions" in request_payload_dict:
+            enabled_flag = bool(request_payload_dict.get("per_profile_sessions", True))
+            app_config["per_profile_sessions"] = enabled_flag
+            CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+            tmp_cfg = CONFIG_PATH.with_suffix(".json.tmp")
+            tmp_cfg.write_text(json.dumps(app_config, indent=2), encoding="utf-8")
+            os.replace(tmp_cfg, CONFIG_PATH)
+    return jsonify({
+        "status": "success",
+        "per_profile_sessions": is_per_profile_sessions_enabled(),
+        "history_dir": str(CHAT_LOGS_DIR),
+    })
+
+
 @app.route("/api/chat/clear", methods=["POST"])
 def api_chat_clear():
     """Clear stored Gemini Interactions session state (previous_interaction_id)."""
-    data = request.get_json(silent=True) or {}
-    session_id = str(data.get("session_id") or "").strip() or None
-    interactions_coordinator.clear_session(session_id)
+    request_payload_dict = request.get_json(silent=True) or {}
+    session_id = str(request_payload_dict.get("session_id") or "").strip() or None
+    profile_filename = str(request_payload_dict.get("profile_filename") or "").strip() or None
+    if session_id:
+        interactions_coordinator.clear_session(session_id)
+        interactions_coordinator.clear_session(_coordinator_session_key(session_id, profile_filename))
+    else:
+        interactions_coordinator.clear_session(None)
     return jsonify({"status": "success", "cleared_session": session_id or "all"})
+
+
+@app.route("/api/chat/logs", methods=["GET"])
+def api_chat_logs():
+    """Return structured BEJSON 105a chat logs from history/, filtered by scope and session_id."""
+    scope_filter = str(request.args.get("scope") or "").strip() or None
+    session_filter = str(request.args.get("session_id") or "").strip() or None
+    try:
+        available_scopes = list_history_scopes(CHAT_LOGS_DIR)
+        resolved_scope = scope_filter
+        if not resolved_scope and available_scopes and not session_filter:
+            resolved_scope = available_scopes[0]["scope"]
+
+        sessions_list = list_history_sessions(CHAT_LOGS_DIR, scope=resolved_scope)
+        resolved_session = session_filter
+        if not resolved_session and sessions_list:
+            resolved_session = sessions_list[0]["session_id"]
+
+        if resolved_session or resolved_scope:
+            entries_list = read_session_chat_logs(
+                CHAT_LOGS_DIR,
+                session_id=resolved_session,
+                scope=resolved_scope,
+            )
+        else:
+            entries_list = []
+
+        return jsonify({
+            "status": "success",
+            "scope": resolved_scope or "",
+            "available_scopes": available_scopes,
+            "session_id": resolved_session or "",
+            "sessions": sessions_list,
+            "count": len(entries_list),
+            "logs": entries_list,
+        })
+    except Exception as exc:
+        return jsonify({"error": sanitize_error_text(exc)}), 500
 
 
 def _resolve_target_provider(requested_provider: Optional[str], use_interactions: bool) -> str:
@@ -1012,10 +1104,13 @@ def api_chat():
         "bubble_interval_override": get_context_injection_frequency(),
     }
 
+    per_profile = is_per_profile_sessions_enabled()
+    coordinator_session_id = _coordinator_session_key(session_id, profile_filename)
+
     if target_provider == "geminiinteractions":
         request_payload = interactions_coordinator.prepare_request_payload(
             request_payload,
-            session_id=session_id,
+            session_id=coordinator_session_id,
             active_tool_name=active_tool,
             attachments=data.get("attachments") if isinstance(data.get("attachments"), list) else None,
             force_new_turn=bool(data.get("reset_session", False)),
@@ -1035,10 +1130,12 @@ def api_chat():
         "prompt_chars": len(prompt),
     })
 
+    debug_errors_list: List[str] = []
     try:
         try:
             response_envelope = dispatcher.dispatch(request_payload, provider=target_provider)
         except Exception as primary_exc:
+            debug_errors_list.append(redact_secrets(f"{type(primary_exc).__name__}: {primary_exc}"))
             write_debug_log("chat_primary_error", {
                 "provider": target_provider,
                 "model": canonical_model,
@@ -1061,7 +1158,7 @@ def api_chat():
         interaction_id = str(response_envelope.get("interaction_id", "") or "")
         model_used = str(response_envelope.get("model", "") or canonical_model)
         if interaction_id:
-            interactions_coordinator.record_turn(session_id, interaction_id, model=model_used)
+            interactions_coordinator.record_turn(coordinator_session_id, interaction_id, model=model_used)
 
         raw_text = str(response_envelope.get("text", "") or "")
         thought_text = str(response_envelope.get("thought", "") or "")
@@ -1074,6 +1171,8 @@ def api_chat():
         telemetry = response_envelope.get("_profile_telemetry") or {}
         bubble_telemetry = response_envelope.get("_context_bubble") or telemetry.get("context_bubble") or {}
         file_modifications = response_envelope.get("file_modifications") or []
+        token_usage_data = response_envelope.get("usage") or {}
+        tool_calls_data = response_envelope.get("tool_calls") or []
 
         if not raw_text and not rendered_output:
             raise RuntimeError("Provider returned an empty response.")
@@ -1104,6 +1203,39 @@ def api_chat():
             "text_chars": len(raw_text),
         })
 
+        debug_enabled_flag = is_debug_logging_enabled()
+        debug_log_payload = (
+            {
+                "provider": str(response_envelope.get("provider", target_provider)),
+                "model": str(response_envelope.get("model", canonical_model)),
+                "interaction_id": interaction_id,
+                "elapsed_ms": int((time.time() - turn_t0) * 1000),
+                "active_tool": active_tool,
+                "per_profile_sessions": per_profile,
+                "profile_filename": profile_filename,
+                "context_bubble": bubble_telemetry,
+            }
+            if debug_enabled_flag
+            else None
+        )
+
+        try:
+            append_session_chat_log(
+                CHAT_LOGS_DIR,
+                session_id=session_id,
+                sent=prompt,
+                received=raw_text,
+                token_usage=token_usage_data,
+                debug_errors="\n".join(debug_errors_list),
+                debug_log=debug_log_payload,
+                debug_enabled=debug_enabled_flag,
+                tool_calls=tool_calls_data,
+                profile_filename=profile_filename,
+                per_profile=per_profile,
+            )
+        except Exception as chat_log_exc:
+            logger.warning(f"Failed to append session 105a chat log: {chat_log_exc}")
+
         return jsonify({
             "status": "success",
             "text": raw_text,
@@ -1117,9 +1249,12 @@ def api_chat():
             "unchecked_attachment_ids": unchecked_ids,
             "attachments": updated_attachments,
             "model": str(response_envelope.get("model", canonical_model)),
+            "token_usage": token_usage_data,
+            "tool_calls": tool_calls_data,
         })
     except Exception as exc:
         logger.error(f"Chat dispatch exception: {exc}")
+        debug_errors_list.append(redact_secrets(f"{type(exc).__name__}: {exc}"))
         write_debug_log("chat_dispatch_exception", {
             "session_id": session_id,
             "provider": target_provider,
@@ -1128,6 +1263,36 @@ def api_chat():
             "error_type": type(exc).__name__,
             "error": str(exc),
         })
+        debug_enabled_flag = is_debug_logging_enabled()
+        error_debug_log_payload = (
+            {
+                "provider": target_provider,
+                "model": canonical_model,
+                "elapsed_ms": int((time.time() - turn_t0) * 1000),
+                "active_tool": active_tool,
+                "per_profile_sessions": per_profile,
+                "profile_filename": profile_filename,
+                "error_type": type(exc).__name__,
+            }
+            if debug_enabled_flag
+            else None
+        )
+        try:
+            append_session_chat_log(
+                CHAT_LOGS_DIR,
+                session_id=session_id,
+                sent=prompt,
+                received="",
+                token_usage={},
+                debug_errors="\n".join(debug_errors_list),
+                debug_log=error_debug_log_payload,
+                debug_enabled=debug_enabled_flag,
+                tool_calls=[],
+                profile_filename=profile_filename,
+                per_profile=per_profile,
+            )
+        except Exception as chat_log_exc:
+            logger.warning(f"Failed to append error session 105a chat log: {chat_log_exc}")
         error_payload: Dict[str, Any] = {"error": str(exc)}
         if "No API key" in str(exc):
             error_payload["hint"] = "Open Settings > Secure Environment to import your secureenv file."

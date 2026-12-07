@@ -149,6 +149,7 @@ from lib_bejson_AI_Core_preprocessor import AIPreprocessor  # noqa: F401
 from lib_bejson_AI_Core_profiles import (  # noqa: F401
     CORE_PROFILE_DEFAULTS,
     CORE_PROFILE_FIELDS,
+    DEFAULT_JOB_TYPE,
     OPTIONAL_PARSER_FIELDS,
     RECORDS_TYPE_V3,
     ai_profiles_create,
@@ -178,6 +179,7 @@ from lib_bejson_AI_Core_profile_extensions import (  # noqa: F401
     EXTENSION_REGISTRY,
     INTERACTIONS_EXTENSION_FIELDS,
     INTERNALIZATION_DIRECTIVE,
+    JOB_OVERRIDE_DIRECTIVE,
     PERSONA_DEPTH_FIELDS,
     SAFETY_EXTENSION_FIELDS,
     STRUCTURED_OUTPUT_FIELDS,
@@ -223,6 +225,20 @@ from lib_bejson_AI_Core_tooling_registry import (  # noqa: F401
 from lib_bejson_AI_Core_translator import (  # noqa: F401
     AI_Translator,
     AITranslator,
+)
+from lib_bejson_AI_Core_session_logger import (  # noqa: F401
+    CHAT_LOG_RECORDS_TYPE,
+    CHAT_LOG_SCHEMA_FIELDS,
+    SessionLogExtensionParser,
+    append_session_chat_log,
+    create_session_chat_log_document,
+    list_history_scopes,
+    list_history_sessions,
+    profile_slug_from_filename,
+    read_session_chat_logs,
+    resolve_session_dir,
+    resolve_session_log_path,
+    sanitize_path_segment,
 )
 
 # Name_Case Aliases for 3-Library Profile Architecture

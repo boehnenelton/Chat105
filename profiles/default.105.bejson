@@ -130,6 +130,16 @@
       "name": "Avatar_Data",
       "type": "string",
       "field_uuid": "31bbdc5b-e448-4cab-b73c-f8de36a92d00"
+    },
+    {
+      "name": "Job_Type",
+      "type": "string",
+      "field_uuid": "c9f912ad-5e7d-4faa-8637-c9ff8e3da957"
+    },
+    {
+      "name": "Job_Instructions",
+      "type": "string",
+      "field_uuid": "81dc04a8-49b4-4565-96cd-52c767edbd88"
     }
   ],
   "Values": [
@@ -172,7 +182,9 @@
       15,
       "Emoji",
       "",
-      "\ud83d\udee0\ufe0f"
+      "\ud83d\udee0\ufe0f",
+      "standard",
+      ""
     ]
   ]
 }

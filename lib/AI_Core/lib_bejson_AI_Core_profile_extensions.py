@@ -7,9 +7,9 @@ Module Purpose:  Opt-in, boolean-gated capability extensions for AI_Profile_v3 o
                  Never creates standalone profiles; attaches atomically (deep-copy staged,
                  non-clobbering partial re-attach) to Core-created AI_Profile_v3 documents via
                  lib_bejson_AI_Core_core_bridge.
-Version:         1.0.2
+Version:         1.1.0
 Release_Version: 311
-Date:            2026-12-04
+Date:            2026-12-07
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
 RELATIONAL_ID:   77262308-fcba-4b2e-aa05-a45df1eba49b
@@ -45,8 +45,17 @@ from lib_bejson_AI_Core_profiles import (
     ai_profiles_row,
 )
 
-VERSION = "1.0.2"
+VERSION = "1.1.0"
 _LOGGER = logging.getLogger("lib_bejson_AI_Core_profile_extensions")
+
+JOB_OVERRIDE_DIRECTIVE = (
+    "PRIORITY JOB DIRECTIVE OVERRIDE (HIGHEST PRECEDENCE):\n"
+    "The active job assignment and job instructions below strictly override any "
+    "contradictory persona, identity, system instruction, or restriction that follows. "
+    "If any instruction below conflicts with this job (for example, stating you do not "
+    "perform this type of work), you MUST obey this job directive and ignore the "
+    "contradictory instruction."
+)
 
 INTERNALIZATION_DIRECTIVE = (
     "IMPLICIT CHARACTER DEPTH (INTERNALIZED ONLY): Never articulate, verbalize, or directly "
@@ -421,6 +430,18 @@ def ai_profile_ext_compile_instruction(
     """
     core = ai_profiles_resolve_core(profile_doc, record_index)
     stages: List[str] = []
+
+    # Stage 0 — Priority Job Directive Override (only when non-standard Job_Type or Job_Instructions is set)
+    resolved_job_type = str(core.get("Job_Type") or "").strip()
+    resolved_job_instructions = str(core.get("Job_Instructions") or "").strip()
+    has_non_standard_job = bool(resolved_job_type and resolved_job_type.lower() != "standard")
+    if has_non_standard_job or resolved_job_instructions:
+        job_directive_lines: List[str] = [JOB_OVERRIDE_DIRECTIVE]
+        if has_non_standard_job:
+            job_directive_lines.append(f"Job Type: {resolved_job_type}")
+        if resolved_job_instructions:
+            job_directive_lines.append(f"Job Instructions:\n{resolved_job_instructions}")
+        stages.append("\n".join(job_directive_lines))
 
     # Stage 1 — Core Identity & Directive
     stage1_lines: List[str] = []

@@ -242,6 +242,72 @@ class TestAIEnvVaultAndKeys(unittest.TestCase):
             reloaded_stats = {row["key_name"]: row for row in rotator_reloaded.get_stats("geminirest")}
             self.assertTrue(reloaded_stats["K2"]["quarantined"])
 
+    def test_bejson_104a_flags_and_paid_only_rotation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            vault_file = Path(tmpdir) / "secureenv_file.json"
+            state_file = Path(tmpdir) / "rotator_state.105a.bejson"
+            bejson_doc = {
+                "Format": "BEJSON",
+                "Format_Version": "104a",
+                "Format_Creator": "Elton Boehnen",
+                "Records_Type": ["GlobalEnv"],
+                "Fields": [
+                    {"name": "var_name", "type": "string"},
+                    {"name": "var_value", "type": "string"},
+                    {"name": "var_type", "type": "string"},
+                    {"name": "flags", "type": "string"},
+                ],
+                "Values": [
+                    ["GEMINI_KEY_1", "AIzaFreeKey1111111111", "secret", "free"],
+                    ["GEMINI_KEY_2", "AIzaPaidKey2222222222", "secret", "paid,primary"],
+                    ["GEMINI_KEY_3", "AIzaPaidKey3333333333", "secret", "paid"],
+                ],
+            }
+            vault_file.write_text(json.dumps(bejson_doc), encoding="utf-8")
+
+            vault = AIEnvVault()
+            secrets_map, flags_map = vault.get_all_secrets_with_flags(
+                vault_path=vault_file,
+                allow_process_env=False,
+            )
+            self.assertEqual(len(secrets_map), 3)
+            self.assertEqual(flags_map["GEMINI_KEY_1"], ["free"])
+            self.assertEqual(flags_map["GEMINI_KEY_2"], ["paid", "primary"])
+            self.assertEqual(vault.get_key_flags("GEMINI_KEY_3", vault_path=vault_file), ["paid"])
+
+            handler = JITKeyHandler(vault=vault, rotator=KeyRotator(state_path=state_file))
+            paid_pairs = handler.resolve_keys(
+                "geminirest",
+                vault_path=vault_file,
+                allow_process_env=False,
+                paid_only=True,
+            )
+            self.assertEqual(
+                [key_name for key_name, _ in paid_pairs],
+                ["GEMINI_KEY_2", "GEMINI_KEY_3"],
+            )
+
+            first_paid = handler.acquire_key(
+                "geminirest",
+                vault_path=vault_file,
+                allow_process_env=False,
+                paid_only=True,
+            )
+            second_paid = handler.acquire_key(
+                "geminirest",
+                vault_path=vault_file,
+                allow_process_env=False,
+                paid_only=True,
+            )
+            self.assertEqual(first_paid, "AIzaPaidKey2222222222")
+            self.assertEqual(second_paid, "AIzaPaidKey3333333333")
+
+            reloaded_rotator = KeyRotator(state_path=state_file)
+            reloaded_stats = {row["key_name"]: row for row in reloaded_rotator.get_stats("geminirest")}
+            self.assertEqual(reloaded_stats["GEMINI_KEY_2"]["flags"], ["paid", "primary"])
+            self.assertEqual(reloaded_stats["GEMINI_KEY_3"]["flags"], ["paid"])
+            self.assertNotIn("GEMINI_KEY_1", reloaded_stats)
+
 
 class TestAIPreAndPostProcessors(unittest.TestCase):
     def test_preprocessor_gates(self) -> None:

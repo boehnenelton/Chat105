@@ -435,6 +435,9 @@ def bejson_core_get_field_map(doc: dict) -> Dict[str, int]:
     # 105-series: same call, self-maintaining cache. Returns name -> ROW
     # position (record_uuid / discriminator offset already applied), so
     # row[get_field_map(doc)[name]] is correct on every Format_Version.
+    if doc.get("Format_Version") in ("104SF", "105SF"):
+        from lib_bejson_Core_sf_core import sf_core_get_field_map
+        return sf_core_get_field_map(doc)
     if doc.get("Format_Version") in _105_SERIES:
         return _bejson_get_field_map_cache(doc)["by_name_row"]
 
@@ -489,14 +492,9 @@ def bejson_core_create_104a(record_type: str, fields: list, values: list, **cust
     return doc
 
 def bejson_core_create_104db(record_types: list, fields: list, values: list) -> dict:
-    return {
-        "Format": "BEJSON",
-        "Format_Version": "104db",
-        "Format_Creator": "Elton Boehnen",
-        "Records_Type": record_types,
-        "Fields": fields,
-        "Values": values
-    }
+    """Delegates to isolated lib_bejson_Core_legacy_104db_core.db_core_create_104db (prepped for deprecation)."""
+    from lib_bejson_Core_legacy_104db_core import db_core_create_104db
+    return db_core_create_104db(record_types, fields, values)
 
 # --- Missing Functions for MFDB and Parser Compatibility ---
 

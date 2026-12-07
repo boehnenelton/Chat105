@@ -1,4 +1,4 @@
-# @bejson:mod id=bejson_104db_parser deps=bejson_path_guard
+# @bejson:mod id=bejson_104db_parser deps=bejson_path_guard,legacy_104db_core,legacy_104db_validator
 """
 Library:         lib_bejson_Core_bejson_104db_parser.py
 Family:          Core
@@ -8,9 +8,9 @@ Format_Scope:    104db only (single file; NOT MFDB)
 Glossary:        BEJSON 104, 104a and 104db are the three file formats (Format_Version). 104db = ONE file holding 2+ entity types
                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
                  (104a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. MFDB-132 = an MFDB packed into one Chunked-104a document.
-Version:         1.0.3
+Version:         1.1.0
 Release_Version: 310
-Date:            2026-10-06
+Date:            2026-12-06
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
 RELATIONAL_ID:   cfef5239-c323-4b75-b67f-c170a4647153
@@ -20,6 +20,7 @@ import json
 import re
 import os
 import base64
+import warnings
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple, Union
 
@@ -105,6 +106,11 @@ def parse_bejson_104db_doc(payload: str) -> Dict[str, Any]:
     if not fields or fields[0].get("name") != "Record_Type_Parent":
         raise ValueError("Fields[0] must be 'Record_Type_Parent'")
 
+    warnings.warn(
+        "lib_bejson_Core_bejson_104db_parser is a compatibility shim for deprecated 104db; migrate to 105SF (lib_bejson_Core_sf_core).",
+        DeprecationWarning,
+        stacklevel=2,
+    )
     return doc
 
 

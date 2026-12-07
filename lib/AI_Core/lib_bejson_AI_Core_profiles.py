@@ -10,9 +10,9 @@ Module Purpose:  Core AI Profile data layer on BEJSON 105 (v3.0.0).
                  client/extension fields while rejecting legacy v1/v2 schemas, Mode, and Record_Type_Parent.
                  Includes explicit one-way offline upgrade helpers (ai_profiles_upgrade_to_v3 /
                  ai_profiles_upgrade_file) that never overwrite source files in place.
-Version:         3.0.2
+Version:         3.1.0
 Release_Version: 311
-Date:            2026-12-04
+Date:            2026-12-07
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
 RELATIONAL_ID:   f1dcb26f-07f3-4d63-a766-22d56a14d7f3
@@ -52,15 +52,16 @@ from lib_bejson_AI_Core_errors import (
 )
 from lib_bejson_AI_Core_models import DEFAULT_TEXT_MODEL, Resolve_Model_Identifier
 
-VERSION = "3.0.2"
+VERSION = "3.1.0"
 _LOGGER = logging.getLogger("lib_bejson_AI_Core_profiles")
 
 RECORDS_TYPE_V3 = "AI_Profile_v3"
 LEGACY_PARENT_FIELD = "Record_Type_Parent"
 FORBIDDEN_FIELDS: Tuple[str, ...] = (LEGACY_PARENT_FIELD, "Mode")
 VALID_THINKING_LEVELS = frozenset({"LOW", "MEDIUM", "HIGH"})
+DEFAULT_JOB_TYPE = "standard"
 
-# Core Profile v3.0.0 (17 canonical fields).
+# Core Profile v3.1.0 (19 canonical fields).
 CORE_PROFILE_FIELDS: Tuple[Tuple[str, str], ...] = (
     ("Name", "string"),
     ("Archetype", "string"),
@@ -79,7 +80,12 @@ CORE_PROFILE_FIELDS: Tuple[Tuple[str, str], ...] = (
     ("Structured_Thoughts_Enabled", "boolean"),
     ("Forbidden_Topics", "array"),
     ("Contextual_Knowledge", "string"),
+    ("Job_Type", "string"),
+    ("Job_Instructions", "string"),
 )
+
+# Fields added in v3.1.0 that are always stamped on new/upgraded profiles but tolerated if absent on v3.0 files.
+OPTIONAL_COMPAT_CORE_FIELDS = frozenset({"Job_Type", "Job_Instructions"})
 
 # Preserved optional embedded parser/renderer storage columns.
 OPTIONAL_PARSER_FIELDS: Tuple[Tuple[str, str], ...] = (
@@ -102,10 +108,12 @@ CORE_PROFILE_DEFAULTS: Dict[str, Any] = {
     "Structured_Thoughts_Enabled": False,
     "Forbidden_Topics": [],
     "Contextual_Knowledge": "",
+    "Job_Type": DEFAULT_JOB_TYPE,
+    "Job_Instructions": "",
 }
 
-_CORE_NAMES = {n for n, _ in CORE_PROFILE_FIELDS}
-_OPTIONAL_PARSER_NAMES = {n for n, _ in OPTIONAL_PARSER_FIELDS}
+_CORE_NAMES = {core_field_name for core_field_name, _ in CORE_PROFILE_FIELDS}
+_OPTIONAL_PARSER_NAMES = {optional_field_name for optional_field_name, _ in OPTIONAL_PARSER_FIELDS}
 
 # Canonical BEJSON types for recognized extension/subagent columns so cold-import validation
 # catches corrupted extension types even before sibling modules are imported.
@@ -183,13 +191,14 @@ def ai_profiles_problems(doc: Dict[str, Any]) -> List[str]:
 
     fmap = core_field_map(doc) if not problems else {}
 
-    for name, ftype in CORE_PROFILE_FIELDS:
-        if name not in declared:
-            problems.append(f"missing required core field {name}")
-        elif declared[name] != ftype:
-            problems.append(f"field {name} must be {ftype}, is {declared[name]}")
-        elif fmap and name not in fmap:
-            problems.append(f"field {name} missing from Core field map")
+    for field_name, field_type in CORE_PROFILE_FIELDS:
+        if field_name not in declared:
+            if field_name not in OPTIONAL_COMPAT_CORE_FIELDS:
+                problems.append(f"missing required core field {field_name}")
+        elif declared[field_name] != field_type:
+            problems.append(f"field {field_name} must be {field_type}, is {declared[field_name]}")
+        elif fmap and field_name not in fmap:
+            problems.append(f"field {field_name} missing from Core field map")
 
     for name, ftype in OPTIONAL_PARSER_FIELDS:
         if name in declared and declared[name] != ftype:
@@ -358,6 +367,18 @@ def ai_profiles_resolve_core(profile: Dict[str, Any], record_index: int = 0) -> 
         resolved["Thinking_Level"] = level_raw.strip().upper()
     else:
         resolved["Thinking_Level"] = CORE_PROFILE_DEFAULTS["Thinking_Level"]
+
+    job_type_raw = resolved.get("Job_Type")
+    if isinstance(job_type_raw, str) and job_type_raw.strip():
+        resolved["Job_Type"] = job_type_raw.strip()
+    else:
+        resolved["Job_Type"] = DEFAULT_JOB_TYPE
+
+    job_instructions_raw = resolved.get("Job_Instructions")
+    if isinstance(job_instructions_raw, str):
+        resolved["Job_Instructions"] = job_instructions_raw.strip()
+    else:
+        resolved["Job_Instructions"] = ""
 
     return resolved
 
@@ -645,6 +666,10 @@ def ai_profiles_upgrade_to_v3(legacy_doc: Dict[str, Any]) -> Dict[str, Any]:
             "Structured_Thoughts_Enabled": bool(row.get("Structured_Thoughts_Enabled", False)),
             "Forbidden_Topics": list(row.get("Forbidden_Topics") or []),
             "Contextual_Knowledge": _build_contextual_knowledge_from_legacy(row),
+            "Job_Type": (
+                str(row.get("Job_Type") or row.get("Job") or "").strip() or DEFAULT_JOB_TYPE
+            ),
+            "Job_Instructions": str(row.get("Job_Instructions") or "").strip(),
         }
 
         for pname, _ in carried_parser:
