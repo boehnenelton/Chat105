@@ -3,10 +3,10 @@ Test Suite:      test_ai_gateway_prototypes.py
 Family:          AI_Core
 Purpose:         Unit & integration tests for BEJSON 105 Multi-AI Gateway prototypes (Gemini REST)
 Version:         1.6.0
-Release_Version: 311
+Release_Version: 320
 Date:            2026-11-14
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-RELATIONAL_ID:   7d5293df-655c-485a-994b-48b81c497ab7
+RELATIONAL_ID:   063602e0-1d53-4cff-8ca1-3cbee27eaa41
 """
 from __future__ import annotations
 
@@ -139,7 +139,7 @@ class TestAIGatewayPrototypes(unittest.TestCase):
 
             sec_data = {
                 "Format": "BEJSON",
-                "Format_Version": "104a",
+                "Format_Version": "105a",
                 "Schema_Name": "GlobalEnv",
                 "Fields": [
                     {"name": "var_name", "type": "string"},
@@ -156,7 +156,7 @@ class TestAIGatewayPrototypes(unittest.TestCase):
 
             def_data = {
                 "Format": "BEJSON",
-                "Format_Version": "104a",
+                "Format_Version": "105a",
                 "Schema_Name": "UserPaths",
                 "Fields": [
                     {"name": "var_name", "type": "string"},
@@ -227,7 +227,7 @@ class TestAIGatewayPrototypes(unittest.TestCase):
                 json.dumps(
                     {
                         "Format": "BEJSON",
-                        "Format_Version": "104a",
+                        "Format_Version": "105a",
                         "Format_Creator": "Elton Boehnen",
                         "Records_Type": ["GlobalEnv"],
                         "Fields": [

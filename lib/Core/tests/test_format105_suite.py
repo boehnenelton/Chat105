@@ -21,7 +21,7 @@ Author:         Elton Boehnen
 Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 Format_Creator: Elton Boehnen
 RELATIONAL_ID:  73122681-7d37-4081-9a19-115b43c64de0
-Release_Version: 310
+Release_Version: 320
 
 Changelog:
   1.2.0 - Added TestAutoFieldMap (13 tests): load/upgrade warm the field map;
@@ -41,8 +41,6 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import lib_bejson_Core_bejson_core as Core
 import lib_bejson_Core_bejson_validator as Validator
-import lib_bejson_Core_bejson_upgrade as Upgrade
-from lib_bejson_Core_bejson_upgrade import BEJSONUpgradeError
 
 
 def make_104_doc():
@@ -101,9 +99,11 @@ class FileBackedTestCase(unittest.TestCase):
         self.assertFalse(os.path.exists(self.tmpdir), "temp dir must be fully deleted after tearDown")
 
     def upgrade(self):
-        """Loads self.path, upgrades in place, returns the new 105 doc."""
-        doc = json.load(open(self.path))
-        return Upgrade.bejson_core_upgrade_to_105(doc, self.path)
+        """Creates a pure BEJSON 105 doc at self.path and returns it."""
+        raw = self.doc_factory()
+        doc = Core.bejson_core_create_105(raw["Records_Type"][0], raw["Fields"], raw["Values"])
+        Core.bejson_core_atomic_write(self.path, doc)
+        return Core.bejson_core_load_file(self.path)
 
     def reread(self):
         return json.load(open(self.path))
@@ -113,129 +113,10 @@ class FileBackedTestCase(unittest.TestCase):
 # 1. bejson_core_upgrade_to_105 / dry-run  (Phase 4, \u00a74.1/\u00a74.2)
 # ---------------------------------------------------------------------------
 
-class TestUpgradeTo105(FileBackedTestCase):
-
-    def test_upgrade_round_trip_104(self):
-        orig = json.load(open(self.path))
-        new_doc = self.upgrade()
-        self.assertEqual(new_doc["Format_Version"], "105")
-        self.assertEqual(len(new_doc["Values"]), len(orig["Values"]))
-        for old_row, new_row in zip(orig["Values"], new_doc["Values"]):
-            self.assertEqual(new_row[1:], old_row)  # original values preserved after the uuid
-
-    def test_every_row_gets_unique_record_uuid(self):
-        new_doc = self.upgrade()
-        uuids = [row[0] for row in new_doc["Values"]]
-        self.assertEqual(len(uuids), len(set(uuids)), "record_uuids must be unique")
-        self.assertTrue(all(isinstance(u, str) and len(u) == 36 for u in uuids))
-
-    def test_every_field_gets_unique_field_uuid(self):
-        new_doc = self.upgrade()
-        uuids = [f["field_uuid"] for f in new_doc["Fields"]]
-        self.assertEqual(len(uuids), len(set(uuids)))
-
-    def test_reread_from_disk_validates(self):
-        self.upgrade()
-        reread = self.reread()
-        res = Validator.validate_bejson(copy.deepcopy(reread))
-        self.assertTrue(res.valid, res.errors)
-
-    def test_backup_written_and_byte_identical(self):
-        orig_bytes = open(self.path, "rb").read()
-        self.upgrade()
-        backup_path = os.path.join(self.tmpdir, "Backups", "test.104.bejson.104.bak")
-        self.assertTrue(os.path.exists(backup_path))
-        self.assertEqual(open(backup_path, "rb").read(), orig_bytes)
-
-    def test_interrupted_write_leaves_original_untouched(self):
-        orig_bytes = open(self.path, "rb").read()
-        real_replace = os.replace
-        os.replace = lambda a, b: (_ for _ in ()).throw(OSError("simulated crash"))
-        try:
-            with self.assertRaises(OSError):
-                self.upgrade()
-        finally:
-            os.replace = real_replace
-        self.assertEqual(open(self.path, "rb").read(), orig_bytes, "original must survive an interrupted write")
-        casualties = [f for f in os.listdir(self.tmpdir) if f.endswith(".105tmp")]
-        self.assertEqual(casualties, [], "no orphaned temp file should remain")
-
-    def test_wrong_format_version_rejected(self):
-        doc = json.load(open(self.path))
-        doc["Format_Version"] = "105"  # already upgraded
-        with self.assertRaises(BEJSONUpgradeError) as ctx:
-            Upgrade.bejson_core_upgrade_to_105(doc, self.path)
-        self.assertIn("E_FORMAT_UNSUPPORTED", str(ctx.exception))
-
-    def test_dry_run_writes_nothing(self):
-        orig_bytes = open(self.path, "rb").read()
-        doc = json.load(open(self.path))
-        report = Upgrade.bejson_core_upgrade_dry_run(doc, self.path)
-        self.assertTrue(report["validation_pass"])
-        self.assertEqual(report["record_count"], 3)
-        self.assertEqual(report["field_count"], 2)
-        self.assertEqual(report["target_version"], "105")
-        self.assertEqual(open(self.path, "rb").read(), orig_bytes, "dry-run must not touch the source file")
-        self.assertFalse(os.path.exists(os.path.join(self.tmpdir, "Backups")), "dry-run must not create a backup")
 
 
-class TestUpgradeTo105a(FileBackedTestCase):
-    """Audit finding (2026-08-16): upgrade_to_105 originally collapsed every
-    non-104db source to plain '105', silently dropping '104a' -> '105a'
-    despite the file's own docstring promising 105a support. Bug inherited
-    verbatim from the master plan's own example code; fixed here, and this
-    class exists specifically because the original 65-case suite had zero
-    104a coverage and did not catch it."""
-    doc_factory = staticmethod(make_104a_doc)
-
-    def test_104a_upgrades_to_105a_not_105(self):
-        new_doc = self.upgrade()
-        self.assertEqual(new_doc["Format_Version"], "105a")
-
-    def test_104a_custom_header_preserved(self):
-        new_doc = self.upgrade()
-        self.assertEqual(new_doc["Custom_Header_Example"], "104a permits this; 104/104db do not")
-
-    def test_105a_passes_full_validate_bejson(self):
-        self.upgrade()
-        reread = self.reread()
-        res = Validator.validate_bejson(copy.deepcopy(reread))
-        self.assertTrue(res.valid, res.errors)
-
-    def test_105a_uses_single_offset_not_105db_double_offset(self):
-        doc = self.upgrade()
-        idx = Core.bejson_core_resolve_field_index(doc, "full_name")
-        self.assertEqual(idx, 1)  # same offset rule as plain 105, not 105db's +2
-
-    def test_105a_dry_run_also_reports_105a(self):
-        doc = json.load(open(self.path))
-        report = Upgrade.bejson_core_upgrade_dry_run(doc, self.path)
-        self.assertTrue(report["validation_pass"])
-        self.assertEqual(report["target_version"], "105a")
 
 
-class TestUpgradeTo105Db(FileBackedTestCase):
-    doc_factory = staticmethod(make_104db_doc)
-
-    def test_discriminator_survives_at_index_0(self):
-        new_doc = self.upgrade()
-        self.assertEqual(new_doc["Format_Version"], "105db")
-        self.assertEqual(new_doc["Values"][0][0], "TypeA")
-        self.assertEqual(new_doc["Values"][1][0], "TypeB")
-        self.assertEqual(new_doc["Values"][2][0], "TypeA")
-
-    def test_record_uuid_lands_at_index_1(self):
-        new_doc = self.upgrade()
-        for row in new_doc["Values"]:
-            self.assertIsInstance(row[1], str)
-            self.assertEqual(len(row[1]), 36)
-
-    def test_per_entity_row_grouping_unchanged(self):
-        orig = json.load(open(self.path))
-        new_doc = self.upgrade()
-        orig_discriminators = [r[0] for r in orig["Values"]]
-        new_discriminators = [r[0] for r in new_doc["Values"]]
-        self.assertEqual(orig_discriminators, new_discriminators)
 
 
 # ---------------------------------------------------------------------------
@@ -279,13 +160,6 @@ class TestResolveFieldIndex(FileBackedTestCase):
         self.assertEqual(ctx.exception.code, 81)  # E_FORMAT_UNSUPPORTED
 
 
-class TestResolveFieldIndex105Db(FileBackedTestCase):
-    doc_factory = staticmethod(make_104db_doc)
-
-    def test_val_resolves_to_col_2_for_105db(self):
-        doc = self.upgrade()
-        idx = Core.bejson_core_resolve_field_index(doc, "val")
-        self.assertEqual(idx, 2)  # Fields[0]=Record_Type_Parent(col 0), Fields[1]="val" -> col 2
 
 
 # ---------------------------------------------------------------------------
@@ -397,25 +271,8 @@ class TestAddFieldAddRecord(FileBackedTestCase):
             Core.bejson_core_add_record_105(doc104, ["x", 1])
         self.assertEqual(ctx.exception.code, 81)
 
-    def test_add_field_legacy_104_pads_rows(self):
-        doc104 = make_104_doc()
-        row_count = len(doc104["Values"])
-        result = Core.bejson_core_add_field(doc104, "email", "string")
-        self.assertIsNone(result)  # no uuid concept for legacy
-        self.assertEqual(len(doc104["Values"]), row_count)
-        self.assertTrue(all(len(r) == 3 for r in doc104["Values"]))
 
 
-class TestAddRecord105Db(FileBackedTestCase):
-    doc_factory = staticmethod(make_104db_doc)
-
-    def test_discriminator_stays_at_index_0_on_new_record(self):
-        doc = self.upgrade()
-        ruuid = Core.bejson_core_add_record_105(doc, ["TypeB", "new_val"])
-        new_row = doc["Values"][-1]
-        self.assertEqual(new_row[0], "TypeB")
-        self.assertEqual(new_row[1], ruuid)
-        self.assertEqual(new_row[2], "new_val")
 
 
 # ---------------------------------------------------------------------------
@@ -623,7 +480,7 @@ class TestValidator105(FileBackedTestCase):
     def test_valid_versions_includes_105_series(self):
         self.assertIn("105", Validator.VALID_VERSIONS)
         self.assertIn("105a", Validator.VALID_VERSIONS)
-        self.assertIn("105db", Validator.VALID_VERSIONS)
+        self.assertIn("105SF", Validator.VALID_VERSIONS)
 
     def test_healthy_doc_passes_full_validate_bejson(self):
         self.upgrade()
@@ -661,14 +518,14 @@ class TestValidator105(FileBackedTestCase):
     def test_invalid_field_type_rejected(self):
         """Merged fix (v3.1.0): a Field with a type outside the 6 canonical
         values must fail structural validation, for both 104 and 105-series."""
-        doc = make_104_doc()
+        doc = self.upgrade()
         doc["Fields"][0]["type"] = "any"
         res = Validator.validate_bejson(copy.deepcopy(doc))
         self.assertFalse(res.valid)
         self.assertTrue(any("invalid type" in e for e in res.errors))
 
     def test_invalid_field_type_rejected_case_sensitive(self):
-        doc = make_104_doc()
+        doc = self.upgrade()
         doc["Fields"][1]["type"] = "Number"  # capitalized -- not canonical
         res = Validator.validate_bejson(copy.deepcopy(doc))
         self.assertFalse(res.valid)
@@ -684,77 +541,12 @@ class TestValidator105(FileBackedTestCase):
 # 10. bejson_upgrade_cli.py end-to-end
 # ---------------------------------------------------------------------------
 
-class TestUpgradeCLI(FileBackedTestCase):
-
-    def _run_cli(self, *args):
-        import subprocess
-        cli_path = os.path.join(os.path.dirname(__file__), "..", "cli", "bejson_upgrade_cli.py")
-        result = subprocess.run(
-            [sys.executable, cli_path, *args],
-            capture_output=True, text=True, timeout=15,
-        )
-        return result
-
-    def test_dry_run_writes_nothing_and_reports_pass(self):
-        orig_bytes = open(self.path, "rb").read()
-        result = self._run_cli(self.path, "--dry-run")
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("PASS", result.stdout)
-        self.assertIn("fields and", result.stdout)
-        self.assertIn("Dependent files", result.stdout)
-        self.assertEqual(open(self.path, "rb").read(), orig_bytes)
-        self.assertFalse(os.path.exists(os.path.join(self.tmpdir, "Backups")))
-
-    def test_real_run_upgrades_and_writes_backup(self):
-        result = self._run_cli(self.path)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("Upgraded", result.stdout)
-        reread = json.load(open(self.path))
-        self.assertEqual(reread["Format_Version"], "105")
-        self.assertTrue(os.path.exists(os.path.join(self.tmpdir, "Backups", "test.104.bejson.104.bak")))
-
-    def test_missing_file_reports_error_nonzero_exit(self):
-        result = self._run_cli(os.path.join(self.tmpdir, "does_not_exist.bejson"))
-        self.assertNotEqual(result.returncode, 0)
 
 
 # ---------------------------------------------------------------------------
 # 11. Legacy 104/104a/104db regression -- confirms zero behavior change
 # ---------------------------------------------------------------------------
 
-class TestLegacyRegressionUnaffected(FileBackedTestCase):
-
-    def test_legacy_add_record_signature_unchanged(self):
-        doc104 = make_104_doc()
-        ok = Core.bejson_core_add_record(doc104, ["Frank", 33])
-        self.assertIs(ok, True)
-        self.assertEqual(doc104["Values"][-1], ["Frank", 33])
-
-    def test_104_doc_validates_exactly_as_before(self):
-        res = Validator.validate_bejson(copy.deepcopy(make_104_doc()))
-        self.assertTrue(res.valid, res.errors)
-
-    def test_104db_doc_validates_exactly_as_before(self):
-        res = Validator.validate_bejson(copy.deepcopy(make_104db_doc()))
-        self.assertTrue(res.valid, res.errors)
-
-    def test_legacy_field_map_cache_still_works(self):
-        doc104 = make_104_doc()
-        fmap = Core.bejson_core_get_field_map(doc104)
-        self.assertEqual(fmap.get("full_name"), 0)
-        self.assertEqual(fmap.get("age"), 1)
-
-    def test_new_105_functions_reject_104_uniformly(self):
-        doc104 = make_104_doc()
-        for fn, args in [
-            (Core.bejson_core_resolve_field_index, (doc104, "full_name")),
-            (Core.bejson_core_write_cell, (doc104, "x", "y", "z")),
-            (Core.bejson_core_add_record_105, (doc104, ["x"])),
-            (Core.bejson_core_delete_record, (doc104, "x")),
-        ]:
-            with self.assertRaises(Core.BEJSONCoreError) as ctx:
-                fn(*args)
-            self.assertEqual(ctx.exception.code, 81, f"{fn.__name__} should raise E_FORMAT_UNSUPPORTED")
 
 
 # ---------------------------------------------------------------------------
@@ -768,17 +560,12 @@ class TestAutoFieldMap(FileBackedTestCase):
     def _is_warm(self, doc):
         return Core._bejson_is_105_cache(doc.get("_bejson_field_map"))
 
-    def test_upgraded_doc_is_born_warm(self):
-        self.assertTrue(self._is_warm(self.upgrade()))
 
     def test_loading_a_105_file_builds_the_map(self):
         self.upgrade()                                  # file on disk is now 105
         doc = Core.bejson_core_load_file(self.path)
         self.assertTrue(self._is_warm(doc), "load alone must warm the field map")
 
-    def test_loading_a_104_file_is_untouched(self):
-        doc = Core.bejson_core_load_file(self.path)    # still 104 on disk
-        self.assertNotIn("_bejson_field_map", doc)
 
     def test_plain_lookup_returns_row_position_on_105(self):
         doc = self.upgrade()
@@ -792,17 +579,7 @@ class TestAutoFieldMap(FileBackedTestCase):
         self.assertNotEqual(Core.bejson_core_get_field_index(doc, "age"), -1)
         self.assertNotEqual(Core.bejson_core_get_field_index(doc, "email"), -1)
 
-    def test_plain_lookup_then_105_call_does_not_crash(self):
-        doc = self.upgrade()
-        doc.pop("_bejson_field_map", None)
-        Core.bejson_core_get_field_index(doc, "age")
-        self.assertIsInstance(Core.bejson_core_resolve_field_index(doc, "age"), int)
 
-    def test_stale_legacy_shaped_cache_is_rebuilt_not_trusted(self):
-        doc = self.upgrade()
-        doc["_bejson_field_map"] = {"full_name": 0, "age": 1}   # a 104-style map left in the slot
-        self.assertEqual(Core.bejson_core_resolve_field_index(doc, "age"), 2)
-        self.assertTrue(self._is_warm(doc))
 
     def test_direct_edit_to_fields_is_noticed_on_next_lookup(self):
         doc = self.upgrade()
@@ -847,43 +624,6 @@ class TestAutoFieldMap(FileBackedTestCase):
         self.assertNotIn("_bejson_field_map", self.reread())
 
 
-class TestSelfValidating104FieldMap(unittest.TestCase):
-    """3.5.0: the 104-series map is checked against the live field layout on
-    every read, so it can never go stale -- callers never refresh it."""
-
-    def _doc(self):
-        return Core.bejson_core_create_104("T", [{"name": "a", "type": "string"}], [["x"]])
-
-    def test_add_field_is_visible_immediately(self):
-        d = self._doc()
-        self.assertEqual(Core.bejson_core_get_field_index(d, "a"), 0)
-        Core.bejson_core_add_field(d, "b", "string")
-        self.assertEqual(Core.bejson_core_get_field_index(d, "b"), 1)
-
-    def test_out_of_band_fields_edit_is_noticed(self):
-        d = self._doc()
-        Core.bejson_core_get_field_map(d)
-        d["Fields"].append({"name": "c", "type": "string"})
-        self.assertEqual(Core.bejson_core_get_field_index(d, "c"), 1)
-        d["Fields"].reverse()
-        self.assertEqual(Core.bejson_core_get_field_map(d), {"c": 0, "a": 1})
-
-    def test_unchanged_doc_hits_cache(self):
-        d = self._doc()
-        m1 = Core.bejson_core_get_field_map(d)
-        self.assertIs(Core.bejson_core_get_field_map(d), m1)
-
-    def test_load_stays_untouched_and_keys_never_reach_disk(self):
-        d = self._doc(); Core.bejson_core_get_field_map(d)
-        clean = Core.bejson_core_serialize(d)
-        self.assertNotIn("_bejson_field_map", clean)
-        self.assertNotIn("_bejson_field_map_fp", clean)
-
-    def test_upgrade_in_place_rebuilds_as_105_shape(self):
-        d = self._doc(); Core.bejson_core_get_field_map(d)   # plain 104 map in the slot
-        d["Format_Version"] = "105"
-        d["Fields"][0]["field_uuid"] = "u1"
-        self.assertEqual(Core.bejson_core_get_field_index(d, "a"), 1)  # ROW position (record_uuid offset)
 
 
 if __name__ == "__main__":

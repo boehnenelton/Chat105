@@ -4,11 +4,11 @@ Family:          AI_Extensions
 Module Purpose:  Registers Slots 8 (cognitive_longterm) and 9 (cognitive_working) under BUBBLE_MAX_ALLOTMENTS=12
                  without colliding with Modern_Agent Rank 7 (core_necessity_instructions).
 Version:         2.1.0
-Release_Version: 311
+Release_Version: 320
 Date:            2026-11-30
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   7a1b4c2d-9e3f-4a12-8b56-1c2d3e4f5a03
+RELATIONAL_ID:   063602e0-1d53-4cff-8ca1-3cbee27eaa41
 """
 from __future__ import annotations
 
@@ -35,7 +35,7 @@ from lib_bejson_AI_Extensions_cognitive_adapter import (  # noqa: E402
     load_cognitive_gate,
 )
 
-VERSION = "2.1.0"
+VERSION = "2.3.1"
 
 COGNITIVE_DIRECTIVES: Dict[str, str] = {
     "cognitive_longterm": (

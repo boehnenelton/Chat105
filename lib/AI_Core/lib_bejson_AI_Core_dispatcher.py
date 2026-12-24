@@ -4,7 +4,7 @@ Family:          AI_Core
 Module Purpose:  Tier 1 Master Ingress & Universal Router for the Multi-AI Provider Gateway
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 1: Abstraction Layers)
 Version:         2.2.0
-Release_Version: 311
+Release_Version: 320
 Date:            2026-12-05
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
@@ -34,6 +34,11 @@ from lib_bejson_AI_Core_errors import (  # noqa: E402
     ERR_AI_HTTP_TIMEOUT,
     ERR_AI_PROVIDER_NOT_REGISTERED,
     ERR_AI_UNKNOWN_PROVIDER,
+)
+from lib_bejson_AI_Core_canvas_preview import (  # noqa: E402
+    extract_canvas_preview_payload,
+    inject_canvas_preview_context,
+    is_canvas_preview_enabled,
 )
 from lib_bejson_AI_Core_client_base import BaseAIClient  # noqa: E402
 from lib_bejson_AI_Core_client_geminiinteractions import GeminiInteractionsClient  # noqa: E402
@@ -369,6 +374,18 @@ class AIDispatcher:
             preprocessed_request_payload = self.extension_parser_registry.execute_extension_pre_parsers(preprocessed_request_payload)
         preprocessed_request_payload = self.plugin_registry.run_stage("pre", preprocessed_request_payload)
 
+        # Tier 2 Web Preview Canvas Context Injection (when canvas_preview_enabled is True)
+        canvas_preview_active_flag = is_canvas_preview_enabled(
+            preprocessed_request_payload,
+            self.tooling_registry.config_manager,
+        )
+        if canvas_preview_active_flag:
+            preprocessed_request_payload = inject_canvas_preview_context(
+                preprocessed_request_payload,
+                config_manager=self.tooling_registry.config_manager,
+                force=True,
+            )
+
         # Tier 2 Tooling Gate & Injection
         # tool_loop_enabled=False: the caller executes tools itself; AI_Core must neither inject nor run any.
         active_tooling_subsystem = self.tooling_registry.get_active_system() if tool_loop_enabled else None
@@ -376,6 +393,9 @@ class AIDispatcher:
             compiled_provider_tools_list = active_tooling_subsystem.build_provider_tools()
             if compiled_provider_tools_list:
                 preprocessed_request_payload["tools"] = compiled_provider_tools_list
+        elif isinstance(preprocessed_request_payload.get("tools"), list) and not preprocessed_request_payload["tools"]:
+            # Caller explicitly disabled tools for this turn (e.g. Direct Mode or all tools unchecked); strip empty array before wire send.
+            preprocessed_request_payload.pop("tools", None)
 
         # Tier 1 Outbound Translation
         outbound_provider_wire_payload = self.translator.to_provider_payload(
@@ -408,12 +428,19 @@ class AIDispatcher:
             target_model_name_identifier=effective_model_identifier_name,
         )
 
-        # Multi-Turn Tool Execution Loop (Interactions or active tooling system)
-        if active_tooling_subsystem is not None:
+        # Multi-Turn Tool Execution Loop (boolean-gated via tool_loop_auto_enabled in ai_global_config.105a.bejson)
+        executed_tool_calls_trace: List[Dict[str, Any]] = []
+        tool_execution_roundtrip_counter = 0
+        tool_loop_auto_enabled_flag = bool(
+            self.tooling_registry.config_manager.get_setting("tool_loop_auto_enabled", True)
+        )
+        tool_trace_enabled_flag = bool(
+            self.tooling_registry.config_manager.get_setting("tool_trace_enabled", True)
+        )
+        if active_tooling_subsystem is not None and tool_loop_auto_enabled_flag:
             maximum_tool_roundtrips_limit = int(
                 self.tooling_registry.config_manager.get_setting("max_tool_roundtrips", 5)
             )
-            tool_execution_roundtrip_counter = 0
 
             while (
                 normalized_response_envelope.get("tool_calls")
@@ -428,15 +455,32 @@ class AIDispatcher:
                     tool_execution_result_envelope = active_tooling_subsystem.execute_tool_call(
                         single_tool_call_record
                     )
+                    result_blocks = tool_execution_result_envelope.get("result", [])
+                    result_text_full = ""
+                    if isinstance(result_blocks, list) and result_blocks:
+                        first_block = result_blocks[0]
+                        result_text_full = str(
+                            first_block.get("text", "") if isinstance(first_block, dict) else first_block
+                        )
+                    if tool_trace_enabled_flag:
+                        executed_tool_calls_trace.append({
+                            "turn": tool_execution_roundtrip_counter,
+                            "name": str(tool_execution_result_envelope.get("name", "")),
+                            "call_id": str(tool_execution_result_envelope.get("call_id", "")),
+                            "arguments": single_tool_call_record.get("arguments", {}),
+                            "is_error": bool(tool_execution_result_envelope.get("is_error", False)),
+                            "result_preview": result_text_full[:1000],
+                            "result_output": result_text_full[:16000],
+                        })
                     tool_feedback_inputs_list.append({
                         "type": "function_result",
                         "name": str(tool_execution_result_envelope.get("name", "")),
                         "call_id": str(tool_execution_result_envelope.get("call_id", "")),
-                        "result": tool_execution_result_envelope.get("result", []),
+                        "result": result_blocks,
                     })
 
                 next_turn_request_payload: Dict[str, Any] = {
-                    "model": resolved_model_identifier_name,
+                    "model": effective_model_identifier_name,
                     "inputs": tool_feedback_inputs_list,
                 }
                 if interaction_session_id_token:
@@ -453,7 +497,7 @@ class AIDispatcher:
                     client_driver_instance=provider_client_instance,
                     target_provider_identifier_name=target_provider_identifier,
                     provider_wire_payload_dictionary=next_turn_wire_payload,
-                    resolved_model_identifier_name=resolved_model_identifier_name,
+                    resolved_model_identifier_name=effective_model_identifier_name,
                     vault_custom_file_path=resolved_vault_file_path,
                     explicit_api_keys_list=resolved_explicit_keys,
                     maximum_key_rotation_retries=resolved_maximum_key_retries,
@@ -461,12 +505,20 @@ class AIDispatcher:
                     excluded_flags=resolved_excluded_flags,
                     paid_only=resolved_paid_only_flag,
                 )
+                effective_model_identifier_name = (
+                    str(raw_next_turn_response.get("_effective_model") or "")
+                    or effective_model_identifier_name
+                )
 
                 normalized_response_envelope = self.translator.from_provider_response(
                     target_provider_identifier,
                     raw_next_turn_response,
-                    target_model_name_identifier=resolved_model_identifier_name,
+                    target_model_name_identifier=effective_model_identifier_name,
                 )
+
+        if tool_trace_enabled_flag and executed_tool_calls_trace:
+            normalized_response_envelope["tool_calls"] = executed_tool_calls_trace
+            normalized_response_envelope["tool_loop_turns"] = tool_execution_roundtrip_counter
 
         # Tier 2 Outbound Modular & Extension Parsers
         if self.parser_registry.is_post_parser_enabled():
@@ -480,6 +532,12 @@ class AIDispatcher:
         cleaned_response_envelope = self.postprocessor.process(
             normalized_response_envelope,
             expected_format=expected_response_format_token,
+        )
+
+        # Tier 2 Outbound Web Preview Canvas Extraction
+        cleaned_response_envelope["canvas_preview"] = extract_canvas_preview_payload(
+            str(cleaned_response_envelope.get("text", "") or ""),
+            enabled=canvas_preview_active_flag,
         )
 
         # Tier 2 Post-Processing Modular Renderer Gate
@@ -606,6 +664,23 @@ def Get_Turn_Continuation_Command(response_payload_dictionary: Dict[str, Any]) -
             "continuation_prompt": str(response_payload_dictionary.get("continuation_prompt", "")),
         }
     return None
+
+
+def Get_Canvas_Preview(response_payload_dictionary: Dict[str, Any]) -> Dict[str, Any]:
+    """Retrieve structured canvas_preview payload if present."""
+    canvas_payload = response_payload_dictionary.get("canvas_preview")
+    if isinstance(canvas_payload, dict):
+        return canvas_payload
+    return {
+        "enabled": False,
+        "action": "none",
+        "html": "",
+        "title": "",
+        "bytes": 0,
+        "commands": [],
+        "code_blocks": [],
+        "clean_text": Get_Response_Text(response_payload_dictionary),
+    }
 
 
 def Get_Rendered_Output(response_payload_dictionary: Dict[str, Any]) -> str:

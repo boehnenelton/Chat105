@@ -4,7 +4,7 @@ Family:          AI_Core
 Module Purpose:  Tier 2 Outbound Pipeline Gate (Response Cleaning, JSON/XML Parsing, Content Sanitizers)
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 2: Model Features & Gates)
 Version:         2.1.0
-Release_Version: 311
+Release_Version: 320
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

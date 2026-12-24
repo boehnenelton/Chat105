@@ -67,8 +67,16 @@ def main() -> None:
     print(f" Host: {args.host}")
     print(f" Port: {args.port}")
     print(f" Profiles Loaded: {len(profiles)}")
-    for p in profiles:
-        print(f"  · {p['avatar']} {p['name']} ({p['job']})")
+    for profile_summary in profiles:
+        profile_role_label = (
+            profile_summary.get("job")
+            or profile_summary.get("archetype")
+            or "standard"
+        )
+        print(
+            f"  · {profile_summary.get('avatar', '🤖')} "
+            f"{profile_summary.get('name', 'Unnamed')} ({profile_role_label})"
+        )
     print(f" Local URL: {local_url}")
     print(DIVIDER_49)
 

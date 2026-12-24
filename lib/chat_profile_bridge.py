@@ -4,7 +4,7 @@ Family:          Chat105
 Module Purpose:  Modular Pre-Parser and Renderer Bridge connecting BEJSON 105 Profiles to AI_Core Dispatcher
 Architecture:    BEJSON 105 Modular Architecture (Pre-Parse & Post-Process Rendering)
 Version:         1.0.0
-Release_Version: 310
+Release_Version: 320
 Date Created:    2026-11-18
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 License:         PolyForm-Noncommercial-1.0.0
@@ -30,6 +30,7 @@ for p in (_CORE_DIR, _AI_CORE_DIR, _AI_EXT_DIR):
 
 from lib_bejson_AI_Core_context_bubble import ai_bubble_prepare
 from lib_bejson_AI_Core_parser_base import BaseModularParser
+from lib_bejson_AI_Core_canvas_preview import strip_canvas_directives
 from lib_bejson_AI_Core_renderer_base import BaseRenderer
 from lib_bejson_AI_Extensions_profile_compiler import ProfileCompiler2
 
@@ -64,6 +65,10 @@ class ProfileModularPreParser(BaseModularParser):
         - Updates model parameters (temperature, max_output_tokens)
         - Records profile & context bubble telemetry in request payload
         """
+        global_system_prefix_text = str(
+            incoming_request_payload_dict.get("global_system_instruction_prefix") or ""
+        ).strip()
+
         profile = (
             incoming_request_payload_dict.get("active_profile")
             or incoming_request_payload_dict.get("profile")
@@ -71,6 +76,15 @@ class ProfileModularPreParser(BaseModularParser):
         )
 
         if not profile or not isinstance(profile, dict):
+            if global_system_prefix_text:
+                existing_sys_instruction = str(
+                    incoming_request_payload_dict.get("system_instruction") or ""
+                ).strip()
+                incoming_request_payload_dict["system_instruction"] = (
+                    f"=== [GLOBAL SYSTEM INSTRUCTIONS] ===\n{global_system_prefix_text}\n\n{existing_sys_instruction}".strip()
+                    if existing_sys_instruction
+                    else global_system_prefix_text
+                )
             return incoming_request_payload_dict
 
         # Extract user input to evaluate triggers
@@ -176,6 +190,16 @@ class ProfileModularPreParser(BaseModularParser):
             incoming_request_payload_dict["system_instruction"] = compiled_sys_instruction
             self.last_bubble = {}
 
+        if global_system_prefix_text:
+            assembled_sys_instruction = str(
+                incoming_request_payload_dict.get("system_instruction") or ""
+            ).strip()
+            incoming_request_payload_dict["system_instruction"] = (
+                f"=== [GLOBAL SYSTEM INSTRUCTIONS] ===\n{global_system_prefix_text}\n\n{assembled_sys_instruction}".strip()
+                if assembled_sys_instruction
+                else global_system_prefix_text
+            )
+
         # Parameter governance from Core v3 profile
         temperature = profile.get("Temperature")
         if temperature is not None and "temperature" not in incoming_request_payload_dict:
@@ -221,7 +245,6 @@ class ProfileModularPreParser(BaseModularParser):
         telemetry_payload: Dict[str, Any] = {
             "name": profile_name,
             "archetype": profile.get("Archetype", ""),
-            "archetype": profile.get("Archetype", ""),
             "temper": new_temper,
             "delta_t": delta_t,
             "state_title": state_title,
@@ -230,6 +253,8 @@ class ProfileModularPreParser(BaseModularParser):
             "avatar_type": profile.get("Avatar_Type", "Emoji"),
             "avatar_url": profile.get("Avatar_Source_Url", ""),
             "context_bubble": self.last_bubble,
+            "global_prefix_active": bool(global_system_prefix_text),
+            "global_prefix_chars": len(global_system_prefix_text),
         }
         self.last_telemetry = telemetry_payload
         incoming_request_payload_dict["_profile_telemetry"] = telemetry_payload
@@ -331,6 +356,10 @@ class ProfileModularRenderer(BaseRenderer):
 
         clean_body_text = mod_pattern.sub(_extract_file_mod, clean_body_text).strip()
         cleaned_response_envelope_dict["file_modifications"] = file_modifications
+        # Strip <canvas_preview> / <canvas_clear> / :::tool:*_canvas::: blocks from chat prose
+        canvas_env = cleaned_response_envelope_dict.get("canvas_preview")
+        if isinstance(canvas_env, dict) and canvas_env.get("enabled") and canvas_env.get("commands"):
+            raw_text = strip_canvas_directives(raw_text)
 
         # 3. Render thought blocks into collapsible disclosure card
         thought_html = ""

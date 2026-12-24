@@ -4,7 +4,7 @@ Family:          AI_Core
 Module Purpose:  Built-In BEJSON 105 Context Bubble Allotments (Policy, Profile, Attachments, Silent Context, URL Context, Chat History)
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 2: Context Bubble Allotment Builders)
 Version:         2.0.0
-Release_Version: 311
+Release_Version: 320
 Date:            2026-11-20
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
@@ -78,7 +78,7 @@ def _limit(ctx: BubbleContext) -> int:
     return max(1, int(ctx.budget_chars)) + 1024
 
 
-GEMINI_GATE_FILENAMES = ("gemini_md_gate.105a.bejson", "gemini_md_gate.104a.bejson")
+GEMINI_GATE_FILENAMES = ("gemini_md_gate.105a.bejson", "gemini_md_gate.105a.bejson")
 GEMINI_GATE_DEFAULTS: Dict[str, Any] = {
     "enabled": False,
     "home_subdir": ".gemini",

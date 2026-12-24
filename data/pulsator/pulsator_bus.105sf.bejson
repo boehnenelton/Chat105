@@ -1,0 +1,253 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105SF",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "PulseChannel",
+    "SessionRecord",
+    "SignalDispatch",
+    "TaskQueue",
+    "PausedTask",
+    "HeartbeatLog"
+  ],
+  "Fields_PulseChannel": [
+    {
+      "name": "channel_key",
+      "type": "string",
+      "field_uuid": "b0298359-624f-4dc2-a693-4ad2c0f77540"
+    },
+    {
+      "name": "domain",
+      "type": "string",
+      "field_uuid": "0e17589c-6f6f-44ff-aeb9-13913a9bcffe"
+    },
+    {
+      "name": "interval_sec",
+      "type": "integer",
+      "field_uuid": "a6552519-0dad-439d-9b05-99a39ff79ca2"
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "field_uuid": "f941d530-ac19-4a06-9789-a6e79e9c63c9"
+    },
+    {
+      "name": "last_tick_utc",
+      "type": "string",
+      "field_uuid": "d4783b82-d246-43e3-84ea-4eebdc064132"
+    },
+    {
+      "name": "last_error",
+      "type": "string",
+      "field_uuid": "2aa0c61b-8a81-45f5-a191-f6931f27686d"
+    }
+  ],
+  "Values_PulseChannel": [
+    [
+      "b39b9bf6-257d-49ae-87aa-3dc78e3fc8f3",
+      "chat105",
+      "chat",
+      10,
+      "ACTIVE",
+      null,
+      null
+    ],
+    [
+      "a956bd34-db64-4ea6-990c-f57a2c0395a1",
+      "ai_core",
+      "ai",
+      15,
+      "IDLE",
+      null,
+      null
+    ],
+    [
+      "7a3f612b-e29c-468a-8480-58fb707ea926",
+      "automation",
+      "automation",
+      15,
+      "IDLE",
+      null,
+      null
+    ]
+  ],
+  "Fields_SessionRecord": [
+    {
+      "name": "session_key",
+      "type": "string",
+      "field_uuid": "0b3a2257-fa22-4301-8fde-08ab9c5d1c61"
+    },
+    {
+      "name": "channel_fk",
+      "type": "string",
+      "field_uuid": "05335b3c-e07d-40c2-b8d5-e40db12ea0ee",
+      "fk_target_entity": "PulseChannel",
+      "fk_on_delete": "cascade"
+    },
+    {
+      "name": "owner_pid",
+      "type": "integer",
+      "field_uuid": "e79f4fe6-0c05-459c-9233-2468ebc1d1f3"
+    },
+    {
+      "name": "started_utc",
+      "type": "string",
+      "field_uuid": "d611cd79-3aa2-4b2b-8be0-17f62fa6782d"
+    },
+    {
+      "name": "expires_utc",
+      "type": "string",
+      "field_uuid": "c15f62ff-42fb-4275-8a88-2bc25419ea44"
+    },
+    {
+      "name": "state",
+      "type": "string",
+      "field_uuid": "80fad6bf-94db-4693-a587-ebdab8b90c49"
+    }
+  ],
+  "Values_SessionRecord": [],
+  "Fields_SignalDispatch": [
+    {
+      "name": "signal_key",
+      "type": "string",
+      "field_uuid": "965b758f-1c57-4856-a08a-447e031fdd48"
+    },
+    {
+      "name": "source_channel_fk",
+      "type": "string",
+      "field_uuid": "1800c9b9-3fd8-4a83-8775-51664e432e23",
+      "fk_target_entity": "PulseChannel",
+      "fk_on_delete": "restrict"
+    },
+    {
+      "name": "target_channel_fk",
+      "type": "string",
+      "field_uuid": "dd76c6cd-3a2b-4db3-99bd-4907bc72f02a",
+      "fk_target_entity": "PulseChannel",
+      "fk_on_delete": "null"
+    },
+    {
+      "name": "signal_type",
+      "type": "string",
+      "field_uuid": "cd0f7429-50be-47fc-8c1d-c6411ed88b14"
+    },
+    {
+      "name": "payload",
+      "type": "object",
+      "field_uuid": "71cd4d3a-55de-47ca-9a92-688ceb8f2312"
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "field_uuid": "28c41126-bab9-4944-8c65-7bfb58aa4c25"
+    },
+    {
+      "name": "dispatched_utc",
+      "type": "string",
+      "field_uuid": "4995edbb-b07e-463a-ab13-283febd20eeb"
+    }
+  ],
+  "Values_SignalDispatch": [],
+  "Fields_TaskQueue": [
+    {
+      "name": "task_key",
+      "type": "string",
+      "field_uuid": "1c832907-1f49-46bb-8103-607a3d47bf9d"
+    },
+    {
+      "name": "signal_fk",
+      "type": "string",
+      "field_uuid": "a95e2024-35a3-4123-ae02-097ac9d9e109",
+      "fk_target_entity": "SignalDispatch",
+      "fk_on_delete": "null"
+    },
+    {
+      "name": "channel_fk",
+      "type": "string",
+      "field_uuid": "9dd8d5e5-79c3-4dd4-85bd-f9037b84f2a9",
+      "fk_target_entity": "PulseChannel",
+      "fk_on_delete": "null"
+    },
+    {
+      "name": "priority",
+      "type": "integer",
+      "field_uuid": "1dc81855-a9a1-479c-bf63-16a6eee01c91"
+    },
+    {
+      "name": "task_spec",
+      "type": "object",
+      "field_uuid": "b584723b-5a2a-4372-aa86-da2dd76d8984"
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "field_uuid": "be1544a6-d0dd-4c06-be1f-d5f8e85f1f16"
+    },
+    {
+      "name": "updated_utc",
+      "type": "string",
+      "field_uuid": "81133701-8018-47c7-a6f4-c14ec16389bb"
+    }
+  ],
+  "Values_TaskQueue": [],
+  "Fields_PausedTask": [
+    {
+      "name": "pause_key",
+      "type": "string",
+      "field_uuid": "37e5eebb-b339-4884-8c11-e5624f725f00"
+    },
+    {
+      "name": "task_fk",
+      "type": "string",
+      "field_uuid": "2db038e1-c366-4ece-bcaf-4a1b40dc3dee",
+      "fk_target_entity": "TaskQueue",
+      "fk_on_delete": "cascade"
+    },
+    {
+      "name": "reason",
+      "type": "string",
+      "field_uuid": "b6448b40-3769-4a89-8af7-a904eb47f61e"
+    },
+    {
+      "name": "resume_after_utc",
+      "type": "string",
+      "field_uuid": "4e00de05-90dc-42e2-9e55-bd14adadcc0b"
+    },
+    {
+      "name": "checkpoint",
+      "type": "object",
+      "field_uuid": "9a4d0b67-d96f-4489-9d4f-d97794f8189c"
+    }
+  ],
+  "Values_PausedTask": [],
+  "Fields_HeartbeatLog": [
+    {
+      "name": "channel_fk",
+      "type": "string",
+      "field_uuid": "991cdfa6-6a62-43a4-8687-eb7fa12c905c",
+      "fk_target_entity": "PulseChannel",
+      "fk_on_delete": "cascade"
+    },
+    {
+      "name": "tick_utc",
+      "type": "string",
+      "field_uuid": "b6678105-4bac-45ec-b7aa-140cd705fc49"
+    },
+    {
+      "name": "outcome",
+      "type": "string",
+      "field_uuid": "5297ebdd-d456-43e0-aa84-f7115fec3b75"
+    },
+    {
+      "name": "duration_ms",
+      "type": "integer",
+      "field_uuid": "9ce7b842-f176-4998-9995-2bcd1db693e0"
+    },
+    {
+      "name": "summary",
+      "type": "string",
+      "field_uuid": "1e7daa38-024b-40a5-9e6a-f45ad424a9f5"
+    }
+  ],
+  "Values_HeartbeatLog": []
+}

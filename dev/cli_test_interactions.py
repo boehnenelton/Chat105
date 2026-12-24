@@ -9,7 +9,7 @@ Version:        1.0.0
 Date Created:   2026-11-26
 Author Credit:  Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 License:        PolyForm-Noncommercial-1.0.0
-RELATIONAL_ID:  8203bb84-a1d5-437d-a0aa-34e111834f43
+RELATIONAL_ID:  063602e0-1d53-4cff-8ca1-3cbee27eaa41
 """
 from __future__ import annotations
 
@@ -182,7 +182,7 @@ def run_mock_verification(model: str, profile_name: Optional[str], tool_name: Op
         assert "system_instruction" in captured_payloads[0], "Turn 1 missing system_instruction"
         assert "previous_interaction_id" not in captured_payloads[0], "Turn 1 unexpected previous_interaction_id"
         assert captured_payloads[1].get("previous_interaction_id") == "cli-mock-inter-1", "Turn 2 missing previous_interaction_id"
-        assert "system_instruction" not in captured_payloads[1], "Turn 2 should omit system_instruction"
+        assert "system_instruction" in captured_payloads[1], "Turn 2 missing system_instruction"
         if r3 is not None:
             assert "system_instruction" in captured_payloads[2], "Direct tool turn missing system_instruction"
             assert "previous_interaction_id" not in captured_payloads[2], "Direct tool turn should be unchained"

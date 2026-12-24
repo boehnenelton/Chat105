@@ -4,7 +4,7 @@ Family:          AI_Core
 Module Purpose:  Tier 2 Configuration Gate & Persistent Registry for AI Tooling Systems
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 2: Model Features & Gates)
 Version:         2.0.1
-Release_Version: 311
+Release_Version: 320
 Date:            2026-11-19
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
@@ -55,6 +55,13 @@ DEFAULT_SETTINGS_INITIAL_VALUES: Dict[str, Any] = {
     "default_provider": "geminirest",
     "default_model": DEFAULT_TEXT_MODEL_ID,
     "max_tool_roundtrips": 5,
+    "tool_loop_auto_enabled": True,
+    "tool_trace_enabled": True,
+    "tool_session_logging_enabled": True,
+    "sandbox_tooling_enabled": True,
+    "sandbox_exec_enabled": False,
+    "context_meta_tooling_enabled": True,
+    "tool_manifest_injection_enabled": True,
     "stdout_routing": False,
     "global_pre_parser_enabled": False,
     "global_post_parser_enabled": False,
@@ -62,6 +69,7 @@ DEFAULT_SETTINGS_INITIAL_VALUES: Dict[str, Any] = {
     "renderer_enabled": False,
     "active_renderer": "default",
     "plugins_enabled": False,
+    "canvas_preview_enabled": False,
 }
 
 
@@ -188,6 +196,14 @@ class AIGlobalConfigManager:
         """Toggle persistent custom Python module extension parser gate."""
         self.update_setting("extension_parser_enabled", bool(target_enabled_flag))
 
+    def is_canvas_preview_enabled(self) -> bool:
+        """Check persistent Web Preview Canvas AI context gate."""
+        return bool(self.get_setting("canvas_preview_enabled", False))
+
+    def set_canvas_preview_enabled(self, target_enabled_flag: bool) -> None:
+        """Toggle persistent Web Preview Canvas AI context gate."""
+        self.update_setting("canvas_preview_enabled", bool(target_enabled_flag))
+
     def is_plugins_enabled(self) -> bool:
         """Check persistent plugin registry gate."""
         return bool(self.get_setting("plugins_enabled", False))
@@ -229,6 +245,8 @@ class AIGlobalConfigManager:
     Set_Renderer_Enabled = set_renderer_enabled
     Get_Active_Renderer_Name = get_active_renderer_name
     Set_Active_Renderer_Name = set_active_renderer_name
+    Is_Canvas_Preview_Enabled = is_canvas_preview_enabled
+    Set_Canvas_Preview_Enabled = set_canvas_preview_enabled
     Ensure_Configuration_Loaded = ensure_configuration_loaded
     Auto_Export_Default_Configuration = auto_export_default_configuration
     Persist_Current_Configuration_To_Disk = persist_current_configuration_to_disk

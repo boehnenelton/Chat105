@@ -1,0 +1,25 @@
+/* Chat105 Theme: Default (Standard Light) */
+:root {
+  --bg:        #ffffff;
+  --bg2:       #f3f4f6;
+  --bg3:       #e5e7eb;
+  --border:    #d1d5db;
+  --border-hi: #9ca3af;
+  --red:       #DE2626;
+  --red-dim:   rgba(222,38,38,.10);
+  --red-soft:  rgba(222,38,38,.20);
+  --text:      #000000;
+  --text-dim:  #000000;
+  --text-mid:  #000000;
+  --serif:     'Lora', Georgia, serif;
+  --mono:      'JetBrains Mono', 'Courier New', monospace;
+  --warn-bg:   rgba(210,150,50,.12);
+  --warn-border: rgba(210,150,50,.40);
+  --warn-text: #000000;
+  --ok-bg:     rgba(80,160,100,.12);
+  --ok-border: rgba(80,160,100,.40);
+  --ok-text:   #000000;
+  --blue:      #DE2626;
+  --blue-dim:  rgba(222,38,38,.10);
+  --blue-soft: rgba(222,38,38,.20);
+}

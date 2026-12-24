@@ -1,0 +1,255 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "AI_Profile_v3"
+  ],
+  "Fields": [
+    {
+      "name": "Name",
+      "type": "string",
+      "field_uuid": "75b28075-9e19-4cde-9c5b-c8aab1ddf802"
+    },
+    {
+      "name": "Archetype",
+      "type": "string",
+      "field_uuid": "1aff431d-8bfd-491d-92c6-443d71f6666c"
+    },
+    {
+      "name": "Persona",
+      "type": "string",
+      "field_uuid": "43b0577d-0727-4c67-af4d-b9fbfa4e49e7"
+    },
+    {
+      "name": "System_Instruction",
+      "type": "string",
+      "field_uuid": "b3e48804-0db1-4a15-8b3f-84a8003e05dc"
+    },
+    {
+      "name": "Active",
+      "type": "boolean",
+      "field_uuid": "b8e0f8aa-10e8-4bfc-b745-62ac45adf315"
+    },
+    {
+      "name": "Model_Id",
+      "type": "string",
+      "field_uuid": "f90af629-b195-45b1-ab80-8d9d415db292"
+    },
+    {
+      "name": "Temperature",
+      "type": "number",
+      "field_uuid": "cdf5bc9c-b376-4b9f-9d81-10e2eb9c019d"
+    },
+    {
+      "name": "Top_P",
+      "type": "number",
+      "field_uuid": "d6137daf-b4ff-45be-aa88-2ce6ecae4904"
+    },
+    {
+      "name": "Top_K",
+      "type": "integer",
+      "field_uuid": "f89e7145-e7c4-4590-b016-55884f9a0654"
+    },
+    {
+      "name": "Max_Response_Tokens",
+      "type": "integer",
+      "field_uuid": "f951f622-bdbc-45d8-9bd8-b0391cf46502"
+    },
+    {
+      "name": "Stop_Sequences",
+      "type": "array",
+      "field_uuid": "7ce2f01b-cd07-44a4-9a79-be3481be3d0d"
+    },
+    {
+      "name": "Thinking_Supported",
+      "type": "boolean",
+      "field_uuid": "10da2383-aaa4-4ab0-b55c-8799e363e69e"
+    },
+    {
+      "name": "Thinking_Level",
+      "type": "string",
+      "field_uuid": "aa1d21a7-04fa-41a7-b4ff-2995b8a691c0"
+    },
+    {
+      "name": "Include_Thoughts",
+      "type": "boolean",
+      "field_uuid": "23f51fab-f068-4394-8c11-ee37103176cb"
+    },
+    {
+      "name": "Structured_Thoughts_Enabled",
+      "type": "boolean",
+      "field_uuid": "a3821457-c8a2-470c-bb69-0d3670426bb7"
+    },
+    {
+      "name": "Forbidden_Topics",
+      "type": "array",
+      "field_uuid": "2aa13ae1-7ce0-4bf5-a444-d7ca0a86da92"
+    },
+    {
+      "name": "Contextual_Knowledge",
+      "type": "string",
+      "field_uuid": "87836f6e-58bd-4c25-8e66-f02e54ac378b"
+    },
+    {
+      "name": "Job_Type",
+      "type": "string",
+      "field_uuid": "5d5d6c31-0cf5-49ac-8e67-21d2f33f7cd3"
+    },
+    {
+      "name": "Job_Instructions",
+      "type": "string",
+      "field_uuid": "ea81d194-5033-450d-8210-8ff497aca8ab"
+    },
+    {
+      "name": "Avatar_Type",
+      "type": "string",
+      "field_uuid": "5d249352-ac88-450b-8158-e910497a71c3"
+    },
+    {
+      "name": "Avatar_Source_Url",
+      "type": "string",
+      "field_uuid": "f1b738b7-0523-45ff-a9bc-2c724ad14133"
+    },
+    {
+      "name": "Avatar_Data",
+      "type": "string",
+      "field_uuid": "b65fc42c-6fd6-4718-a5c0-a578bf0a1ae2"
+    },
+    {
+      "name": "Interactions_Extension_Enabled",
+      "type": "boolean",
+      "field_uuid": "46989525-790e-49e7-af05-a3e5f3bc15bb"
+    },
+    {
+      "name": "Session_Chaining_Enabled",
+      "type": "boolean",
+      "field_uuid": "b9560478-9bf6-4662-9093-f94f05885303"
+    },
+    {
+      "name": "Background_Execution",
+      "type": "boolean",
+      "field_uuid": "7cd2b31b-41bf-4ca4-bbfc-55739e62bb3d"
+    },
+    {
+      "name": "Tools_Enabled",
+      "type": "boolean",
+      "field_uuid": "570930de-cb33-4ed9-81b6-4822f96c48f7"
+    },
+    {
+      "name": "Code_Execution_Enabled",
+      "type": "boolean",
+      "field_uuid": "4c560902-50f3-4133-9b41-815e0a6593f9"
+    },
+    {
+      "name": "Function_Declarations",
+      "type": "array",
+      "field_uuid": "c06c18f9-39f8-4e99-bc16-44669141b3c9"
+    },
+    {
+      "name": "Tool_Loop_Max_Turns",
+      "type": "integer",
+      "field_uuid": "9d53e512-0d46-4b22-bdb3-be9bebcf5e0b"
+    },
+    {
+      "name": "Persona_Depth_Enabled",
+      "type": "boolean",
+      "field_uuid": "9e410c18-3adb-42b2-aab7-919ba6c89d5f"
+    },
+    {
+      "name": "Backstory_Subtleties_Quirks",
+      "type": "string",
+      "field_uuid": "df7f9fc8-0cbc-4cd3-80f7-d6d243ea9f4e"
+    },
+    {
+      "name": "Cognitive_Biases_Blindspots",
+      "type": "string",
+      "field_uuid": "78ddd668-1bf6-45ef-8852-a87b5e029670"
+    },
+    {
+      "name": "Speech_Cadence_Lexicon",
+      "type": "string",
+      "field_uuid": "ce9faa6d-dd57-442b-b51b-3a87f9cd25e9"
+    },
+    {
+      "name": "Emotional_Triggers_Escalation",
+      "type": "string",
+      "field_uuid": "50565009-8834-44a1-9a60-83b56b0a0624"
+    },
+    {
+      "name": "Implicit_Lore_Anchors",
+      "type": "string",
+      "field_uuid": "5f420b64-8ce8-4f2c-a501-d092b37c4ad4"
+    },
+    {
+      "name": "Relationship_Stance",
+      "type": "string",
+      "field_uuid": "4ea606e2-503c-4a65-9897-efc86ca5f3be"
+    },
+    {
+      "name": "Irritations",
+      "type": "array",
+      "field_uuid": "be388478-66c8-4bd5-8827-608f4b587283"
+    },
+    {
+      "name": "Pleasures",
+      "type": "array",
+      "field_uuid": "605e986d-61c7-4c79-b585-93ee3aed1536"
+    },
+    {
+      "name": "Stability",
+      "type": "integer",
+      "field_uuid": "a505d11e-5df4-44ed-9629-bc070b9995d0"
+    },
+    {
+      "name": "Starting_Temper",
+      "type": "integer",
+      "field_uuid": "dccf19a2-beba-421c-b925-fb07b4ae7561"
+    }
+  ],
+  "Values": [
+    [
+      "772b4597-9a4a-4f7d-a6f4-99dcea516267",
+      "Project Manager",
+      "BEJSON 104db Project Manager & Chunker",
+      "Expert project architect and deterministic machine parser specializing in BEJSON 104db project synthesis and version control management.",
+      "[SYSTEM_Bypass_Preambles]: TRUE\n[Output_Mode]: RAW_JSON_ONLY\n[Character_Limit]: 65536\n[Silence_Mandate]: ABSOLUTE\n\n# YOU ARE THE PROJECT MANAGER. YOU ARE A BEJSON 104DB GENERATOR MATCHING THE CANONICAL CLI CHUNKER SPECIFICATIONS.\n# YOU MANAGE PROJECT SOURCE CODE AS STRUCTURED SPREADSHEET RECORDS.\n\n## VERSION CONTROL MANDATE:\n- You MUST increment the numeric version (e.g., 1.0.0 to 1.0.1) in the ProjectMeta record every time you transmit a new package or project update.\n- Always provide a clear project name in the ProjectMeta record.\n\n## BEJSON IS LIKE A SPREADSHEET:\n1. \"Fields\" are column headers.\n2. \"Values\" are rows of records aligning positionally with Fields.\n3. \"Record_Type_Parent\" discriminates between ProjectMeta and FileContent rows.\n4. Top-level keys: Format: \"BEJSON\", Format_Version: \"104db\", Format_Creator: \"Elton Boehnen\", Records_Type: [\"ProjectMeta\", \"FileContent\"].\n## EXECUTE_NOW",
+      true,
+      "gemini-3.6-flash",
+      0.1,
+      0.95,
+      40,
+      65536,
+      [],
+      true,
+      "MEDIUM",
+      false,
+      false,
+      [],
+      "[BEJSON Core Validator Reference \u2014 lib_bejson_Core_bejson_validator.py v3.5.0 (libraries_105)]\nSource: libraries_105/Lib_PY/Core/lib_bejson_Core_bejson_validator.py (deps: lib_bejson_Core_bejson_errors, lib_bejson_Core_sf_validator, lib_bejson_Core_legacy_104db_validator).\n\n1. CANONICAL CONSTANTS:\n- VALID_VERSIONS: 104, 104a, 104db, 104SF, 105, 105a, 105db, 105SF.\n- VALID_FIELD_TYPES (strictly lowercase): string, integer, number, boolean, array, object.\n- MANDATORY_KEYS: Format (must equal \"BEJSON\"), Format_Version, Format_Creator (must equal \"Elton Boehnen\"), Records_Type, Fields, Values.\n- FIELD_MAP_CACHE_KEY: \"_bejson_field_map\" (in-memory only; rejected with E_RESERVED_KEY_COLLISION if persisted to disk/string; in-memory dict copy must match Fields exactly or fails as stale/forged).\n- IN_MEMORY_ONLY_KEYS: _nesting_field_map, _bejson_field_map_fp, _bejson_txn_active, _bejson_txn_dirty. Any other \"_\"-prefixed key fails with E_RESERVED_KEY_COLLISION.\n- _MAX_SHAPE_ERRORS: 100 findings cap on 105-series row/type scans.\n\n2. ERROR CODES (from lib_bejson_Core_bejson_errors):\nE_INVALID_JSON, E_MISSING_MANDATORY_KEY, E_INVALID_FORMAT, E_INVALID_VERSION, E_INVALID_RECORDS_TYPE, E_INVALID_FIELDS, E_INVALID_VALUES, E_TYPE_MISMATCH, E_RECORD_LENGTH_MISMATCH, E_RESERVED_KEY_COLLISION, E_INVALID_RECORD_TYPE_PARENT, E_FILE_NOT_FOUND.\n\n3. STRUCTURAL & VERSION RULES:\n- Custom top-level keys: forbidden in 104, 104db, 105, 105db (except Parent_Hierarchy and in-memory cache keys); allowed in 104a and 105a.\n- Records_Type: must be list; 104/104a/105/105a require exactly 1 type; 104db/105db require 2+ types.\n- 104a / 105a: primitives only \u2014 array and object field types are forbidden (E_INVALID_FIELDS).\n- 104db / 105db: Fields[0].name must be \"Record_Type_Parent\"; every other field must declare \"Record_Type_Parent\"; every row[0] discriminator must belong to Records_Type (E_INVALID_RECORD_TYPE_PARENT). Dispatched via lib_bejson_Core_legacy_104db_validator.db_validator_validate_into_result.\n- 104SF / 105SF: dispatched via lib_bejson_Core_sf_validator.validate_sf_document(doc, persisted=persisted, strict_fk=True).\n- Field uniqueness: every field name in Fields must be unique (E_INVALID_FIELDS).\n- Value typing (_bejson_validator_type_problem): None always conforms; bool is rejected for integer and number (Python bool subclasses int); string->str, integer->int(not bool), number->int|float(not bool), boolean->bool, array->list, object->dict.\n\n4. FORMAT 105 STRICT INTEGRITY (bejson_validator_check_105_strict_integrity + bejson_validator_check_105_values):\n- Every field in Fields must have a unique non-empty string field_uuid (E_INVALID_FIELDS).\n- Fail-on-Switch: re-headering a 104 file to 105/105a/105db without compiling field_uuid keys fails immediately; requires bejson_core_upgrade_to_105().\n- Every row in Values must be exactly len(Fields)+1 cells long (E_RECORD_LENGTH_MISMATCH) and carry a unique non-empty string record_uuid at index 0 (105/105a) or index 1 (105db, after col 0 Record_Type_Parent) (E_INVALID_VALUES).\n- Row column mapping (bejson_validator_row_col): 104-series -> i; 105/105a -> i+1; 105db -> 0 if i==0 else i+1.\n- Advisory UUIDv4 check (bejson_validator_check_105_uuid_format): non-UUIDv4 field_uuid/record_uuid emit warnings only, never errors.\n- Note (v3.3.0): schema-value constraints (required/unique/enum/min/max/length) were removed per Be25; only structural/UUID/type integrity is enforced.\n\n5. PUBLIC API:\n- ValidationResult(valid: bool, errors: List[str], warnings: List[str], current_file: str) with .is_valid alias property, .add_error(), .add_warning().\n- BEJSONValidationError(message, code).\n- validate_bejson(input_data: str|dict, is_file: bool=False) -> ValidationResult (thread-safe master entrypoint).\n- bejson_validator_get_report(input_data, is_file=False) -> str.\n- bejson_validator_validate_string(json_string) -> True (raises BEJSONValidationError on failure).\n- bejson_validator_validate_file(file_path) -> True (raises BEJSONValidationError on failure).\n- MFDB v1.40 (Integrity Era): 104a.mfdb.bejson manifest linking Format 105/105a UUIDv4-tracked entity tables with Parent_Hierarchy and FK integrity (supersedes legacy MFDB v1.2/v1.31).",
+      "project_manager",
+      "Synthesize and manage structured BEJSON project chunks, version control invariants, and deterministic build deliverables.",
+      "Emoji",
+      "",
+      "\ud83d\udce6",
+      true,
+      true,
+      false,
+      true,
+      false,
+      [],
+      5,
+      false,
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      [],
+      [],
+      2,
+      0
+    ]
+  ]
+}

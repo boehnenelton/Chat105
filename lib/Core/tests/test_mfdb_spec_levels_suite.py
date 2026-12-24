@@ -1,3 +1,4 @@
+import uuid
 """
 Library:        test_mfdb_spec_levels_suite.py
 Family:         Core (tests)
@@ -12,7 +13,7 @@ Date:           2026-10-27
 Author:         Elton Boehnen
 Format_Creator: Elton Boehnen
 RELATIONAL_ID:  4cd8b9dc-3b1f-4a66-9005-f6a301ee7344
-Release_Version: 310
+Release_Version: 320
 """
 import json, os, shutil, sys, tempfile, unittest
 
@@ -34,7 +35,7 @@ def jd(doc, p):
 
 
 class Base:
-    FMT = "104"
+    FMT = "105"
 
     def setUp(self):
         self.tmp = tempfile.mkdtemp(prefix="mfdbspec_")
@@ -110,7 +111,7 @@ class Base:
     def test_record_count_drift_is_warning_only(self):
         mf = jl(self.m)
         names = [f["name"] for f in mf["Fields"]]
-        mf["Values"][1][names.index("record_count")] = 99; jd(mf, self.m)
+        mf["Values"][1][names.index("record_count") + 1] = 99; jd(mf, self.m)
         r, _ = self.errs()
         self.assertTrue(r.valid, r.errors)
         self.assertTrue(any("record_count" in w for w in r.warnings))
@@ -118,12 +119,12 @@ class Base:
     # ---- Level 1
     def test_manifest_level1_codes(self):
         mf = jl(self.m); names = [f["name"] for f in mf["Fields"]]
-        i = names.index("entity_name")
+        i = names.index("entity_name") + 1
         bad = json.loads(json.dumps(mf)); bad["Values"][1][i] = bad["Values"][0][i]; jd(bad, self.m)
         self.assertIn("[35]", self.errs()[1])
         bad = json.loads(json.dumps(mf)); bad["Values"][0][i] = None; jd(bad, self.m)
         self.assertIn("[41]", self.errs()[1])
-        bad = json.loads(json.dumps(mf)); bad["Values"][0][names.index("file_path")] = "data/missing.bejson"; jd(bad, self.m)
+        bad = json.loads(json.dumps(mf)); bad["Values"][0][names.index("file_path") + 1] = "data/missing.bejson"; jd(bad, self.m)
         self.assertIn("[33]", self.errs()[1])
         bad = json.loads(json.dumps(mf)); bad["Records_Type"] = ["other"]; jd(bad, self.m)
         self.assertFalse(self.errs()[0].valid)
@@ -141,18 +142,15 @@ class Base:
         outside = os.path.join(ext, "outside.bejson")
         d = jl(self.ent); d["Parent_Hierarchy"] = os.path.relpath(self.m, ext); jd(d, outside)
         mf = jl(self.m); n = [f["name"] for f in mf["Fields"]]
-        mf["Values"][1][n.index("file_path")] = outside; jd(mf, self.m)
+        mf["Values"][1][n.index("file_path") + 1] = outside; jd(mf, self.m)
         r, e = self.errs(); self.assertFalse(r.valid); self.assertIn("traversal", e.lower())
 
     def test_manifest_error_stops_entity_validation(self):
         """A duplicate entity_name is reported alone (35); no cascading entity-name mismatch (34)."""
         mf = jl(self.m); n = [f["name"] for f in mf["Fields"]]
-        mf["Values"][1][n.index("entity_name")] = mf["Values"][0][n.index("entity_name")]; jd(mf, self.m)
+        mf["Values"][1][n.index("entity_name") + 1] = mf["Values"][0][n.index("entity_name") + 1]; jd(mf, self.m)
         r, e = self.errs(); self.assertIn("[35]", e); self.assertNotIn("[34]", e)
 
-
-class TestSpec104(Base, unittest.TestCase):
-    FMT = "104"
 
 
 class TestSpec105(Base, unittest.TestCase):

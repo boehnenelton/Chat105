@@ -1,11 +1,14 @@
 {
   "host": "127.0.0.1",
   "port": 5050,
-  "default_model": "gemini-3.6-flash",
+  "default_model": "gemini-4-hydrogen",
+  "default_max_response_tokens": 48000,
   "context_injection_frequency": 7,
   "profiles_dir": "profiles",
   "library_path": "lib",
   "secureenv_path": "/storage/emulated/0/.env/secure/secureenv_file.json",
   "debug_logging": true,
-  "per_profile_sessions": true
+  "per_profile_sessions": true,
+  "tooling_system_locked": true,
+  "canvas_preview_enabled": true
 }

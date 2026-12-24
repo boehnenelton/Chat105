@@ -2,14 +2,14 @@
 """
 Library:         lib_bejson_Core_bejson_static_backend.py
 Family:          Core
-Module Purpose:  Flat-file dataset resolver: loads a plain BEJSON file or, given a 104a.mfdb.bejson manifest, the MFDB's entity files.
-Architecture:    Read-side backend that accepts either a standalone BEJSON file or an MFDB manifest (104a.mfdb.bejson) and resolves its entity files. It performs no 104db handling.
-Format_Scope:    Reads standalone BEJSON files and MFDB manifests (detected by the filename 104a.mfdb.bejson)
-Glossary:        BEJSON 104, 104a and 104db are the three file formats (Format_Version). 104db = ONE file holding 2+ entity types
+Module Purpose:  Flat-file dataset resolver: loads a plain BEJSON file or, given a 105a.mfdb.bejson manifest, the MFDB's entity files.
+Architecture:    Read-side backend that accepts either a standalone BEJSON file or an MFDB manifest (105a.mfdb.bejson) and resolves its entity files. It performs no 104db handling.
+Format_Scope:    Reads standalone BEJSON files and MFDB manifests (detected by the filename 105a.mfdb.bejson)
+Glossary:        BEJSON 105, 105a, and 105SF are the Integrity Era formats (Format_Version). 105SF = ONE file holding 2+ entity types
                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
-                 (104a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. MFDB-132 = an MFDB packed into one Chunked-104a document.
+                 (105a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. mfdb140 = an MFDB packed into one Chunked-105a document.
 Version:         2.1.4
-Release_Version: 310
+Release_Version: 320
 Date:            2026-10-06
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
@@ -36,12 +36,12 @@ class BEJSONBackend:
         if isinstance(doc, dict): doc.pop("_bejson_field_map", None)  # in-memory cache only
         return doc
 
-    # Loads source_path. If it is an MFDB manifest (file name 104a.mfdb.bejson) returns all entity files via _load_mfdb; otherwise returns the single BEJSON document. 104db files are treated as ordinary single documents.
+    # Loads source_path. If it is an MFDB manifest (file name 105a.mfdb.bejson) returns all entity files via _load_mfdb; otherwise returns the single BEJSON document. 104db files are treated as ordinary single documents.
     def resolve_dataset(self, source_path):
         data = self._load_json(source_path)
         if not data: return {}
-        # Only a 104a.mfdb.bejson manifest is treated as an MFDB; any other file is a standalone BEJSON document.
-        is_mfdb = os.path.basename(source_path) == "104a.mfdb.bejson"
+        # Only a 105a.mfdb.bejson manifest is treated as an MFDB; any other file is a standalone BEJSON document.
+        is_mfdb = os.path.basename(source_path) == "105a.mfdb.bejson"
         if is_mfdb:
             return self._load_mfdb(source_path, data)
         else:

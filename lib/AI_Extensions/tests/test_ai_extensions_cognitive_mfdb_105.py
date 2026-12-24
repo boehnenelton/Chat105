@@ -72,7 +72,7 @@ class CognitiveMFDB105SuiteTests(unittest.TestCase):
         self.tmp_path = Path(self._tmp.name)
         self.cog_dir = self.tmp_path / "cognitive"
         shutil.copytree(_FIXTURE_COG, self.cog_dir)
-        self.manifest = self.cog_dir / "104a.mfdb.bejson"
+        self.manifest = self.cog_dir / "105a.mfdb.bejson"
         self.cfg_dir = self.tmp_path / "config"
         self.cfg_dir.mkdir()
 

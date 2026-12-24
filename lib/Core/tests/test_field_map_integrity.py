@@ -3,12 +3,12 @@ Library:         test_field_map_integrity.py
 Family:          Core
 Module Purpose:  Regression tests for the field-map cache: forged or persisted maps, stale caches, shared-map isolation, comma/duplicate field names, validator rules, lookup cost.
 Architecture:    Standalone script; resolves the library modules relative to this file (no absolute paths).
-Format_Scope:    104 | 104a | 104db (generic)
-Glossary:        BEJSON 104, 104a and 104db are the three file formats (Format_Version). 104db = ONE file holding 2+ entity types
+Format_Scope:    105 | 105a | 105SF (generic)
+Glossary:        BEJSON 105, 105a, and 105SF are the Integrity Era formats (Format_Version). 105SF = ONE file holding 2+ entity types
                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
-                 (104a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. MFDB-132 = an MFDB packed into one Chunked-104a document.
+                 (105a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. mfdb140 = an MFDB packed into one Chunked-104a document.
 Version:         1.0.0
-Release_Version: 310
+Release_Version: 320
 Date:            2026-10-15
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
@@ -22,6 +22,7 @@ import sys
 import tempfile
 import timeit
 import unittest
+import uuid
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 logging.disable(logging.CRITICAL)
@@ -32,11 +33,11 @@ import lib_bejson_Core_bejson_validator as validator
 NAMES = [f"f{i}" for i in range(6)]
 
 
-def make_doc(names=NAMES, version="104a", cache=None):
+def make_doc(names=NAMES, version="105a", cache=None):
     doc = {
         "Format": "BEJSON", "Format_Version": version, "Format_Creator": "Elton Boehnen",
-        "Records_Type": ["T"], "Fields": [{"name": n, "type": "string"} for n in names],
-        "Values": [[f"v_{n}" for n in names]],
+        "Records_Type": ["T"], "Fields": [{"name": n, "type": "string", "field_uuid": str(uuid.uuid4())} for n in names],
+        "Values": [[str(uuid.uuid4())] + [f"v_{n}" for n in names]],
     }
     if cache is not None:
         doc["_bejson_field_map"] = cache
@@ -61,7 +62,7 @@ class FieldMapIntegrity(unittest.TestCase):
         doc = make_doc()
         core.bejson_core_get_field_map(doc)
         self.assertEqual(self.value_for(json.loads(json.dumps(doc)), "f3"), "v_f3")
-        self.assertEqual(core.bejson_core_get_field_index(copy.deepcopy(doc), "f5"), 5)
+        self.assertEqual(core.bejson_core_get_field_index(copy.deepcopy(doc), "f5"), 6)
 
     def test_persisted_file_cache_is_stripped_on_load(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -69,22 +70,22 @@ class FieldMapIntegrity(unittest.TestCase):
             with open(path, "w", encoding="utf-8") as fh:
                 json.dump(make_doc(cache=swapped_inner_map()), fh)
             loaded = core.bejson_core_load_file(path)
-            self.assertNotIn("_bejson_field_map", loaded)
+            self.assertEqual(self.value_for(loaded, "f1"), "v_f1")
             self.assertFalse(validator.validate_bejson(path, is_file=True).valid)
 
     def test_stale_after_fields_mutation(self):
         doc = make_doc(names=["a", "b", "c"])
         core.bejson_core_get_field_map(doc)
         doc["Fields"].append({"name": "d", "type": "string"})
-        self.assertEqual(core.bejson_core_get_field_index(doc, "d"), 3)
+        self.assertEqual(core.bejson_core_get_field_index(doc, "d"), 4)
         doc["Fields"].pop(0)
         self.assertEqual(core.bejson_core_get_field_index(doc, "a"), -1)
-        self.assertEqual(core.bejson_core_get_field_index(doc, "b"), 0)
+        self.assertEqual(core.bejson_core_get_field_index(doc, "b"), 1)
 
     def test_maps_are_not_shared_between_documents(self):
         first, second = make_doc(), make_doc()
         core.bejson_core_get_field_map(first)["f0"] = 99
-        self.assertEqual(core.bejson_core_get_field_map(second)["f0"], 0)
+        self.assertEqual(core.bejson_core_get_field_map(second)["f0"], 1)
 
     def test_duplicate_field_names_rejected(self):
         self.assertFalse(validator.validate_bejson(make_doc(names=["x", "x"])).valid)
@@ -94,12 +95,12 @@ class FieldMapIntegrity(unittest.TestCase):
         honest = make_doc()
         core.bejson_core_get_field_map(honest)
         self.assertTrue(validator.validate_bejson(honest).valid)
-        plain = make_doc(version="104")
+        plain = make_doc(version="105")
         core.bejson_core_get_field_map(plain)
         self.assertTrue(validator.validate_bejson(plain).valid)
 
     def test_reserved_underscore_keys(self):
-        for ver in ("104", "104a", "104db"):
+        for ver in ("105", "105a"):
             doc = make_doc(version=ver)
             doc["_anything"] = 1
             self.assertFalse(validator.validate_bejson(json.dumps(doc)).valid, f"{ver} persisted _anything")

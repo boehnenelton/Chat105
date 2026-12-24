@@ -11,7 +11,7 @@ Module Purpose:  Core AI Profile data layer on BEJSON 105 (v3.0.0).
                  Includes explicit one-way offline upgrade helpers (ai_profiles_upgrade_to_v3 /
                  ai_profiles_upgrade_file) that never overwrite source files in place.
 Version:         3.1.0
-Release_Version: 311
+Release_Version: 320
 Date:            2026-12-07
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
@@ -568,7 +568,7 @@ def ai_profiles_upgrade_to_v3(legacy_doc: Dict[str, Any]) -> Dict[str, Any]:
         raise AIException(ERR_AI_PROFILE_MIGRATION_FAILED, "legacy_doc must be a dict")
 
     fmt_ver = legacy_doc.get("Format_Version")
-    if fmt_ver not in ("104", "104a", "105"):
+    if fmt_ver not in ("105", "105a"):
         raise AIException(ERR_AI_PROFILE_MIGRATION_FAILED, f"unsupported Format_Version {fmt_ver!r}")
 
     rec_types = legacy_doc.get("Records_Type") or []

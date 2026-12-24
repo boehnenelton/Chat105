@@ -6,11 +6,11 @@ Module Purpose:  Unit tests for lib_bejson_AI_Core_profile_extensions.py v1.0.0:
                  ext_structured_output append rules, exact 5-stage Turn 1 System_Instruction
                  compilation order, and permissive validation.
 Version:         1.0.0
-Release_Version: 311
+Release_Version: 320
 Date:            2026-12-04
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   b23c4d5e-6f70-489a-9bcd-ef0123456702
+RELATIONAL_ID:   063602e0-1d53-4cff-8ca1-3cbee27eaa41
 """
 from __future__ import annotations
 

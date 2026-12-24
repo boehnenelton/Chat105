@@ -1,0 +1,140 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "MFDB_Version": "1.40",
+  "Network_Role": "Master",
+  "DB_Name": "Agentic_Cognitive_Core",
+  "DB_Description": "Memory and signal routing cluster for multi-agent systems (Format 105 + Ref_Integrity).",
+  "Schema_Version": "2.0.0",
+  "Author": "Elton Boehnen",
+  "Created_At": "2026-11-30T02:35:00Z",
+  "Records_Type": [
+    "mfdb"
+  ],
+  "Fields": [
+    {
+      "name": "entity_name",
+      "type": "string",
+      "field_uuid": "61084fd4-b355-4abc-99f8-03b32913881f"
+    },
+    {
+      "name": "file_path",
+      "type": "string",
+      "field_uuid": "a2fe1688-850a-4fe5-aa25-b567a67aeae7"
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "field_uuid": "ea32acfa-f2f7-40ae-b70c-672935233993"
+    },
+    {
+      "name": "record_count",
+      "type": "integer",
+      "field_uuid": "a9c14175-ecf1-4d0d-99cf-6acb8a9cb0cd"
+    },
+    {
+      "name": "schema_version",
+      "type": "string",
+      "field_uuid": "f1c58b3a-3d3a-4be5-9082-d83075786945"
+    },
+    {
+      "name": "primary_key",
+      "type": "string",
+      "field_uuid": "699f0f3e-63de-4e59-a819-24ede49cc791"
+    }
+  ],
+  "Values": [
+    [
+      "323ce6a2-4755-4dcb-802b-a2b0c5be3735",
+      "AgentProfile",
+      "data/agent_profile.bejson",
+      "Core identity and state of individual agents",
+      2,
+      "1.0",
+      "agent_id"
+    ],
+    [
+      "43e9a33f-98d5-4a56-8b77-ebddda6a2f45",
+      "EpisodicMemory",
+      "data/episodic_memory.bejson",
+      "Time-bound events and agent experiences",
+      2,
+      "1.0",
+      "memory_id"
+    ],
+    [
+      "69c853c0-5ffa-483d-99f9-15a8ebd15982",
+      "SemanticMemory",
+      "data/semantic_memory.bejson",
+      "Fact-based knowledge and learned concepts",
+      2,
+      "1.0",
+      "concept_id"
+    ],
+    [
+      "0755ec00-a030-4399-a8d3-13675dd10cc0",
+      "WorkingMemory",
+      "data/working_memory.bejson",
+      "Short-term context buffer for active tasks",
+      1,
+      "1.0",
+      "session_id"
+    ],
+    [
+      "3a9beb8b-9476-4273-a9f3-744d9a8ff8a3",
+      "SignalDispatch",
+      "data/signal_dispatch.bejson",
+      "Inter-agent communication and event triggers",
+      2,
+      "1.0",
+      "signal_id"
+    ],
+    [
+      "e09ad67a-5ae4-48e6-be02-bcae8f607619",
+      "TaskQueue",
+      "data/task_queue.bejson",
+      "Actionable jobs generated from signals",
+      2,
+      "1.0",
+      "task_id"
+    ],
+    [
+      "b0a10f42-44e1-47f4-a699-87fbf8aa7a45",
+      "StateSnapshot",
+      "data/state_snapshot.bejson",
+      "Point-in-time recovery data for agent states",
+      1,
+      "1.0",
+      "snapshot_id"
+    ],
+    [
+      "18ae34a0-bf3e-4a09-b8ce-817545ce8a55",
+      "FeedbackLoop",
+      "data/feedback_loop.bejson",
+      "Evaluations of past actions to adjust weights",
+      1,
+      "1.0",
+      "feedback_id"
+    ],
+    [
+      "6a3b52c5-6007-4f3c-861c-11df2c32b91a",
+      "ConnectionGraph",
+      "data/connection_graph.bejson",
+      "Relationships between agents or semantic concepts",
+      2,
+      "1.0",
+      "edge_id"
+    ],
+    [
+      "d66e9800-7000-4215-95e4-0a063fe601ab",
+      "AuditLog",
+      "data/audit_log.bejson",
+      "System-level tracing for security and debugging",
+      2,
+      "1.0",
+      "log_id"
+    ]
+  ],
+  "Ref_Integrity": "true"
+}

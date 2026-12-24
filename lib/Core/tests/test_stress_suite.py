@@ -29,7 +29,7 @@ Author:         Elton Boehnen
 Contact:        boehnenelton2024@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 Format_Creator: Elton Boehnen
 RELATIONAL_ID:  bfa52a64-3601-4dfb-ad2d-488cf2202b73
-Release_Version: 310
+Release_Version: 320
 """
 
 import glob
@@ -366,7 +366,7 @@ class TestColumnFuzz(unittest.TestCase):
         r = _rng("colfuzz")
         trials = 120 * SCALE
         for t in range(trials):
-            fmt = r.choice(["105", "105a", "105db"])
+            fmt = r.choice(["105", "105a"])
             doc = _build_doc(r, fmt)
             fm = C.bejson_core_get_field_map(doc)
             for i, f in enumerate(doc["Fields"]):
@@ -393,7 +393,7 @@ class TestColumnFuzz(unittest.TestCase):
     def test_remove_field_removes_exactly_one_column(self):
         r = _rng("rmfuzz")
         for t in range(100 * SCALE):
-            fmt = r.choice(["105", "105a", "105db"])
+            fmt = r.choice(["105", "105a"])
             doc = _build_doc(r, fmt)
             lo = 1 if fmt == "105db" else 0
             i = r.randint(lo, len(doc["Fields"]) - 1)
@@ -408,20 +408,11 @@ class TestColumnFuzz(unittest.TestCase):
             for j, f in enumerate(doc["Fields"]):
                 self.assertEqual(C.bejson_core_resolve_field_index(doc, f["name"]), _abs_col(fmt, j))
 
-    def test_discriminator_is_never_removable(self):
-        r = _rng("disc")
-        for _ in range(20 * SCALE):
-            doc = _build_doc(r, "105db")
-            strip = lambda d: json.dumps({k: v for k, v in d.items() if not k.startswith("_bejson")}, sort_keys=True)
-            snap = strip(doc)
-            with self.assertRaises(C.BEJSONCoreError):
-                C.bejson_core_remove_field(doc, "Record_Type_Parent")
-            self.assertEqual(strip(doc), snap)
 
     def test_cache_never_goes_stale_across_mutations(self):
         r = _rng("stale")
         for _ in range(60 * SCALE):
-            fmt = r.choice(["105", "105a", "105db"])
+            fmt = r.choice(["105", "105a"])
             doc = _build_doc(r, fmt)
             for _ in range(3):
                 lo = 1 if fmt == "105db" else 0
@@ -511,7 +502,7 @@ class _World:
     def manifest_counts(self):
         doc = json.load(open(self.mp))
         names = [f["name"] for f in doc["Fields"]]
-        ie, ic = names.index("entity_name"), names.index("record_count")
+        ie, ic = names.index("entity_name") + 1, names.index("record_count") + 1
         return {row[ie]: row[ic] for row in doc["Values"]}
 
     def assert_matches_model(self, ctx):

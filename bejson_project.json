@@ -1,10 +1,10 @@
 {
   "Format": "BEJSON",
-  "Format_Version": "104a",
+  "Format_Version": "105a",
   "Format_Creator": "Elton Boehnen",
   "Project_Name": "Chat105",
-  "Project_Version": "2.0.3",
-  "Package_Version": 113,
+  "Project_Version": "2.3.10",
+  "Package_Version": "142",
   "Project_GUID": "GUID_PLACEHOLDER",
   "Type": "project",
   "Status": "Active",
@@ -17,74 +17,239 @@
   "Fields": [
     {
       "name": "change_log",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "f0f27c43-54c0-46ba-9f6e-426b301f9bd2"
     },
     {
       "name": "date_changed",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "967a211f-eb1b-4340-8f7e-3c307b9ddd5f"
     },
     {
       "name": "change_notes",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "48c357de-67ba-4d75-86ea-f8c31eee6f68"
     }
   ],
   "Values": [
     [
+      "d97d93ef-230a-405f-bbb1-d816a27daa53",
       "Initial project scaffold with Core, AI_Core, and AI_Extensions libraries.",
       "2026-11-18",
       "1.0.0: Initialized Chat105 repository with Core, AI_Core, and AI_Extensions libraries."
     ],
     [
+      "2b044dd4-36ef-4d8e-991a-8bb6363de6b4",
       "Synced latest libraries_105, added Tier 2 InteractionsSessionCoordinator, Tools & History tabs, solid black contrast theme, and top-floating welcome banner.",
       "2026-11-26",
       "1.1.0 / PKG101: Integrated latest libraries_105 Core/AI_Core/AI_Extensions, created lib_bejson_AI_Core_interactions_session.py, fixed AITranslator and AIDispatcher Interactions wire contract & 400/503 recovery, added Tools & History tabs with Tools/web_ui_decomposer, updated UI to solid black text on light gray with #DE2626 emphasis, and made welcomeHero float at top and vanish immediately on Send."
     ],
     [
+      "b9126d76-ac95-4ef3-959d-6bb43c148c05",
       "Renamed repository to Chat105, rebranded metadata, synced AI_Core updates back to libraries_105, and added dev/cli_test_interactions.py.",
       "2026-11-26",
       "1.2.0 / PKG102: Rebranded TestChat105 -> Chat105, updated registry & GitHub remote, synced AI_Core updates to libraries_105/Lib_PY/AI_Core, and verified CLI + Playwright E2E suites."
     ],
     [
+      "d638bdb0-6de2-4846-9f01-d2d2065478d2",
       "Collapsed tool cards at header by default, added 60-second client-side timeout handling with clear error feedback, and added boolean-gated debug logging to logs/chat_debug.log.",
       "2026-11-26",
       "1.3.0 / PKG103: Implemented collapsed-by-default tool cards with accordion summary toggle, 60s abort timeout handling with actionable UI notes, and boolean-gated /api/debug/config writing structured traces to logs/chat_debug.log."
     ],
     [
+      "a80abce9-bb2e-4415-976a-fd5d7dbf538d",
       "Settings cards (Secure Environment, Active Model, Debug Logging) now collapsed by default, added dev/test_debug_config.py, fixed stale __main__ call in dev/test_secureenv_settings.py, and hardened Gemini Interactions client against raw OSError/ConnectionAbortedError.",
       "2026-11-27",
       "1.3.1 / PKG104: Completed the interrupted 1.3.0 work: all header cards collapsed by default, debug-config endpoint test added, test runner fixed. Known open issue: AI_Extensions manifest sha256 pins do not match the plugin files (Error 241), so dev/smoke_test.py step 3 fails."
     ],
     [
+      "d41148b8-72f0-4028-8ebb-b229a0d95131",
       "Hardened timeout and failover pipeline and routed debug logging to debug.txt: increased client-side timeout to 120s, reduced backend HTTP timeouts to 40s, switched default_model to gemini-3.6-flash, added HTTP 404 recovery for stale/mismatched interaction sessions, protected geminirest fallback against gemini-3.8-flash stalls, and pointed DEBUG_LOG_FILE to SCRIPT_DIR/debug.txt.",
       "2026-11-28",
       "1.3.2 / PKG105: Resolved 60-second request timeout issue caused by gemini-3.8-flash high demand / generateContent stream stalls and unrecovered HTTP 404s on model-mismatched previous_interaction_ids. Switched default model to gemini-3.6-flash, reduced backend socket timeouts to 40s, increased frontend timeout to 120s, added 404 recovery in AIDispatcher to clear stale interaction IDs, recorded active models in InteractionsSessionCoordinator, and configured gated debug logging to write to debug.txt."
     ],
     [
+      "88cc7633-1d83-40b2-8020-cfdaa1421315",
       "Security hardening pass (audit/harden/remediate) around the AI call, which is unchanged: Host/Origin guard on every route, CSP and security headers, 16 MB upload cap, SSRF-blocked /api/fetch_url, profile/attachment filename confinement, redacted + capped debug.txt, secret-scrubbing log filter, loopback-only bind enforcement, escaped inline handlers and profile avatar, new shared AI_Core local_guard library with tests.",
       "2026-11-28",
       "1.3.3 / PKG107: Added lib/AI_Core/lib_bejson_AI_Core_local_guard.py (+15 tests) and dev/test_hardening.py (5 checks). api_chat, _resolve_target_provider, api_chat_clear, sendMessage and every existing lib file are byte-identical to PKG106. Known open: dispatcher.py:227 uses ERR_AI_HTTP_TIMEOUT without importing it (NameError on the retry path); extension sha256 pins mismatch (smoke_test step 3)."
     ],
     [
+      "d7f009ea-6271-4ecb-abad-c3db5925ca81",
       "Refactored AI_Core profile system into 3-library BEJSON 105 v3 architecture (Core Profile v3.0.0, Profile Extensions v1.0.0, Subagent Profile Extension v1.0.0) and upgraded Chat105 profiles, bridge, compiler, translator, and tests.",
       "2026-12-04",
       "2.0.0 / PKG108: Clean breaking cutover to AI_Profile_v3 in Chat105 testing grounds. Implemented lib_bejson_AI_Core_profiles.py v3.0.0, lib_bejson_AI_Core_profile_extensions.py v1.0.0, and lib_bejson_AI_Core_profiles_agents.py v1.0.0; updated AI_Core/__init__.py, translator, AI_Extensions profile_compiler, chat_profile_bridge, app.py, and all 6 Chat105 .105.bejson profiles. Verified 0 family validator violations (AI_Core 38 files, AI_Extensions 15 files), 115 AI_Core tests, 29 AI_Extensions tests, bridge tests, and 3/3 mutation kills."
     ],
     [
+      "86270cfa-8e9f-4034-9282-4312a4a0b250",
       "Hostile audit remediation pass: atomic non-clobbering attach, Core validator hooks, Plan \u00a74.1.B and \u00a76 completion, legacy caller cleanup, all 8 profiles upgraded to AI_Profile_v3, freeze manifest refreshed, and dev/change-log.md synced.",
       "2026-12-04",
       "2.0.1 / PKG109: Remediated all 5 hostile audit defect groups across lib/AI_Core, app.py, chat_profile_bridge.py, seed_profiles.py, generator_tool.py, test_app_endpoints.py, and all 8 profiles in profiles/. Added regression tests and refreshed ai_core_freeze_manifest.105a.bejson."
     ],
     [
+      "af81b85c-7fc3-4987-8058-b2710c02a556",
       "Red-team lockdown pass: deterministic cold-import validation, Core numeric bounds, Safety_Settings schema check, full runtime wiring of ext_tools/ext_safety/ext_interactions/include_generation_config/ai_profiles_resolve_core, index.html v3 form parity, and full regression tests.",
       "2026-12-04",
       "2.0.2 / PKG110: Closed all 5 adversarial red-team findings across lib/AI_Core, app.py, chat_profile_bridge.py, templates/index.html, and unit test suites; refreshed freeze manifest and synced dev/change-log.md."
     ],
     [
+      "489582b2-6595-41ca-9d19-7303e20af777",
       "Added AI_Core physical BEJSON 105a session logger (history/<profile>/<session>/<yy-mm-dd>_.bejson and global history/<session>/<yy-mm-dd>_.bejson), SessionLogExtensionParser post-dispatch hook, conditional debug_log field, /api/session/config toggle, History scope/session viewer, and localStorage client persistence across reloads.",
       "2026-12-05",
       "2.0.3 / PKG111: Created lib/AI_Core/lib_bejson_AI_Core_session_logger.py backed by Core O(1) Field Map Cache, bejson_core_load_file, bejson_core_add_record_105, ResilientPIDLock, and atomic writes; refactored lib/chat_session_logger.py as thin facade; updated app.py, templates/index.html, .gitignore, dev/test_chat_session_logger.py, and dev/test_playwright_e2e.py; all unit, hardening, and Playwright E2E tests passed."
+    ],
+    [
+      "db13b8b5-5e98-4d67-9eaa-13046a170cd2",
+      "Fixed KeyError: 'job' crash on startup in run_chat.py when printing loaded profiles.",
+      "2026-12-08",
+      "2.0.3 / PKG114: Updated run_chat.py profile banner loop to safely resolve job/archetype fallback instead of crashing on missing job key."
+    ],
+    [
+      "24f7f9fe-4eb0-48e9-8ef9-a0541ed5c394",
+      "Updated all 4 AI_Profile_v3 profiles with systematic vs creative Job_Type/Job_Instructions, ext_tools, ext_interactions, internalized ext_persona_depth, and gemini-3.6-flash defaults.",
+      "2026-12-08",
+      "2.0.3 / PKG115: Differentiated systematic job profiles (code_sentinel, default) from creative persona profiles (data_snob, leethaxor69) using canonical libraries_105 v3.1.0 APIs; validated 0 Core/Ext/Agent issues."
+    ],
+    [
+      "1a7013a7-382c-4817-97f1-d86994ce214f",
+      "Injected canonical BEJSON Core Validator v3.5.0 reference from libraries_105 into leethaxor69.105.bejson Contextual_Knowledge.",
+      "2026-12-08",
+      "2.0.3 / PKG116: Populated leethaxor69.105.bejson Contextual_Knowledge (Core Knowledge) with authoritative lib_bejson_Core_bejson_validator.py v3.5.0 rules, error codes, 105 strict integrity invariants, and public API from libraries_105."
+    ],
+    [
+      "0def2199-061f-4cc4-87c1-5184b6fede86",
+      "Appended complete AST-extracted catalog of 173 BEJSON 105 Core library public functions (20 modules) to leethaxor69.105.bejson Contextual_Knowledge.",
+      "2026-12-08",
+      "2.0.3 / PKG117: Appended all 173 public functions and purposes from libraries_105/Lib_PY/Core/lib_bejson_Core_*.py to leethaxor69.105.bejson Contextual_Knowledge; verified 0 validation errors."
+    ],
+    [
+      "dd2b4d83-ea52-40bf-a8c9-6d9ab0bad286",
+      "Implemented modular library-boolean-gated tooling (lib_bejson_AI_Core_tooling_sandbox.py), fixed AIDispatcher multi-turn failover & tool trace, added per-session sibling 105a tool output logging, jailed validate_profile_schema, and added UI Tooling Control Panel & Tool Trace cards.",
+      "2026-12-08",
+      "2.0.3 / PKG118: Added lib_bejson_AI_Core_tooling_sandbox.py (0 AI_Core validator violations across 40 files, freeze manifest verified), boolean gates in ai_global_config.105a.bejson, /api/tooling/status + /api/tooling/config + /api/tools/logs + /api/sandbox/files, synced cli_chat105.py, and verified 5/5 tests in dev/test_tooling_and_sandbox.py."
+    ],
+    [
+      "c71ef374-0b81-48b9-a251-d11afff7667b",
+      "Consolidated all semantic data from all 17 Leethaxor69 BEJSON profiles (5 unique variants across 104, 104a, Author, Validator, and v3) into Chat105/profiles/leethaxor69.105.bejson (AI_Profile_v3).",
+      "2026-12-09",
+      "2.0.3 / PKG119: Diffed all 17 Leethaxor69 profiles across Admin/Dev/Repos, Admin/Resources, Admin/Core, and Admin/System; merged Rebel, 104 Validator, Author (fde7096d-3e9), and Ruthless Code Sentinel semantics (Forbidden_Topics, l33t lexicon, 104/104a validation contract, Emotional_Triggers_Escalation, Implicit_Lore_Anchors) into profiles/leethaxor69.105.bejson via libraries_105 AI_Core and verified 0 Core/Ext/Agent validation errors."
+    ],
+    [
+      "f0c7d90a-06ba-41a1-ad7e-99be57ff0201",
+      "Converted all 50 semantically unique legacy AI profiles and Author profiles across /storage/emulated/0/Admin into canonical AI_Core AI_Profile_v3 (Format 105) files in Chat105/profiles/.",
+      "2026-12-09",
+      "2.0.3 / PKG120: Migrated 50 semantically unique legacy profiles (from Profile_Studio, CLI_AI, react-cli-ai, Cognitive_Core, BEJSON_CMS, Bookwriter, Archive_Batch1, and Misplaced/) into Chat105/profiles/*.105.bejson using libraries_105 ai_profiles_create, ai_profile_ext_attach, and ai_profiles_save; verified 0 AI_Core/Ext/Agent and Core validate_bejson errors across all 50 files."
+    ],
+    [
+      "93636dcf-b516-48f1-9e88-6a949a03fa15",
+      "Preserved top-level system_instruction on chained Gemini Interactions API turns (previous_interaction_id) so persona enforcement persists across multi-turn sessions.",
+      "2026-12-10",
+      "2.0.3 / PKG121: Fixed AITranslator.translate_request (lib_bejson_AI_Core_translator.py) and InteractionsSessionCoordinator.prepare_request_payload (lib_bejson_AI_Core_interactions_session.py) to always send system_instruction on chained turns when previous_interaction_id is set (per Gemini Interactions API interaction-scoped parameter contract). Updated dev/test_context_bubble_chat.py and dev/cli_test_interactions.py assertions."
+    ],
+    [
+      "376f32ac-235e-44b2-9cad-85f3b0178599",
+      "Audited all 54 Chat105 profiles starting with leethaxor69.105.bejson and replaced outdated embedded BEJSON 104 / MFDB v1.2 / legacy library docs in 16 profiles with canonical BEJSON 105 Core Validator v3.5.0 + MFDB v1.40 reference.",
+      "2026-12-10",
+      "2.0.3 / PKG122: Updated leethaxor69.105.bejson (Archetype, Persona, System_Instruction, Job_Instructions, MFDB v1.40 note), master_assistant.105.bejson, file_architect.105.bejson, project_documentarian.105.bejson, hypothetical_project_technician.105.bejson, bejson_architect.105.bejson, bejson_schema_builder.105.bejson, bejson_schema_master_draft.105.bejson, bejson_specification_expert.105.bejson, profile_generator.105.bejson, bejson_104db_generator.105.bejson, project_manager.105.bejson, diagrammer_ai.105.bejson, code_architect.105.bejson, boehnenelton2024.105.bejson, and data_snob.105.bejson via libraries_105 AI_Core APIs. Verified 54/54 profiles pass Core/Ext/Agent validation (0 errors) and 12/12 dev tests pass."
+    ],
+    [
+      "16c19a0f-cf8a-4422-938e-6abe7441f0d0",
+      "Removed 21 trash/stub/duplicate/typo profiles from Chat105/profiles/ (54 -> 33) and refined the remaining 29 migrated profiles to canonical AI_Profile_v3 standards.",
+      "2026-12-10",
+      "2.0.3 / PKG123: Removed signal_bot, standard_assistant, gemini_baseline_code_parser, mr_generic, example_parser_javascript, example_parser_python, prompt_pefiner, bejson_schema_master_draft, code_architect, system_architect, system_contributor, neutral_narrator, local_assistant, local_coder, local_extractor, local_reasoner, local_summarizer, local_writer, markdown_converter, diagrammer_ai, and bejson_104db_generator. Refined 29 remaining profiles via libraries_105 AI_Core (cleaned Job_Instructions/Archetype/Persona/Name, fixed broken avatars/typos, calibrated temperatures, attached ext_tools, ext_interactions, and ext_persona_depth). Verified 33/33 valid (0 errors) and 12/12 dev tests pass."
+    ],
+    [
+      "ab301829-0925-4ac0-90d6-3fbc67df3fc2",
+      "Documented Two-Class Profile Taxonomy (Persona / Content Profiles vs Technical / Job-Specific Tool Profiles) in Chat105/AGENTS.md (v1.2.0).",
+      "2026-12-10",
+      "2.0.3 / PKG124: Added Section 3 (Two-Class Profile Taxonomy) to AGENTS.md defining Persona / Content Profiles (ext_persona_depth enabled, backstory/voice/cadence) and Technical / Job-Specific Tool Profiles (deterministic job tools, Persona_Depth_Enabled=false, Tools_Enabled=true, low temperature), updated AI_Profile_v3 reference, and cleaned minor typos."
+    ],
+    [
+      "39abf333-e369-43f8-991f-43f5f33cad9b",
+      "Fixed 3 vendored lib/Core/tests suites (sys.path and monorepo-only guards).",
+      "2026-12-11",
+      "2.0.3 / PKG125: Updated lib/Core/tests/test_error_governance_and_ledger_parity.py, test_legacy_migration_bridge.py, and test_pure_105_suite.py to resolve lib/Core via Path(__file__).resolve().parent.parent and guard libraries_105-monorepo-only checks (16/16 lib/Core/tests pass)."
+    ],
+    [
+      "47724d69-5028-4c61-8be2-17b7bddc342c",
+      "Upgraded lib/Core to pure 105 Release 320, added lib/Pulsator (105SF/105a), AI_Extensions Pulsator bridge, pulsator_daemons, and native Pulse Tab UI.",
+      "2026-12-15",
+      "2.1.0 (PKG126): Wired Chat105 directly to Pulsator 105SF bus + fail-closed 105a killswitch with native Pulse Tab."
+    ],
+    [
+      "242b43ef-58a6-48e4-a314-f43cffb0beb1",
+      "Added Jobs tab, Lib_PY/Job integration, pure 105a Profile Ledger, and Pulsator auto-pulse JobCoordinator",
+      "2026-12-16T09:55:36Z",
+      "Added Jobs tab, Lib_PY/Job integration, pure 105a Profile Ledger, and Pulsator auto-pulse JobCoordinator"
+    ],
+    [
+      "0f1f947d-3e7c-47cf-b344-70af110e7951",
+      "Red-team hardening: profile path containment, step mutex, API bounds/400s, jsArg XSS fix, isolated parser telemetry, CLI daemon job_step wiring, and Jobs tab live polling",
+      "2026-12-16T10:27:15Z",
+      "Red-team hardening: profile path containment, step mutex, API bounds/400s, jsArg XSS fix, isolated parser telemetry, CLI daemon job_step wiring, and Jobs tab live polling"
+    ],
+    [
+      "4d9e2df4-909c-4a76-ba04-ebd5de645848",
+      "Drift cleanup: synced README/AGENTS/change-log, backported AI_Core+Pulsator to libraries_105, zero test-artifact bleed",
+      "2026-12-17T10:30:25Z",
+      "Drift cleanup: synced README/AGENTS/change-log, backported AI_Core+Pulsator to libraries_105, zero test-artifact bleed"
+    ],
+    [
+      "b1dbf038-1bbd-489f-81cb-22781ff38b24",
+      "Added UI/API profile deletion (DELETE /api/profile/<filename>, POST /api/profile/delete) and independent global prefixed system instructions (config/global_system_instruction.105a.bejson, GET/POST /api/system_instruction/global).",
+      "2026-12-18T11:48:00Z",
+      "2.3.2 / PKG134: Added Delete buttons on profile cards and inside the Profile Editor modal with path-containment and last-profile guards; added BEJSON 105a global prefixed system instruction persistence, Settings editor card with Profiles shortcut, and ProfileModularPreParser prefix injection independent of profiles. Verified with dev/test_profile_delete_and_global_prefix.py, test_hardening.py, test_app_endpoints.py, and test_chat_profile_bridge.py."
+    ],
+    [
+      "be5d553c-582f-473d-8850-6b7dc3a58dc0",
+      "Set default Max_Response_Tokens to 48000 across config.json, app.py, profiles/default.105.bejson, and Profile Editor UI.",
+      "2026-12-18T11:50:30Z",
+      "2.3.3 / PKG135: Added default_max_response_tokens=48000 in config/config.json and get_default_max_response_tokens() in app.py, updated default.105.bejson Max_Response_Tokens to 48000 via AI_Core, and exposed #profMaxResponseTokens (default 48000) in templates/index.html."
+    ],
+    [
+      "b6fd7a98-9ce9-4122-a292-12ac2a28649f",
+      "Fixed Send button ReferenceError (data is not defined) by moving misplaced canvasCardHtml block from appendUserMessage() into replaceAssistantMessage().",
+      "2026-12-18T11:56:15Z",
+      "2.3.4 / PKG136: Moved canvas_preview card rendering block out of appendUserMessage(text) into replaceAssistantMessage(msgId, data) in templates/index.html, restarted Chat105 server cleanly (PID 7135), and verified Send button end-to-end with 0 page/console errors in Termux Playwright across desktop (1280x800) and mobile (360x800)."
+    ],
+    [
+      "bd43423d-f772-4f55-841d-4eb189261b1c",
+      "Enabled TEMPLATES_AUTO_RELOAD and Cache-Control: no-store on / in app.py after verifying all 5 CSS themes pass mobile Send button hit-testing.",
+      "2026-12-18T11:58:00Z",
+      "2.3.5 / PKG137: Verified all 5 themes (default, high-contrast-black, high-contrast-noir, tricolor-dark-hc, dark) pass 360px Playwright Send button hit-testing with 0 errors; added TEMPLATES_AUTO_RELOAD=True and Cache-Control: no-store on route_index() so Chrome never serves stale pre-fix index.html."
+    ],
+    [
+      "87dd5cab-8597-4240-9236-0899f79b4fe0",
+      "Enabled gemini-4-hydrogen (default) and modern Gemini 4/3.x models in api_models(), filtered deprecated 404 models, and routed gemini-4-*/gemma-* directly to geminirest.",
+      "2026-12-18T12:15:30Z",
+      "2.3.6 / PKG138: Updated api_models() in app.py to expose 14 active models (gemini-4-hydrogen, gemini-4-neon, gemini-4-carbon, gemini-3.5-flash-lite, gemini-3.5-flash, gemini-3.1-flash-lite, gemini-3.6/3.7/3.8-flash, latest aliases, gemma-4-31b-it) excluding deprecated 404 IDs; set default_model to gemini-4-hydrogen in config/config.json; routed gemini-4-*/gemma-* directly to geminirest when tools/interactions are not active. Verified live POST /api/chat on gemini-4-hydrogen (HTTP 200 -> HYDROGEN OK) plus test_app_endpoints.py and test_hardening.py."
+    ],
+    [
+      "2022445a-e7f9-4f67-894f-7aaefcd3a54e",
+      "Added live-verified gemini-helium and registered Gemini_4_Carbon, Gemini_4_Neon, Gemini_4_Hydrogen, and Gemini_Helium in AI_Core models.py; routed gemini-helium directly to geminirest when tools/interactions are inactive.",
+      "2026-12-24",
+      "2.3.7 / PKG139: Live Google API research verified model IDs (gemini-helium, gemini-4-carbon, gemini-4-hydrogen, gemini-4-neon). Added Gemini_Helium, Gemini_4_Carbon, and Gemini_4_Neon to lib/AI_Core/lib_bejson_AI_Core_models.py v2.3.2, exposed gemini-helium in app.py _EXTRA_ACTIVE_MODEL_IDS, and added gemini-helium to geminirest direct-routing tuple."
+    ],
+    [
+      "4fd4f526-4a6c-4ef9-afc2-1867c75b136c",
+      "Added per-model thinking_level selector in Active Model UI, /api/models capability map, and /api/chat validation/forwarding.",
+      "2026-12-24",
+      "2.3.8 / PKG140: Added MODEL_THINKING_LEVELS_REGISTRY and Get_Model_Thinking_Levels() in lib_bejson_AI_Core_models.py v2.3.3; exposed thinking_levels map in GET /api/models and validated/forwarded optional thinking_level in POST /api/chat (app.py); added conditional Thinking Level dropdown with localStorage persistence in templates/index.html."
+    ],
+    [
+      "4cce290e-5a7d-44cf-b217-d2978c372bb3",
+      "Bidirectional merge: synced latest libraries_105 Core (31 files, read-only on libs_105) into Chat105/lib/Core, merged AI_Core updates both ways including lib_bejson_AI_Core_models.py v2.3.3 (Gemini_Helium, Gemini_4_Carbon, Gemini_4_Neon, MODEL_THINKING_LEVELS_REGISTRY + retry loop).",
+      "2026-12-24",
+      "2.3.9 / PKG141: Synced 6 newer + 25 canonical RELATIONAL_ID Core files from libraries_105/Lib_PY/Core into Chat105/lib/Core (libs_105 Core untouched). Pulled 5 new + 43 updated AI_Core files from libraries_105 into Chat105/lib/AI_Core. Merged lib_bejson_AI_Core_models.py v2.3.3 into both libs_105 and Chat105 (preserving Query_Live_Gemini_Models 3-attempt retry loop and syncing docstring Version/Date). Verified 0 AI_Core validator violations in both libs_105 and Chat105; kept canvas_preview_enabled=true in Chat105 runtime config and false in libs_105 default."
+    ],
+    [
+      "c961034e-df1e-4c98-8b6c-4fbde5b4df4e",
+      "Moved canvas_preview_enabled=true default into Chat105/config/config.json and synced ai_global_config.105a.bejson to libraries_105 default (false).",
+      "2026-12-24",
+      "2.3.10 / PKG142: Added canvas_preview_enabled=true to config/config.json, defaulted request_payload[\"canvas_preview_enabled\"] from app_config in POST /api/chat (app.py), and synced lib/AI_Core/config/ai_global_config.105a.bejson from libraries_105 so test_ai_gateway_prototypes.py passes 24/24."
     ]
   ],
-  "Versioned_UUID": "98428b86-ac10-4887-9fcf-61d054f8d397",
-  "Project_Modified_Date": "2026-12-05"
+  "Versioned_UUID": "2f8e0a24-ca80-4c40-aaa2-295dae6ab789",
+  "Project_Modified_Date": "2026-12-24",
+  "Last_Updated": "2026-12-24"
 }

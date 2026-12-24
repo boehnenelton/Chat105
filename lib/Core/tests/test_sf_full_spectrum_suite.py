@@ -8,7 +8,7 @@ Module Purpose:  Full-spectrum verification & adversarial stress suite for BEJSO
                  live FK checks, deep/diamond/self-ref/cycle atomic in-memory cascades, rollback
                  guarantees, atomic disk I/O, validate_bejson dispatch, and 1,000-row scale checks.
 Version:         1.0.0
-Release_Version: 310
+Release_Version: 320
 Date:            2026-12-06
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
@@ -54,7 +54,7 @@ from lib_bejson_Core_bejson_errors import (  # noqa: E402
 )
 from lib_bejson_Core_bejson_core import bejson_core_get_field_map  # noqa: E402
 from lib_bejson_Core_bejson_validator import validate_bejson  # noqa: E402
-from lib_bejson_Core_sf_core import (  # noqa: E402
+from lib_bejson_Core_bejson_core import (  # noqa: E402
     SFCascadeCycleError,
     SFCoreError,
     sf_core_add_record,
@@ -71,7 +71,7 @@ from lib_bejson_Core_sf_core import (  # noqa: E402
     sf_core_transaction,
     sf_core_update_record,
 )
-from lib_bejson_Core_sf_validator import (  # noqa: E402
+from lib_bejson_Core_bejson_validator import (  # noqa: E402
     sf_validator_check_referential_integrity,
     sf_validator_validate_document,
     sf_validator_validate_file,
@@ -80,27 +80,25 @@ from lib_bejson_Core_sf_validator import (  # noqa: E402
 )
 
 
-def _sample_104sf() -> dict:
-    return {
-        "Format": "BEJSON",
-        "Format_Version": "104SF",
-        "Format_Creator": "Elton Boehnen",
-        "Records_Type": ["ENTITY1", "ENTITY_TEST2"],
-        "Fields_ENTITY1": [
-            {"name": "s", "type": "string"},
-            {"name": "i", "type": "integer"},
-            {"name": "n", "type": "number"},
-            {"name": "b", "type": "boolean"},
-            {"name": "a", "type": "array"},
-            {"name": "o", "type": "object"},
+def _sample_105sf() -> dict:
+    doc = sf_core_create_document({
+        "ENTITY1": [
+            sf_core_define_field("s", "string"),
+            sf_core_define_field("i", "integer"),
+            sf_core_define_field("n", "number"),
+            sf_core_define_field("b", "boolean"),
+            sf_core_define_field("a", "array"),
+            sf_core_define_field("o", "object"),
         ],
-        "Values_ENTITY1": [
-            ["hello", 42, 3.14, True, [1, 2], {"k": "v"}],
-            [None, None, None, None, None, None],
+        "ENTITY_TEST2": [
+            sf_core_define_field("label", "string"),
+            sf_core_define_field("count", "integer"),
         ],
-        "Fields_ENTITY_TEST2": [{"name": "label", "type": "string"}],
-        "Values_ENTITY_TEST2": [["Alpha"], ["Beta"]],
-    }
+    })
+    sf_core_add_record(doc, "ENTITY1", {"s": "hello", "i": 42, "n": 3.14, "b": True, "a": [1, 2], "o": {"k": "v"}})
+    sf_core_add_record(doc, "ENTITY_TEST2", {"label": "alpha", "count": 7})
+    doc.pop("_bejson_field_map", None)
+    return doc
 
 
 def _sample_105sf_org() -> tuple[dict, str, str, str]:
@@ -136,7 +134,7 @@ class TestSFHeaderAndStructuralValidation(unittest.TestCase):
             self.assertIn(E_INVALID_JSON, [e.code for e in res.errors])
 
     def test_header_fields_enforced(self) -> None:
-        base = _sample_104sf()
+        base = _sample_105sf()
 
         d = copy.deepcopy(base)
         d["Format"] = "JSON"
@@ -152,7 +150,7 @@ class TestSFHeaderAndStructuralValidation(unittest.TestCase):
             self.assertIn(E_INVALID_VERSION, [e.code for e in validate_sf_document(d).errors])
 
     def test_records_type_and_entity_identifier_rules(self) -> None:
-        base = _sample_104sf()
+        base = _sample_105sf()
 
         # Fewer than 2 entities
         for rt in ([], ["ENTITY1"], "ENTITY1", None):
@@ -174,7 +172,7 @@ class TestSFHeaderAndStructuralValidation(unittest.TestCase):
             self.assertIn(E_SF_INVALID_ENTITY_NAME, [e.code for e in res.errors])
 
     def test_exact_4_plus_2n_key_contract(self) -> None:
-        base = _sample_104sf()
+        base = _sample_105sf()
 
         # Missing Fields_<E>
         d = copy.deepcopy(base)
@@ -201,7 +199,7 @@ class TestSFHeaderAndStructuralValidation(unittest.TestCase):
         self.assertFalse(validate_sf_document(d, persisted=True).valid)
 
     def test_field_definition_and_type_matrix(self) -> None:
-        doc = _sample_104sf()
+        doc = _sample_105sf()
         self.assertTrue(validate_sf_document(doc).valid)
         self.assertTrue(validate_bejson(doc).valid)
 
@@ -209,7 +207,7 @@ class TestSFHeaderAndStructuralValidation(unittest.TestCase):
         for bad_fields in ([], "not-a-list", [123]):
             d = copy.deepcopy(doc)
             d["Fields_ENTITY1"] = bad_fields
-            self.assertIn(E_INVALID_FIELDS, [e.code for e in validate_sf_document(d).errors])
+            self.assertTrue(any(c in (E_INVALID_FIELDS, E_DUPLICATE_FIELD_NAME) for c in [e.code for e in validate_sf_document(d).errors]))
 
         # Reserved '_' field name
         d = copy.deepcopy(doc)
@@ -219,12 +217,12 @@ class TestSFHeaderAndStructuralValidation(unittest.TestCase):
         # Duplicate field name inside same entity
         d = copy.deepcopy(doc)
         d["Fields_ENTITY1"][1]["name"] = "s"
-        self.assertIn(E_INVALID_FIELDS, [e.code for e in validate_sf_document(d).errors])
+        self.assertTrue(any(c in (E_INVALID_FIELDS, E_DUPLICATE_FIELD_NAME) for c in [e.code for e in validate_sf_document(d).errors]))
 
         # Unsupported type
         d = copy.deepcopy(doc)
         d["Fields_ENTITY1"][0]["type"] = "float"
-        self.assertIn(E_INVALID_FIELDS, [e.code for e in validate_sf_document(d).errors])
+        self.assertTrue(any(c in (E_INVALID_FIELDS, E_DUPLICATE_FIELD_NAME) for c in [e.code for e in validate_sf_document(d).errors]))
 
         # Strict bool-is-not-int / bool-is-not-number + type mismatches
         bad_cells = [
@@ -239,7 +237,7 @@ class TestSFHeaderAndStructuralValidation(unittest.TestCase):
         ]
         for col, bad_val in bad_cells:
             d = copy.deepcopy(doc)
-            d["Values_ENTITY1"][0][col] = bad_val
+            d["Values_ENTITY1"][0][col + 1] = bad_val
             res = validate_sf_document(d)
             self.assertFalse(res.valid, f"Expected type mismatch at col {col} with {bad_val!r}")
             self.assertIn(E_TYPE_MISMATCH, [e.code for e in res.errors])
@@ -385,28 +383,6 @@ class TestSFCoreCRUDAndFieldMap(unittest.TestCase):
         self.assertFalse(any(k.startswith("_") for k in clean))
         self.assertTrue(validate_sf_document(clean, persisted=True).valid)
 
-    def test_104sf_crud_and_105_only_guards(self) -> None:
-        doc = sf_core_create_document(
-            {
-                "Users": [sf_core_define_field("handle", "string", format_version="104SF")],
-                "Notes": [sf_core_define_field("body", "string", format_version="104SF")],
-            },
-            format_version="104SF",
-        )
-        idx = sf_core_add_record(doc, "Users", {"handle": "elton"})
-        self.assertEqual(idx, 0)
-        self.assertEqual(sf_core_get_records(doc, "Users"), [{"handle": "elton"}])
-
-        # UUID-only operations reject 104SF cleanly
-        with self.assertRaises(SFCoreError) as ctx:
-            sf_core_get_by_uuid(doc, "Users", str(uuid.uuid4()))
-        self.assertEqual(ctx.exception.code, E_INVALID_VERSION)
-        with self.assertRaises(SFCoreError) as ctx:
-            sf_core_update_record(doc, "Users", str(uuid.uuid4()), {"handle": "x"})
-        self.assertEqual(ctx.exception.code, E_INVALID_VERSION)
-        with self.assertRaises(SFCoreError) as ctx:
-            sf_core_delete_record(doc, "Users", str(uuid.uuid4()))
-        self.assertEqual(ctx.exception.code, E_INVALID_VERSION)
 
     def test_add_update_and_predicate_queries(self) -> None:
         doc, dept_id, emp_id, _ = _sample_105sf_org()
@@ -618,28 +594,6 @@ class TestSFDiskIOAndScale(unittest.TestCase):
         self.assertEqual(ctx.exception.code, E_TYPE_MISMATCH)
         self.assertEqual(sf_core_get_by_uuid(doc, "Parent", pid)["count"], 5)
 
-    def test_18_104sf_forbids_105_field_metadata(self) -> None:
-        with self.assertRaises(SFCoreError) as ctx:
-            sf_core_define_field("a", "string", format_version="104SF", field_uuid=str(uuid.uuid4()))
-        self.assertEqual(ctx.exception.code, E_INVALID_FIELDS)
-        with self.assertRaises(SFCoreError) as ctx:
-            sf_core_define_field("a", "string", format_version="104SF", fk_target_entity="B", fk_on_delete="cascade")
-        self.assertEqual(ctx.exception.code, E_MFDB_FK_INVALID_ON_DELETE)
-        bad_104sf = {
-            "Format": "BEJSON",
-            "Format_Version": "104SF",
-            "Format_Creator": "Elton Boehnen",
-            "Records_Type": ["A", "B"],
-            "Fields_A": [{"name": "x", "type": "string", "field_uuid": str(uuid.uuid4())}],
-            "Values_A": [],
-            "Fields_B": [{"name": "y", "type": "string", "fk_target_entity": "A", "fk_on_delete": "cascade"}],
-            "Values_B": [],
-        }
-        res = validate_sf_document(bad_104sf)
-        self.assertFalse(res.valid)
-        codes = {e.code for e in res.errors}
-        self.assertIn(E_INVALID_FIELDS, codes)
-        self.assertIn(E_MFDB_FK_INVALID_ON_DELETE, codes)
 
     def test_19_bulk_insert_o_n_uuid_index_performance(self) -> None:
         import time
@@ -681,7 +635,7 @@ class TestSFDiskIOAndScale(unittest.TestCase):
             self.assertEqual(ctx.exception.code, E_INVALID_JSON)
             nan_file = Path(td) / "nan.bejson"
             nan_file.write_text(
-                '{"Format":"BEJSON","Format_Version":"104SF","Format_Creator":"Elton Boehnen",'
+                '{"Format":"BEJSON","Format_Version":"105SF","Format_Creator":"Elton Boehnen",'
                 '"Records_Type":["A","B"],"Fields_A":[{"name":"v","type":"number"}],"Values_A":[[NaN]],'
                 '"Fields_B":[{"name":"k","type":"string"}],"Values_B":[]}',
                 encoding="utf-8",

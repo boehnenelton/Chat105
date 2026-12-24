@@ -3,7 +3,7 @@ Library:         lib_bejson_AI_Core_config_manager.py
 Family:          AI_Core
 Module Purpose:  Clean dedicated module exposing AIGlobalConfigManager decoupled from ToolingRegistry.
 Version:         2.2.0
-Release_Version: 311
+Release_Version: 320
 Date:            2026-11-29
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

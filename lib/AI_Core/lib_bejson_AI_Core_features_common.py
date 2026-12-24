@@ -4,7 +4,7 @@ Family:          AI_Core
 Module Purpose:  Tier 2 Shared Validation, XML/JSON Extraction, Token Estimation & BEJSON 105 Envelope Helpers
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 2: Model Features & Gates)
 Version:         2.0.1
-Release_Version: 311
+Release_Version: 320
 Date:            2026-11-19
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
@@ -21,7 +21,12 @@ import json
 import re
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import (
+    Any,
+    Dict,
+    List,
+    Optional,
+)
 
 _HERE = Path(__file__).resolve().parent
 if str(_HERE) not in sys.path:

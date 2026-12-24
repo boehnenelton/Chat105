@@ -3,11 +3,11 @@ Library:         test_ai_context_bubble_105.py
 Family:          AI_Core
 Module Purpose:  Unit tests for the BEJSON 105 Context Bubble Engine, Allotments, Context/Attachment Files, and Preprocessor integration.
 Version:         1.0.0
-Release_Version: 311
+Release_Version: 320
 Date:            2026-11-20
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   f4921e70-9c44-4a7d-9b30-2c714bc19e5a
+RELATIONAL_ID:   063602e0-1d53-4cff-8ca1-3cbee27eaa41
 """
 from __future__ import annotations
 

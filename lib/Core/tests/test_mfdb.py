@@ -3,12 +3,12 @@ Library:         test_mfdb.py
 Family:          Core
 Module Purpose:  Tests for the MFDB core and validator: create, add/remove records, count sync, validator catches broken databases, debug logging.
 Architecture:    Standalone unittest script; resolves the library modules relative to this file (no absolute paths); each test builds a database in a temp dir.
-Format_Scope:    MFDB only (104a manifest + 104 entity files; NOT 104db)
-Glossary:        BEJSON 104, 104a and 104db are the three file formats (Format_Version). 104db = ONE file holding 2+ entity types
+Format_Scope:    MFDB 1.40 (105a manifest + 105 entity files; NOT 105SF)
+Glossary:        BEJSON 105, 105a, and 105SF are the Integrity Era formats (Format_Version). 105SF = ONE file holding 2+ entity types
                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
-                 (104a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. MFDB-132 = an MFDB packed into one Chunked-104a document.
+                 (105a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. mfdb140 = an MFDB packed into one Chunked-104a document.
 Version:         1.0.0
-Release_Version: 310
+Release_Version: 320
 Date:            2026-10-16
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
@@ -53,7 +53,7 @@ class MfdbTests(unittest.TestCase):
     def test_add_and_remove_keep_count_in_sync(self):
         core.mfdb_core_add_entity_record(self.manifest, "User", [1, "a"])
         core.mfdb_core_add_entity_record(self.manifest, "User", [2, "b"])
-        self.assertEqual(read(self.manifest)["Values"][0][3], 2)
+        self.assertEqual(read(self.manifest)["Values"][0][4], 2)
         self.assertEqual(len(read(self.entity)["Values"]), 2)
         self.assertTrue(validator.validate_mfdb_database(self.manifest).valid)
 
@@ -88,10 +88,10 @@ class MfdbTests(unittest.TestCase):
     def test_sync_repairs_stale_count(self):
         core.mfdb_core_add_entity_record(self.manifest, "User", [1, "a"])
         man = read(self.manifest)
-        man["Values"][0][3] = 99
+        man["Values"][0][4] = 99
         write(self.manifest, man)
         core.mfdb_core_sync_all_counts(self.manifest)
-        self.assertEqual(read(self.manifest)["Values"][0][3], 1)
+        self.assertEqual(read(self.manifest)["Values"][0][4], 1)
 
     def test_debug_logging_records_writes(self):
         core.mfdb_core_enable_debug(self.manifest)

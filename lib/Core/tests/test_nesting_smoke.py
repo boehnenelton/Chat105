@@ -3,12 +3,12 @@ Library:         test_nesting_smoke.py
 Family:          Core
 Module Purpose:  Smoke/behavior tests for the nesting modules (scan, mutate, query, error codes 130-139); written to prove the Core_Nesting -> Core move changed no behavior.
 Architecture:    Standalone script; resolves the nesting modules relative to this file (no absolute paths).
-Format_Scope:    Nested 104 (NOT 104db, NOT MFDB)
-Glossary:        BEJSON 104, 104a and 104db are the three file formats (Format_Version). 104db = ONE file holding 2+ entity types
+Format_Scope:    Nested 105 (NOT 105SF, NOT MFDB)
+Glossary:        BEJSON 105, 105a, and 105SF are the Integrity Era formats (Format_Version). 105SF = ONE file holding 2+ entity types
                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
-                 (104a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. MFDB-132 = an MFDB packed into one Chunked-104a document.
+                 (105a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. mfdb140 = an MFDB packed into one Chunked-104a document.
 Version:         1.1.0
-Release_Version: 310
+Release_Version: 320
 Date:            2026-10-16
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
@@ -28,34 +28,51 @@ import unittest
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(_HERE, ".."))
 
-N = importlib.import_module("lib_bejson_Core_bejson_core_nesting")
+N = importlib.import_module("lib_bejson_Core_legacy_core")
 Q = N  # query API lives in core_nesting
 E = importlib.import_module("lib_bejson_Core_bejson_errors")
 
-INNER = {"Format": "BEJSON", "Format_Version": "104", "Format_Creator": "Elton Boehnen", "Records_Type": ["Items"],
-         "Fields": [{"name": "sku", "type": "string"}, {"name": "qty", "type": "integer"}], "Values": [["a", 1], ["b", 2]]}
+INNER = {
+    "Format": "BEJSON", "Format_Version": "105", "Format_Creator": "Elton Boehnen", "Records_Type": ["Items"],
+    "Fields": [
+        {"name": "sku", "type": "string", "field_uuid": "11111111-0001-4000-8000-000000000001"},
+        {"name": "qty", "type": "integer", "field_uuid": "11111111-0002-4000-8000-000000000002"},
+    ],
+    "Values": [
+        ["aaaaaaaa-0001-4000-8000-000000000001", "a", 1],
+        ["aaaaaaaa-0002-4000-8000-000000000002", "b", 2],
+    ],
+}
 
 
 def outer():
-    return {"Format": "BEJSON", "Format_Version": "104", "Format_Creator": "Elton Boehnen", "Records_Type": ["Order"],
-            "Fields": [{"name": "id", "type": "string"}, {"name": "items", "type": "string"}],
-            "Values": [["o1", json.dumps(INNER)], ["o2", None]]}
+    return {
+        "Format": "BEJSON", "Format_Version": "105", "Format_Creator": "Elton Boehnen", "Records_Type": ["Order"],
+        "Fields": [
+            {"name": "id", "type": "string", "field_uuid": "22222222-0001-4000-8000-000000000001"},
+            {"name": "items", "type": "string", "field_uuid": "22222222-0002-4000-8000-000000000002"},
+        ],
+        "Values": [
+            ["bbbbbbbb-0001-4000-8000-000000000001", "o1", json.dumps(INNER)],
+            ["bbbbbbbb-0002-4000-8000-000000000002", "o2", None],
+        ],
+    }
 
 
 class TestNesting(unittest.TestCase):
     def test_scan(self):
         r = N.bejson_nesting_scan(outer(), use_cache=False)
-        self.assertEqual((r.nested_found, r.nested_valid, r.nested_invalid, r.scanned_cells, r.max_depth_seen), (1, 1, 0, 4, 1))
+        self.assertEqual((r.nested_found, r.nested_valid, r.nested_invalid, r.scanned_cells, r.max_depth_seen), (1, 1, 0, 6, 1))
         self.assertIn("Scan Summary", N.bejson_nesting_summary(r))
         cells = N.bejson_nesting_flatten(r)
         self.assertEqual(len(cells), 1)
-        self.assertEqual(N.bejson_nesting_get_field_map(cells[0]), {"sku": 0, "qty": 1})
+        self.assertEqual(N.bejson_nesting_get_field_map(cells[0]), {"sku": 1, "qty": 2})
 
     def test_mutate_appends_field_and_null_pads(self):
         doc = outer()
         r = N.bejson_nesting_scan(doc, use_cache=False)
         N.bejson_nesting_mutate(doc, r.cells[0], lambda d: d["Fields"].append({"name": "note", "type": "string"}))
-        self.assertEqual(json.loads(doc["Values"][0][1])["Values"][0], ["a", 1, None])
+        self.assertEqual(json.loads(doc["Values"][0][2])["Values"][0], ["aaaaaaaa-0001-4000-8000-000000000001", "a", 1, None])
 
     def test_mutate_rejects_field_removal(self):
         doc = outer()
@@ -70,7 +87,7 @@ class TestNesting(unittest.TestCase):
             Q.bejson_nesting_query(outer(), "bad..path")
 
     def _outer_with(self, inner):
-        d = outer(); d["Values"][0][1] = json.dumps(inner); return d
+        d = outer(); d["Values"][0][2] = json.dumps(inner); return d
 
     def test_core_validator_rules_apply_to_nested_cells(self):
         bad_creator = dict(INNER, Format_Creator="Someone")

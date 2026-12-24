@@ -14,7 +14,7 @@ Pragma:          A line (or the line above it) containing "# ai-core: allow <rul
                  rule for that line. A reason is mandatory; a bare pragma is ignored.
 Architecture:    CLI: --family-dir DIR [--family AI_Core|AI_Extensions] [--write-freeze FILE | --verify-freeze FILE]
 Version:         2.1.0
-Release_Version: 311
+Release_Version: 320
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

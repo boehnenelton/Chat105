@@ -4,7 +4,7 @@ Family:          AI_Core
 Module Purpose:  BEJSON 105 Context Bubble Engine & Preprocessor (Ranked Allotments, Spill-Up Allocator, Two-Level Chunk Verification)
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 2: Inbound Context Bubble & Preprocessor Gate)
 Version:         3.0.0
-Release_Version: 311
+Release_Version: 320
 Date:            2026-11-20
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
@@ -72,7 +72,7 @@ LEGACY_CONFIG_FILENAME = "context_bubble.bejson"
 BUBBLE_DIRNAME = "bubble"
 ALLOTMENTS_SUBDIR = "allotments"
 STAGE_SUBDIR = "_stage"
-BUBBLE_CHUNK_FILENAME = "Context_Bubble.104a.bejson"
+BUBBLE_CHUNK_FILENAME = "Context_Bubble.105a.bejson"
 STATE_FILENAME = "bubble_state.json"
 _POLICY_FILENAME = "Persistent_Policy.md"
 _AMNESIA_FILENAME = "amnesia_recap.txt"
@@ -659,7 +659,7 @@ def ai_bubble_destroy(root: Path) -> bool:
 def _remove_allotment_chunk(root: Path, name: str) -> None:
     adir = _paths(root)["allotments"]
     if adir.is_dir():
-        for f in adir.glob(f"*_{name}.104a.bejson"):
+        for f in adir.glob(f"*_{name}.105a.bejson"):
             try:
                 f.unlink()
             except OSError:
@@ -686,13 +686,13 @@ def _chunk_allotment(root: Path, rank: int, name: str, text: str, file_version: 
         shutil.rmtree(stage, ignore_errors=True)
     _remove_allotment_chunk(root, name)
     p["allotments"].mkdir(parents=True, exist_ok=True)
-    target = p["allotments"] / f"{rank:02d}_{name}.104a.bejson"
+    target = p["allotments"] / f"{rank:02d}_{name}.105a.bejson"
     if not core_atomic_write_json(target, doc):
         raise OSError(f"could not write allotment chunk {target}")
 
 
 def _chunk_bubble(root: Path, file_version: str, pkg: str) -> None:
-    """Chunks the whole bubble directory into one Chunked-104a document."""
+    """Chunks the whole bubble directory into one Chunked-105a document."""
     p = _paths(root)
     p["dir"].mkdir(parents=True, exist_ok=True)
     shutil.rmtree(p["stage"], ignore_errors=True)
@@ -721,13 +721,13 @@ def _read_bubble(root: Path) -> Dict[str, str]:
         content = row[fm["File_Content"]]
         if core_chunk_hash_bytes(content.encode("utf-8")) != row[fm["File_Hash"]]:
             raise BubbleIntegrityError(f"hash mismatch in bubble chunk row {rel}")
-        m = re.match(rf"^{ALLOTMENTS_SUBDIR}/\d+_([a-z][a-z0-9_]*)\.104a\.bejson$", rel)
+        m = re.match(rf"^{ALLOTMENTS_SUBDIR}/\d+_([a-z][a-z0-9_]*)\.105a\.bejson$", rel)
         if not m:
             continue
         name = m.group(1)
         try:
             inner = json.loads(content)
-            ifm = {f["name"]: i for i, f in enumerate(inner["Fields"])}
+            ifm = core_field_map(inner)
             irow = next(r for r in inner["Values"] if r[ifm["File_Name"]] == f"{name}.txt")
         except (ValueError, KeyError, StopIteration) as exc:
             raise BubbleIntegrityError(f"allotment chunk '{name}' malformed: {exc}") from exc

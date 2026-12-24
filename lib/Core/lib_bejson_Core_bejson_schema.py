@@ -6,10 +6,10 @@ Description:    Unified registry for authoritative BEJSON schemas.
 Version:        2.4.0
 Date:           2026-11-07
 Author:         Elton Boehnen
-Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
+Contact:        boehnenelton2024@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 Format_Creator: Elton Boehnen
-RELATIONAL_ID:  c8538841-2b7e-41d3-9131-05591617f6d2
-Release_Version: 310
+RELATIONAL_ID:  fe2dcda0-bce4-4f06-9439-92674618f0e9
+Release_Version: 320
 
 Changelog:
   2.4.0 - 2026-11-07: Updated SCHEMA_MODEL_REGISTRY_GEMINI default model catalog
@@ -111,7 +111,7 @@ SCHEMA_MFDB_MANIFEST_v5 = [
 # to eliminate collision with SCHEMA_MODEL_REGISTRY_OPENROUTER in openrouter.py.
 SCHEMA_MODEL_REGISTRY_GEMINI = {
     "Format": "BEJSON",
-    "Format_Version": "104a",
+    "Format_Version": "105a",
     "Format_Creator": "Elton Boehnen",
     "Records_Type": ["AI_Model"],
     "Fields": [
@@ -206,7 +206,7 @@ def bejson_schema_get_field_map(schema: Dict[str, Any]) -> Dict[str, Dict[str, A
 def bejson_schema_infer_from_data(
     records_type: Union[str, List[str]],
     fields: List[Dict[str, Any]],
-    version: str = "104a",
+    version: str = "105a",
 ) -> Dict[str, Any]:
     """Build an empty schema document from scratch."""
     return {

@@ -7,11 +7,11 @@ Module Purpose:  Unit tests for lib_bejson_AI_Core_profiles.py v3.0.0: 17-field 
                  preserved Parser/Renderer storage & fingerprint, explicit one-way offline upgrader,
                  and save/load/query.
 Version:         1.0.0
-Release_Version: 311
+Release_Version: 320
 Date:            2026-12-04
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   a12b3c4d-5e6f-4789-8abc-def012345601
+RELATIONAL_ID:   063602e0-1d53-4cff-8ca1-3cbee27eaa41
 """
 from __future__ import annotations
 
@@ -31,33 +31,34 @@ from lib_bejson_AI_Core_errors import AIException  # noqa: E402
 from lib_bejson_AI_Core_models import DEFAULT_TEXT_MODEL  # noqa: E402
 
 
-def _legacy_v2_104() -> dict:
+def _legacy_v2_105() -> dict:
     return {
         "Format": "BEJSON",
-        "Format_Version": "104",
+        "Format_Version": "105",
         "Format_Creator": "Elton Boehnen",
         "Records_Type": ["AI_Profile_v2"],
         "Fields": [
-            {"name": "Record_Type_Parent", "type": "string"},
-            {"name": "Name", "type": "string"},
-            {"name": "Archetype", "type": "string"},
-            {"name": "Persona", "type": "string"},
-            {"name": "System_Instruction", "type": "string"},
-            {"name": "Creativity", "type": "number"},
-            {"name": "Max_Response_Tokens", "type": "integer"},
-            {"name": "Knowledge_Base", "type": "array"},
-            {"name": "Knowledge_Directive", "type": "string"},
-            {"name": "Irritations", "type": "array"},
-            {"name": "Pleasures", "type": "array"},
-            {"name": "Stability", "type": "integer"},
-            {"name": "Starting_Temper", "type": "integer"},
-            {"name": "Avatar_Type", "type": "string"},
-            {"name": "Avatar_Source_Url", "type": "string"},
-            {"name": "Avatar_Data", "type": "string"},
-            {"name": "Parser_Language", "type": "string"},
-            {"name": "Parser", "type": "string"},
+            {"name": "Record_Type_Parent", "type": "string", "field_uuid": "620d0175-c8b6-435e-8a0e-a9af76f47350"},
+            {"name": "Name", "type": "string", "field_uuid": "5119ac8c-e7d3-466e-b598-bab517f204a8"},
+            {"name": "Archetype", "type": "string", "field_uuid": "71f817bd-2bb5-477f-b3af-d7f38ee50fca"},
+            {"name": "Persona", "type": "string", "field_uuid": "f0dc8027-7919-4290-be63-7e794f87c899"},
+            {"name": "System_Instruction", "type": "string", "field_uuid": "0b0aaac0-60ec-4407-ac12-c14749972eb5"},
+            {"name": "Creativity", "type": "number", "field_uuid": "16e7267f-12a3-4dab-ac5f-339dde0b47e3"},
+            {"name": "Max_Response_Tokens", "type": "integer", "field_uuid": "9829b30f-d925-491c-a2e3-370cf920eb29"},
+            {"name": "Knowledge_Base", "type": "array", "field_uuid": "3a50810c-d48a-44fe-9c3d-25d0e4dd78eb"},
+            {"name": "Knowledge_Directive", "type": "string", "field_uuid": "af38e455-629c-45b2-9928-8a64ed7c3616"},
+            {"name": "Irritations", "type": "array", "field_uuid": "5464b246-1459-4da4-924a-284d99475a30"},
+            {"name": "Pleasures", "type": "array", "field_uuid": "f87423de-fa88-4de2-bcbe-94a66863ffcc"},
+            {"name": "Stability", "type": "integer", "field_uuid": "f97371b5-1050-40d7-8588-fd1247a39fe0"},
+            {"name": "Starting_Temper", "type": "integer", "field_uuid": "1d6954b9-f36c-48b9-983a-efade0911c56"},
+            {"name": "Avatar_Type", "type": "string", "field_uuid": "82430521-76d0-40c8-b250-4635f7279f07"},
+            {"name": "Avatar_Source_Url", "type": "string", "field_uuid": "b3d0e781-ae2e-492f-af2b-bec8e8c1041d"},
+            {"name": "Avatar_Data", "type": "string", "field_uuid": "39990631-505a-4dce-87c0-06190303b1e6"},
+            {"name": "Parser_Language", "type": "string", "field_uuid": "c4849e7f-bcc8-4c1b-b24c-0478cc342be8"},
+            {"name": "Parser", "type": "string", "field_uuid": "283abbe9-da76-4c32-94d5-d213a6302aaf"},
         ],
         "Values": [[
+            "11111111-1111-4111-8111-111111111111",
             "AI_Profile_v2",
             "LegacyBot",
             "Auditor",
@@ -199,7 +200,7 @@ class CoreProfileV3Tests(unittest.TestCase):
         self.assertNotIn("Parser", P.ai_profiles_get_field_map(clean))
 
     def test_explicit_offline_upgrade_and_source_immutability(self):
-        src = _legacy_v2_104()
+        src = _legacy_v2_105()
         snapshot = copy.deepcopy(src)
         upgraded = P.ai_profiles_upgrade_to_v3(src)
         self.assertEqual(src, snapshot)  # caller's dict untouched

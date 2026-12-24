@@ -8,11 +8,11 @@ Module Purpose:  Dynamic System Instruction compiler and affective (temper) engi
                  (evaluate_temper_delta, step_temper, get_temper_descriptor) for ext_persona_depth
                  when Persona_Depth_Enabled is True. Stdlib only.
 Version:         2.0.0
-Release_Version: 311
+Release_Version: 320
 Date:            2026-12-04
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   8d42c1a9-3f56-4e18-b904-6a2e7c5d31b8
+RELATIONAL_ID:   063602e0-1d53-4cff-8ca1-3cbee27eaa41
 
 Changelog:
   2.0.0 (2026-12-04) -- Clean breaking cutover to AI_Profile_v3 (3-library AI_Core profile system).
@@ -42,7 +42,7 @@ from lib_bejson_AI_Core_profiles import (  # noqa: E402
     ai_profiles_row,
 )
 
-VERSION = "2.0.0"
+VERSION = "2.3.1"
 logger = logging.getLogger(__name__)
 
 

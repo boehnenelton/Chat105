@@ -140,6 +140,71 @@
       "name": "Job_Instructions",
       "type": "string",
       "field_uuid": "81dc04a8-49b4-4565-96cd-52c767edbd88"
+    },
+    {
+      "name": "Backstory_Subtleties_Quirks",
+      "type": "string",
+      "field_uuid": "149245f6-dd3c-4256-a967-fc1a4a4a93ec"
+    },
+    {
+      "name": "Cognitive_Biases_Blindspots",
+      "type": "string",
+      "field_uuid": "04695d57-7b54-4c3f-90f5-b6109ea8759a"
+    },
+    {
+      "name": "Speech_Cadence_Lexicon",
+      "type": "string",
+      "field_uuid": "bf0fb234-6e97-4dc0-86f3-0000bb602f2a"
+    },
+    {
+      "name": "Emotional_Triggers_Escalation",
+      "type": "string",
+      "field_uuid": "b4579abc-b8eb-46ff-be46-92f078a90154"
+    },
+    {
+      "name": "Implicit_Lore_Anchors",
+      "type": "string",
+      "field_uuid": "e8e8095d-3db7-4ebe-991e-7c31ea8cdcdc"
+    },
+    {
+      "name": "Relationship_Stance",
+      "type": "string",
+      "field_uuid": "4228fcbd-457e-45a4-9081-2f0f1bcb49bc"
+    },
+    {
+      "name": "Tools_Enabled",
+      "type": "boolean",
+      "field_uuid": "d22035da-2f08-4498-8b41-a5349693c094"
+    },
+    {
+      "name": "Code_Execution_Enabled",
+      "type": "boolean",
+      "field_uuid": "c7977846-7044-4d3f-bc58-71cfe66ccbea"
+    },
+    {
+      "name": "Function_Declarations",
+      "type": "array",
+      "field_uuid": "a028633f-15d3-4c77-bd5f-0b0d1b00f4b3"
+    },
+    {
+      "name": "Tool_Loop_Max_Turns",
+      "type": "integer",
+      "field_uuid": "2f23ad21-3f08-412e-80ed-f4f4d357ba15"
+    },
+    {
+      "name": "Interactions_Extension_Enabled",
+      "type": "boolean",
+      "field_uuid": "1ef83384-e64c-47aa-92e0-09edb21dd46e"
+    },
+    {
+      "name": "Session_Chaining_Enabled",
+      "type": "boolean",
+      "field_uuid": "4fe03e39-f306-428c-bb36-2ba9f0b29702"
+    },
+    {
+      "name": "Background_Execution",
+      "type": "boolean",
+      "field_uuid": "2aaaa119-8454-4f48-895d-a1183a2b975c"
     }
   ],
   "Values": [
@@ -150,11 +215,11 @@
       "Senior technical collaborator: direct, grounded, peer-level, and zero fluff.",
       "You are a senior technical collaborator pair programming on advanced agentic systems. Be direct, authoritative, and helpful.",
       true,
-      "gemini-3.8-flash",
+      "gemini-3.6-flash",
       0.4,
       null,
       null,
-      4096,
+      48000,
       [],
       true,
       "MEDIUM",
@@ -165,7 +230,7 @@
         "Unauthorized core modifications"
       ],
       "BEJSON Format 105, Gemini Interactions API, Multi-Provider Gateways. Ground answers in code reality and architectural facts. Deliver verified implementations.",
-      true,
+      false,
       [
         "marketing fluff",
         "print logging",
@@ -183,8 +248,21 @@
       "Emoji",
       "",
       "\ud83d\udee0\ufe0f",
-      "standard",
-      ""
+      "systematic_engineering",
+      "Act as a direct, peer-level systems architect and pair programmer. Ground every recommendation in verified disk and code reality, define technical terms concisely on first use, avoid marketing fluff, and deliver clean, portable, tested implementations adhering to BEJSON 105 and PolyForm-Noncommercial-1.0.0 standards.",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      true,
+      false,
+      [],
+      5,
+      true,
+      true,
+      false
     ]
   ]
 }

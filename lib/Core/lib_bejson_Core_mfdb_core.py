@@ -6,10 +6,10 @@ Description:    Multi-file database orchestrator managing manifests and entity s
 Version:        3.1.0
 Date:           2026-10-12
 Author:         Elton Boehnen
-Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
+Contact:        boehnenelton2024@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 Format_Creator: Elton Boehnen
-RELATIONAL_ID:  75e0363d-003e-40bc-8933-6d907e893e6c
-Release_Version: 310
+RELATIONAL_ID:  e8cf60de-22fe-4865-980f-6422055f5e6b
+Release_Version: 320
 
 CHANGE (2026-10-06): Consolidation re-merge -- the V6-PKG101 silent-exception
 logging fix (14 sites: _read_file_content, mount's sticky-manifest fast
@@ -82,8 +82,10 @@ from lib_bejson_Core_bejson_core import (
     bejson_core_filter_rows,
     bejson_core_sort_by_field,
     bejson_core_get_field_index,
+        bejson_core_get_field_map,
     bejson_core_add_record_105,
     bejson_core_write_cell,
+    bejson_core_transaction,
     bejson_core_delete_record,
     bejson_core_resolve_field_index,
     _bejson_core_find_row_by_uuid,
@@ -109,6 +111,8 @@ try:
         E_MFDB_CORE_INVALID_OPERATION,
         E_MFDB_CORE_INDEX_OUT_OF_BOUNDS,
         E_MFDB_CORE_JOIN_FAILED,
+        E_MFDB_BIDIRECTIONAL_FAIL,
+        E_MFDB_CORE_DUPLICATE_ENTITY_NAME,
         E_MFDB_CORE_ARCHIVE_ERROR,
         E_MFDB_CORE_MOUNT_CONFLICT,
         E_MFDB_FK_UNRESOLVED,
@@ -164,8 +168,8 @@ def _read_file_content(path: str) -> Optional[str]:
                     with zipfile.ZipFile(zip_path, "r") as z:
                         if inner_path in z.namelist():
                             return z.read(inner_path).decode("utf-8")
-                        elif not inner_path and "104a.mfdb.bejson" in z.namelist():
-                             return z.read("104a.mfdb.bejson").decode("utf-8")
+                        elif not inner_path and "105a.mfdb.bejson" in z.namelist():
+                             return z.read("105a.mfdb.bejson").decode("utf-8")
         
         if not p.exists():
             return None
@@ -177,7 +181,13 @@ def _read_file_content(path: str) -> Optional[str]:
 
 def _get_entity_path(manifest_path: str, entity_name: str) -> str:
     entry = _get_manifest_entry(manifest_path, entity_name)
-    return _resolve_entity_path(manifest_path, entry["file_path"])
+    fp = entry["file_path"]
+    if not manifest_path.lower().endswith(".zip"):
+        from lib_bejson_Core_bejson_path_guard import bejson_path_guard_is_within_root
+        manifest_dir = os.path.dirname(os.path.abspath(manifest_path))
+        if not bejson_path_guard_is_within_root(fp, manifest_dir):
+            raise MFDBCoreError(f"Entity file_path escapes MFDB root: {fp}", code=E_MFDB_BIDIRECTIONAL_FAIL)
+    return _resolve_entity_path(manifest_path, fp)
 
 def _load_entity_doc(manifest_path: str, entity_name: str) -> dict:
     """Load and validate the raw BEJSON 104 doc for an entity."""
@@ -209,21 +219,51 @@ def _write_checked(doc: dict, path: str, label: str = "file") -> None:
     if not bejson_core_atomic_write(path, doc):
         raise MFDBCoreError(f"Failed to write {label} to {path}", E_MFDB_CORE_WRITE_FAILED)
 
+import contextlib as _contextlib
+import threading as _threading
+
+_MFDB_HELD_LOCKS = _threading.local()
+
+@_contextlib.contextmanager
+def _mfdb_acquire_sorted_locks(paths, timeout_seconds: int = 10):
+    """Acquire ResilientPIDLock instances in strict canonical sorted order.
+    Re-entrant within the same thread for already-held canonical paths so
+    nested helpers inside a multi-file cascade never self-deadlock."""
+    held = getattr(_MFDB_HELD_LOCKS, "paths", None)
+    if held is None:
+        held = set()
+        _MFDB_HELD_LOCKS.paths = held
+    canonical = sorted({os.path.abspath(str(p)) for p in paths if p})
+    to_acquire = [p for p in canonical if p not in held]
+    with _contextlib.ExitStack() as stack:
+        acquired = []
+        try:
+            for p in to_acquire:
+                stack.enter_context(ResilientPIDLock(p, timeout_seconds=timeout_seconds))
+                held.add(p)
+                acquired.append(p)
+            yield
+        finally:
+            for p in acquired:
+                held.discard(p)
+
+
 def _update_manifest_record_count(
     manifest_path: str, entity_name: str, count: int
 ) -> None:
-    """Write a corrected record_count into the manifest for one entity."""
-    doc        = _load_json(manifest_path)
-    fn_list    = [f["name"] for f in doc["Fields"]]
-    if "record_count" not in fn_list or "entity_name" not in fn_list:
-        return
-    rc_idx = fn_list.index("record_count")
-    en_idx = fn_list.index("entity_name")
-    for row in doc["Values"]:
-        if row[en_idx] == entity_name:
-            row[rc_idx] = count
-            break
-    _write_manifest_doc(doc, manifest_path)
+    """Write a corrected record_count into the manifest for one entity under lock."""
+    with _mfdb_acquire_sorted_locks([manifest_path], timeout_seconds=10):
+        doc        = _load_json(manifest_path)
+        fm = bejson_core_get_field_map(doc)
+        if "record_count" not in fm or "entity_name" not in fm:
+            return
+        rc_idx = fm["record_count"]
+        en_idx = fm["entity_name"]
+        for row in doc["Values"]:
+            if row[en_idx] == entity_name:
+                row[rc_idx] = count
+                break
+        _write_manifest_doc(doc, manifest_path)
 
 def _calculate_file_hash(file_path: str) -> str:
     """Generate SHA-256 hash for archive integrity checks."""
@@ -257,8 +297,19 @@ class MFDBArchive:
 
         target_p = Path(target_dir)
         lock_file = target_p / ".mfdb_lock"
-        manifest_path = target_p / "104a.mfdb.bejson"
+        manifest_path = target_p / "105a.mfdb.bejson"
+        mount_guard_path = str(target_p.resolve()) + ".mount_guard"
+        os.makedirs(os.path.dirname(mount_guard_path) or ".", exist_ok=True)
+        with _mfdb_acquire_sorted_locks([mount_guard_path], timeout_seconds=10):
+            return MFDBArchive._mount_locked(
+                arc_p, archive_path, target_p, target_dir, lock_file, manifest_path, sticky, force
+            )
 
+    @staticmethod
+    def _mount_locked(
+        arc_p: Path, archive_path: str, target_p: Path, target_dir: str,
+        lock_file: Path, manifest_path: Path, sticky: bool, force: bool,
+    ) -> str:
         # Sticky check: If valid files exist and hash matches, just return manifest
         if sticky and lock_file.exists() and manifest_path.exists():
             try:
@@ -309,17 +360,22 @@ class MFDBArchive:
 
         if not manifest_path.exists():
             shutil.rmtree(target_dir)
-            raise MFDBCoreError("Invalid MFDB Archive: 104a.mfdb.bejson missing.", E_MFDB_CORE_ARCHIVE_ERROR)
+            raise MFDBCoreError("Invalid MFDB Archive: 105a.mfdb.bejson missing.", E_MFDB_CORE_ARCHIVE_ERROR)
 
         # Create session lock with metadata
         lock_data = {
             "pid": os.getpid(),
+            "thread_id": _threading.get_ident(),
             "mounted_at": datetime.now(timezone.utc).isoformat(),
             "original_hash": _calculate_file_hash(archive_path),
             "archive_path": str(arc_p.absolute())
         }
-        with open(lock_file, "w") as f:
+        _tmp_lock = f"{lock_file}.{os.getpid()}.tmp"
+        with open(_tmp_lock, "w", encoding="utf-8") as f:
             json.dump(lock_data, f)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(_tmp_lock, lock_file)
 
         return str(manifest_path.absolute())
 
@@ -331,7 +387,7 @@ class MFDBArchive:
         """
         mount_p = Path(mount_dir)
         lock_file = mount_p / ".mfdb_lock"
-        manifest_path = mount_p / "104a.mfdb.bejson"
+        manifest_path = mount_p / "105a.mfdb.bejson"
         
         if not lock_file.exists():
             raise MFDBCoreError(f"No active mount session found in {mount_dir}", E_MFDB_CORE_INVALID_OPERATION)
@@ -372,8 +428,12 @@ class MFDBArchive:
             
             # Update lock with new hash to maintain sticky state
             lock_data["original_hash"] = _calculate_file_hash(dest_path)
-            with open(lock_file, "w") as f:
+            _tmp_lock = f"{lock_file}.{os.getpid()}.tmp"
+            with open(_tmp_lock, "w", encoding="utf-8") as f:
                 json.dump(lock_data, f)
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(_tmp_lock, lock_file)
                 
         except Exception as e:
             if os.path.exists(temp_arc): os.remove(temp_arc)
@@ -443,9 +503,9 @@ def mfdb_core_discover(file_path: str) -> str:
 
     version  = doc.get("Format_Version", "")
     filename = p.name
-    if version == "104a" and filename.endswith(".mfdb.bejson"):
+    if version == "105a" and filename.endswith(".mfdb.bejson"):
         return "manifest"
-    if (version == "104" or version in ("105", "105a", "105db")) and doc.get("Parent_Hierarchy"):
+    if version == "105" and doc.get("Parent_Hierarchy"):
         return "entity"
     return "standalone"
 
@@ -481,7 +541,7 @@ def mfdb_core_deep_verify(manifest_path: str) -> List[Dict[str, Any]]:
             entity_doc = bejson_core_load_file(entity_path)
             # 1. Check positional integrity
             fields = entity_doc.get("Fields", [])
-            is_105 = entity_doc.get("Format_Version") in ("105", "105a", "105db")
+            is_105 = entity_doc.get("Format_Version") in ("105", "105a")
             # 105-series rows carry one extra reserved record_uuid cell (see _bejson_core_abs_col)
             field_count = len(fields) + (1 if is_105 else 0)
             values = entity_doc.get("Values", [])
@@ -565,7 +625,7 @@ def mfdb_core_self_heal(manifest_path: str) -> Dict[str, Any]:
                 entity_path = _get_entity_path(manifest_path, entity)
                 try:
                     doc = bejson_core_load_file(entity_path)
-                    if doc.get("Format_Version") in ("105", "105a", "105db"):
+                    if doc.get("Format_Version") in ("105", "105a"):
                         # Never guess which cell of a 105 row is missing/extra: padding or
                         # truncating can silently overwrite record_uuid or real data.
                         report["remaining_errors"].append(
@@ -641,7 +701,7 @@ def mfdb_core_smart_repair(manifest_path: str, error: MFDBValidationError) -> bo
         # If suggested_hierarchy is missing but we are in a mount_dir, 
         # assume standard v1.21 structure
         if not new_hierarchy and entity_path:
-             new_hierarchy = "../104a.mfdb.bejson"
+             new_hierarchy = "../105a.mfdb.bejson"
 
         if entity_path and new_hierarchy:
             return _mfdb_core_repair_hierarchy(entity_path, new_hierarchy)
@@ -925,16 +985,16 @@ def mfdb_core_create_entity_file(
     primary_key:    str = "",
     schema_version: str = "1.0",
     file_path_rel:  str = "",
-    format_version: str = "104",
+    format_version: str = "105",
 ) -> str:
     """Create a new entity file and register it in an existing manifest.
     format_version defaults to "104" -- existing behavior, byte-for-byte
     unchanged. Pass "105" to create a 105-series entity instead: every field
     gets a field_uuid stamped on creation (required for uuid-addressed CRUD
     and Ref_Integrity FK resolution)."""
-    if format_version not in ("104", "105"):
+    if format_version != "105":
         raise MFDBCoreError(
-            f"format_version must be '104' or '105', got {format_version!r}",
+            f"format_version must be '105', got {format_version!r}",
             E_MFDB_CORE_INVALID_OPERATION,
         )
     manifest_dir = os.path.dirname(os.path.abspath(manifest_path))
@@ -950,7 +1010,7 @@ def mfdb_core_create_entity_file(
 
     doc_fields = fields
     if format_version == "105":
-        doc_fields = [{**f, "field_uuid": str(uuid.uuid4())} for f in fields]
+        doc_fields = [{**f, "field_uuid": f.get("field_uuid") or str(uuid.uuid4())} for f in fields]
 
     entity_doc = {
         "Format":           "BEJSON",
@@ -966,7 +1026,7 @@ def mfdb_core_create_entity_file(
     manifest_doc = _load_json(manifest_path)
     fn_list      = [f["name"] for f in manifest_doc["Fields"]]
 
-    new_row = []
+    new_row = [str(uuid.uuid4())]
     for fn in fn_list:
         if   fn == "entity_name":    new_row.append(entity_name)
         elif fn == "file_path":      new_row.append(file_path_rel)
@@ -988,7 +1048,7 @@ def mfdb_core_create_database(
     db_description: str = "",
     schema_version: str = "1.0.0",
     author:         str = "Elton Boehnen",
-    mfdb_version:   str = "1.31",
+    mfdb_version:   str = "1.40",
     network_role:   str = "Master",
     debug_mode:     bool = False,
     debug_row_cap:  int  = 500,
@@ -1001,15 +1061,15 @@ def mfdb_core_create_database(
     """
     root = Path(root_dir)
     root.mkdir(parents=True, exist_ok=True)
-    manifest_path = str(root / "104a.mfdb.bejson")
+    manifest_path = str(root / "105a.mfdb.bejson")
 
     manifest_fields = [
-        {"name": "entity_name",    "type": "string"},
-        {"name": "file_path",      "type": "string"},
-        {"name": "description",    "type": "string"},
-        {"name": "record_count",   "type": "integer"},
-        {"name": "schema_version", "type": "string"},
-        {"name": "primary_key",    "type": "string"},
+        {"name": "entity_name",    "type": "string",  "field_uuid": str(uuid.uuid4())},
+        {"name": "file_path",      "type": "string",  "field_uuid": str(uuid.uuid4())},
+        {"name": "description",    "type": "string",  "field_uuid": str(uuid.uuid4())},
+        {"name": "record_count",   "type": "integer", "field_uuid": str(uuid.uuid4())},
+        {"name": "schema_version", "type": "string",  "field_uuid": str(uuid.uuid4())},
+        {"name": "primary_key",    "type": "string",  "field_uuid": str(uuid.uuid4())},
     ]
 
     manifest_values     = []
@@ -1022,21 +1082,21 @@ def mfdb_core_create_database(
         pk     = entity.get("primary_key", "")
         sv     = entity.get("schema_version", "1.0")
         fields = entity["fields"]
-        fver   = entity.get("format_version", "104")
-        if fver not in ("104", "105"):
+        fver   = entity.get("format_version", "105")
+        if fver != "105":
             raise MFDBCoreError(
-                f"Entity '{name}': format_version must be '104' or '105', got {fver!r}",
+                f"Entity '{name}': format_version must be '105', got {fver!r}",
                 E_MFDB_CORE_INVALID_OPERATION,
             )
 
-        manifest_values.append([name, fp_rel, desc or None, 0, sv, pk or None])
+        manifest_values.append([str(uuid.uuid4()), name, fp_rel, desc or None, 0, sv, pk or None])
         entity_defs_to_file.append((name, fp_rel, fields, fver))
 
     created_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     manifest_doc = {
         "Format":          "BEJSON",
-        "Format_Version":  "104a",
+        "Format_Version":  "105a",
         "Format_Creator":  "Elton Boehnen",
         "MFDB_Version":    mfdb_version,
         "Network_Role": network_role,
@@ -1061,7 +1121,7 @@ def mfdb_core_create_database(
 
         doc_fields = fields
         if fver == "105":
-            doc_fields = [{**f, "field_uuid": str(uuid.uuid4())} for f in fields]
+            doc_fields = [{**f, "field_uuid": f.get("field_uuid") or str(uuid.uuid4())} for f in fields]
 
         entity_doc = {
             "Format":           "BEJSON",
@@ -1090,7 +1150,7 @@ def mfdb_core_create_database(
 
 VERSION = "3.0.4"
 RELATIONAL_ID = "4f8b2d19-6c3a-4e7f-9b5d-1a2c8e4f7b31"
-_105_SERIES = ("105", "105a", "105db")
+_105_SERIES = ("105", "105a")
 
 
 def mfdb_core_enable_ref_integrity(manifest_path: str) -> None:
@@ -1194,7 +1254,7 @@ def _mfdb_find_referencing_rows(manifest_path: str, target_entity: str, target_r
         fk_fields = [f for f in _mfdb_get_fk_fields(doc) if f["fk_target_entity"] == target_entity]
         if not fk_fields:
             continue
-        uuid_col = 1 if doc.get("Format_Version") == "105db" else 0
+        uuid_col = 0
         for fk_field in fk_fields:
             try:
                 col = bejson_core_resolve_field_index(doc, fk_field["name"])
@@ -1224,7 +1284,7 @@ def mfdb_core_check_entity_droppable(manifest_path: str, entity_name: str) -> li
             continue
         fk_fields = [f for f in _mfdb_get_fk_fields(doc) if f["fk_target_entity"] == entity_name]
         if fk_fields:
-            uuid_col = 1 if doc.get("Format_Version") == "105db" else 0
+            uuid_col = 0
             for fk_field in fk_fields:
                 for row in doc.get("Values", []):
                     if len(row) > uuid_col:
@@ -1234,7 +1294,7 @@ def mfdb_core_check_entity_droppable(manifest_path: str, entity_name: str) -> li
 
 def _mfdb_write_cell_105(manifest_path: str, entity_name: str, record_uuid: str, field_name: str, value: Any) -> None:
     entity_path = _get_entity_path(manifest_path, entity_name)
-    with ResilientPIDLock(entity_path, timeout_seconds=10):
+    with _mfdb_acquire_sorted_locks([entity_path], timeout_seconds=10):
         doc = _load_entity_doc(manifest_path, entity_name)
         field_uuid = next(f["field_uuid"] for f in doc["Fields"] if f["name"] == field_name)
         bejson_core_write_cell(doc, record_uuid, field_uuid, value)
@@ -1243,7 +1303,7 @@ def _mfdb_write_cell_105(manifest_path: str, entity_name: str, record_uuid: str,
 
 def _mfdb_delete_record_105_raw(manifest_path: str, entity_name: str, record_uuid: str, sync_count: bool = True) -> None:
     entity_path = _get_entity_path(manifest_path, entity_name)
-    with ResilientPIDLock(entity_path, timeout_seconds=10):
+    with _mfdb_acquire_sorted_locks([entity_path], timeout_seconds=10):
         doc = _load_entity_doc(manifest_path, entity_name)
         bejson_core_delete_record(doc, record_uuid)
         _write_entity_doc(doc, entity_path)
@@ -1312,22 +1372,34 @@ def _mfdb_journal_path_for(paths: list) -> Optional[str]:
 
 
 def _mfdb_snapshot_files(paths: list) -> dict:
-    """Raw-bytes snapshot of every regular file in `paths`, persisted to an
-    on-disk write-ahead rollback journal (.mfdb_tx_journal.json) before any
-    cascade mutation begins so mid-cascade process termination (SIGKILL) can
-    be recovered automatically."""
-    import base64
+    """Chunk-streamed (64KB) file-backed snapshot of every regular file in
+    `paths`, persisted to a per-tx journal directory + manifest
+    (.mfdb_tx_journal.json) before any cascade mutation begins so peak RAM
+    stays O(1) while supporting automatic crash recovery."""
     snap = {}
+    jpath = _mfdb_journal_path_for(paths)
+    jdir = (jpath + ".blobs") if jpath else None
+    if jdir:
+        os.makedirs(jdir, exist_ok=True)
+    idx = 0
     for path in paths:
         if path not in snap and os.path.isfile(path):
-            with open(path, "rb") as fh:
-                snap[path] = fh.read()
-    jpath = _mfdb_journal_path_for(paths)
+            if jdir:
+                blob_path = os.path.join(jdir, f"snap_{idx}.bak")
+                idx += 1
+                with open(path, "rb") as src_fh, open(blob_path, "wb") as dst_fh:
+                    shutil.copyfileobj(src_fh, dst_fh, length=65536)
+                    dst_fh.flush()
+                    os.fsync(dst_fh.fileno())
+                snap[path] = blob_path
+            else:
+                with open(path, "rb") as fh:
+                    snap[path] = fh.read()
     if jpath and snap:
         try:
-            jdir = os.path.dirname(jpath) or "."
-            fd, tmp = tempfile.mkstemp(dir=jdir, suffix=".journal_tmp")
-            payload = {k: base64.b64encode(v).decode("ascii") for k, v in snap.items()}
+            parent_dir = os.path.dirname(jpath) or "."
+            fd, tmp = tempfile.mkstemp(dir=parent_dir, suffix=".journal_tmp")
+            payload = {"__format__": "file_blobs_v2", "blobs": snap}
             with os.fdopen(fd, "w", encoding="utf-8") as jfh:
                 json.dump(payload, jfh)
                 jfh.flush()
@@ -1339,27 +1411,35 @@ def _mfdb_snapshot_files(paths: list) -> dict:
 
 
 def _mfdb_clear_journal(paths: list) -> None:
-    """Removes the on-disk write-ahead rollback journal after a clean commit."""
+    """Removes the on-disk write-ahead rollback journal and blob dir after commit."""
     jpath = _mfdb_journal_path_for(paths)
-    if jpath and os.path.exists(jpath):
-        try:
-            os.unlink(jpath)
-        except OSError:
-            pass
+    if jpath:
+        if os.path.exists(jpath):
+            try:
+                os.unlink(jpath)
+            except OSError:
+                pass
+        jdir = jpath + ".blobs"
+        if os.path.isdir(jdir):
+            shutil.rmtree(jdir, ignore_errors=True)
 
 
 def _mfdb_restore_files(snap: dict, paths: Optional[list] = None) -> None:
-    """Atomically put every snapshotted file back byte-for-byte with file and
-    directory fsync, then unlink the write-ahead rollback journal."""
+    """Atomically put every snapshotted file back byte-for-byte with 64KB
+    chunked streaming + file/directory fsync, then unlink the rollback journal."""
     for path, data in snap.items():
-        if not isinstance(data, (bytes, bytearray)):
+        if not isinstance(data, (bytes, bytearray, str)):
             continue
         try:
             pdir = os.path.dirname(os.path.abspath(path)) or "."
             fd, tmp = tempfile.mkstemp(dir=pdir, suffix=".rollback")
             try:
                 with os.fdopen(fd, "wb") as fh:
-                    fh.write(data)
+                    if isinstance(data, str) and os.path.isfile(data):
+                        with open(data, "rb") as src_fh:
+                            shutil.copyfileobj(src_fh, fh, length=65536)
+                    elif isinstance(data, (bytes, bytearray)):
+                        fh.write(data)
                     fh.flush()
                     os.fsync(fh.fileno())
                 os.replace(tmp, path)
@@ -1441,7 +1521,16 @@ def mfdb_core_add_entity_record_105(manifest_path: str, entity_name: str, values
     _success = False
     entity_path = _get_entity_path(manifest_path, entity_name)
     try:
-        with ResilientPIDLock(entity_path, timeout_seconds=10):
+        lock_targets = [manifest_path, entity_path]
+        try:
+            _pre_doc = _load_entity_doc(manifest_path, entity_name)
+            for _f in _pre_doc.get("Fields", []):
+                _tgt = _f.get("fk_target_entity")
+                if _tgt:
+                    lock_targets.append(_get_entity_path(manifest_path, _tgt))
+        except Exception as _pre_exc:
+            logging.warning("[MFDB] Pre-scan lock target resolution failed for %s: %s", entity_name, _pre_exc)
+        with _mfdb_acquire_sorted_locks(lock_targets, timeout_seconds=10):
             doc = _load_entity_doc(manifest_path, entity_name)
             if doc.get("Format_Version") not in _105_SERIES:
                 raise MFDBCoreError(
@@ -1478,7 +1567,15 @@ def mfdb_core_update_entity_record_105(
     _field_exists = None
     entity_path = _get_entity_path(manifest_path, entity_name)
     try:
-        with ResilientPIDLock(entity_path, timeout_seconds=10):
+        lock_targets = [entity_path]
+        try:
+            _pre_doc = _load_entity_doc(manifest_path, entity_name)
+            for _f in _pre_doc.get("Fields", []):
+                if _f.get("name") == field_name and _f.get("fk_target_entity"):
+                    lock_targets.append(_get_entity_path(manifest_path, _f["fk_target_entity"]))
+        except Exception as _pre_exc:
+            logging.warning("[MFDB] Pre-scan lock target resolution failed for %s: %s", entity_name, _pre_exc)
+        with _mfdb_acquire_sorted_locks(lock_targets, timeout_seconds=10):
             doc = _load_entity_doc(manifest_path, entity_name)
             if doc.get("Format_Version") not in _105_SERIES:
                 raise MFDBCoreError(
@@ -1508,6 +1605,59 @@ def mfdb_core_update_entity_record_105(
         )
 
 
+
+def mfdb_core_update_entity_record_batch_105(
+    manifest_path: str, entity_name: str, record_uuid: str, updates: Dict[str, Any],
+) -> dict:
+    """105-series, uuid-addressed multi-field atomic batch update.
+    Pre-validates every field name and FK target under a single ResilientPIDLock
+    before applying all cell writes in a single atomic disk flush (zero torn writes)."""
+    _t0 = time.monotonic()
+    _success = False
+    pending = [(k, v) for k, v in updates.items() if k != "record_uuid"]
+    entity_path = _get_entity_path(manifest_path, entity_name)
+    try:
+        with ResilientPIDLock(entity_path, timeout_seconds=10):
+            doc = _load_entity_doc(manifest_path, entity_name)
+            if doc.get("Format_Version") not in _105_SERIES:
+                raise MFDBCoreError(
+                    f"{entity_name} is {doc.get('Format_Version')!r}, not 105-series -- "
+                    f"use mfdb_core_update_entity_record() for 104-series entities",
+                    E_MFDB_CORE_INVALID_OPERATION,
+                )
+            if not pending:
+                _success = True
+                return doc
+            fields_by_name = {f["name"]: f for f in doc.get("Fields", []) if f.get("name")}
+            ref_integrity = _mfdb_ref_integrity_enabled(manifest_path)
+            resolved_ops = []
+            for field_name, new_value in pending:
+                field_def = fields_by_name.get(field_name)
+                if field_def is None:
+                    raise MFDBCoreError(
+                        f"Field '{field_name}' not in {entity_name}",
+                        E_MFDB_CORE_INVALID_OPERATION,
+                    )
+                if ref_integrity and field_def.get("fk_target_entity"):
+                    _mfdb_check_fk_write(manifest_path, entity_name, field_def, new_value)
+                resolved_ops.append((field_def["field_uuid"], new_value))
+
+            with bejson_core_transaction(doc):
+                for field_uuid, new_value in resolved_ops:
+                    bejson_core_write_cell(doc, record_uuid, field_uuid, new_value)
+                _write_entity_doc(doc, entity_path)
+        _success = True
+        return doc
+    finally:
+        _mfdb_meta_log(
+            manifest_path, "UPDATE_BATCH_105", entity_name,
+            field_name=",".join(k for k, _ in pending),
+            field_exists=True if _success else None,
+            row_index=None, success=_success,
+            duration_ms=int((time.monotonic() - _t0) * 1000),
+            notes="" if _success else "batch write_cell failed",
+        )
+
 def mfdb_core_delete_entity_record_105(manifest_path: str, entity_name: str, record_uuid: str, sync_count: bool = True) -> dict:
     """105-series, uuid-addressed delete (bejson_core_delete_record under
     the hood). If Ref_Integrity is on, every other entity's FK referencing
@@ -1527,30 +1677,38 @@ def mfdb_core_delete_entity_record_105(manifest_path: str, entity_name: str, rec
                 E_MFDB_CORE_INVALID_OPERATION,
             )
 
-        ops: list = []
-        deleted: set = set()
-        if _mfdb_ref_integrity_enabled(manifest_path):
-            # Phase 1: plan the whole cascade in memory. Raises (restrict /
-            # cycle) before ANY file has been touched.
-            _mfdb_plan_cascade_delete(manifest_path, entity_name, record_uuid, set(), deleted, ops)
-
-        # Phase 2: commit dependents + the record itself as one unit; any
-        # failure restores every touched file from the pre-commit snapshot.
-        touched = [manifest_path, entity_path] + [_get_entity_path(manifest_path, n) for n in {op[1] for op in ops}]
-        snap = _mfdb_snapshot_files(touched)  # always: the root write + manifest count sync must also be all-or-nothing
+        all_entity_paths = [manifest_path, entity_path]
         try:
-            _mfdb_apply_cascade_ops(manifest_path, ops, deleted)
-            with ResilientPIDLock(entity_path, timeout_seconds=10):
+            _m_doc = _load_json(manifest_path)
+            _m_fm = bejson_core_get_field_map(_m_doc)
+            if "file_path" in _m_fm:
+                _fp_idx = _m_fm["file_path"]
+                for _mrow in _m_doc.get("Values", []):
+                    if len(_mrow) > _fp_idx and _mrow[_fp_idx]:
+                        all_entity_paths.append(_resolve_entity_path(manifest_path, _mrow[_fp_idx]))
+        except Exception as _pre_exc:
+            logging.warning("[MFDB] Delete pre-scan lock resolution failed for %s: %s", entity_name, _pre_exc)
+
+        with _mfdb_acquire_sorted_locks(all_entity_paths, timeout_seconds=10):
+            ops: list = []
+            deleted: set = set()
+            if _mfdb_ref_integrity_enabled(manifest_path):
+                _mfdb_plan_cascade_delete(manifest_path, entity_name, record_uuid, set(), deleted, ops)
+
+            touched = [manifest_path, entity_path] + [_get_entity_path(manifest_path, n) for n in {op[1] for op in ops}]
+            snap = _mfdb_snapshot_files(touched)
+            try:
+                _mfdb_apply_cascade_ops(manifest_path, ops, deleted)
                 doc = _load_entity_doc(manifest_path, entity_name)
                 bejson_core_delete_record(doc, record_uuid)
                 _write_entity_doc(doc, entity_path)
                 if sync_count:
                     _update_manifest_record_count(manifest_path, entity_name, len(doc["Values"]))
-            _mfdb_clear_journal(touched)
-        except Exception:
-            if snap:
-                _mfdb_restore_files(snap, touched)
-            raise
+                _mfdb_clear_journal(touched)
+            except Exception:
+                if snap:
+                    _mfdb_restore_files(snap, touched)
+                raise
         _success = True
         return doc
     finally:
@@ -1710,7 +1868,7 @@ def mfdb_federation_distill_logs(
 
         summary_doc = {
             "Format":             "BEJSON",
-            "Format_Version":     "104a",
+            "Format_Version":     "105a",
             "Format_Creator":     "Elton Boehnen",
             "Distill_Source":     entity_name,
             "Distill_Timestamp":  datetime.now(timezone.utc).isoformat(),
@@ -1728,8 +1886,7 @@ def mfdb_federation_distill_logs(
 
         # Update record count in manifest
         manifest_doc = _load_json(slave_manifest_path)
-        fields = manifest_doc.get("Fields", [])
-        fm     = {f["name"]: i for i, f in enumerate(fields)}
+        fm     = bejson_core_get_field_map(manifest_doc)
         for row in manifest_doc.get("Values", []):
             if row[fm.get("entity_name", 0)] == entity_name and "record_count" in fm:
                 row[fm["record_count"]] = len(kept)
@@ -1931,11 +2088,11 @@ def mfdb_core_enable_debug(
         rel_to_manifest = os.path.relpath(manifest_path, os.path.dirname(meta_abs))
         meta_doc = {
             "Format":           "BEJSON",
-            "Format_Version":   "104",
+            "Format_Version":   "105",
             "Format_Creator":   "Elton Boehnen",
             "Parent_Hierarchy": rel_to_manifest,
             "Records_Type":     [meta_name],
-            "Fields":           META_DEBUG_FIELDS,
+            "Fields":           [{**f, "field_uuid": str(uuid.uuid4())} for f in META_DEBUG_FIELDS],
             "Values":           [],
         }
         _write_checked(meta_doc, meta_abs, "debug meta entity")
@@ -1945,7 +2102,7 @@ def mfdb_core_enable_debug(
         if not any(e.get("entity_name") == meta_name for e in entries):
             doc2 = _load_json(manifest_path)
             doc2.setdefault("Values", []).append(
-                [meta_name, meta_fp_rel, "Debug audit log (auto-generated)", 0, "1.0", None]
+                [str(uuid.uuid4()), meta_name, meta_fp_rel, "Debug audit log (auto-generated)", 0, "1.0", None]
             )
             _write_manifest_doc(doc2, manifest_path)
 
@@ -2102,3 +2259,45 @@ def mfdb_core_detect_schema_drift(manifest_path: str) -> Dict[str, Dict[str, Any
             logging.debug(f"[MFDB_DEBUG] Could not compute schema drift for entity {ename}: {e}")
 
     return report
+
+
+def mfdb_core_register_entity(manifest_path: str, record: dict) -> bool:
+    """Register an entity record in the MFDB manifest (4-language H4 parity).
+    Raises MFDBCoreError(E_MFDB_CORE_DUPLICATE_ENTITY_NAME=57) if entity_name already exists."""
+    if not os.path.exists(manifest_path):
+        raise MFDBCoreError(f"Manifest not found: {manifest_path}", code=E_MFDB_CORE_MANIFEST_NOT_FOUND)
+    with open(manifest_path, "r", encoding="utf-8") as fh:
+        doc = json.load(fh)
+    fields = [f["name"] for f in doc.get("Fields", [])]
+    is_105 = doc.get("Format_Version") in ("105", "105a")
+    off = 1 if is_105 else 0
+    en_idx = fields.index("entity_name") + off if "entity_name" in fields else -1
+    entity_name = record.get("entity_name")
+    if en_idx >= 0:
+        for row in doc.get("Values", []):
+            if len(row) > en_idx and row[en_idx] == entity_name:
+                raise MFDBCoreError(
+                    f"Entity '{entity_name}' already registered",
+                    code=E_MFDB_CORE_DUPLICATE_ENTITY_NAME,
+                )
+    row = ([str(uuid.uuid4())] if is_105 else []) + [record.get(n, None) for n in fields]
+    doc.setdefault("Values", []).append(row)
+    bejson_core_atomic_write(manifest_path, doc)
+    return True
+
+
+def mfdb_core_unregister_entity(manifest_path: str, entity_name: str) -> bool:
+    """Unregister an entity record from the MFDB manifest by entity_name (4-language H4 parity)."""
+    if not os.path.exists(manifest_path):
+        raise MFDBCoreError(f"Manifest not found: {manifest_path}", code=E_MFDB_CORE_MANIFEST_NOT_FOUND)
+    with open(manifest_path, "r", encoding="utf-8") as fh:
+        doc = json.load(fh)
+    fields = [f["name"] for f in doc.get("Fields", [])]
+    off = 1 if doc.get("Format_Version") in ("105", "105a") else 0
+    en_idx = fields.index("entity_name") + off if "entity_name" in fields else -1
+    before = len(doc.get("Values", []))
+    doc["Values"] = [r for r in doc.get("Values", []) if not (en_idx >= 0 and len(r) > en_idx and r[en_idx] == entity_name)]
+    if len(doc["Values"]) == before:
+        raise MFDBCoreError(f"Entity '{entity_name}' not found in manifest", code=E_MFDB_CORE_ENTITY_NOT_FOUND)
+    bejson_core_atomic_write(manifest_path, doc)
+    return True

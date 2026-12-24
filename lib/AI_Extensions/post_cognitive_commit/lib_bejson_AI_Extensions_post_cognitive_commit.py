@@ -4,11 +4,11 @@ Family:          AI_Extensions
 Module Purpose:  Post-stage plugin (priority 60, after post_think_stripper at 50): commits <cognitive_episode>
                  tags via mfdb_core_add_entity_record_105 and appends an AuditLog WRITE entry.
 Version:         1.0.0
-Release_Version: 311
+Release_Version: 320
 Date:            2026-11-30
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   7a1b4c2d-9e3f-4a12-8b56-1c2d3e4f5a05
+RELATIONAL_ID:   063602e0-1d53-4cff-8ca1-3cbee27eaa41
 """
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ from lib_bejson_AI_Extensions_cognitive_adapter import (  # noqa: E402
     sanitize_cognitive_text,
 )
 
-VERSION = "1.0.0"
+VERSION = "2.3.1"
 _EPISODE_RE = re.compile(r"<cognitive_episode>(.*?)</cognitive_episode>", re.DOTALL | re.IGNORECASE)
 
 

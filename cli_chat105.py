@@ -35,9 +35,20 @@ logging.basicConfig(
 logger = logging.getLogger("cli_chat105")
 
 
+from lib_bejson_AI_Core_tooling_sandbox import (
+    CompositeToolingSystem,
+    ContextAndMetaToolingSystem,
+    SandboxToolingSystem,
+)
+
+
 def build_chat105_pipeline() -> Dict[str, Any]:
     """Initialize Chat105's exact AI_Core 105 dispatcher and registries."""
     tools_dir = SCRIPT_DIR / "Tools"
+    profiles_dir = SCRIPT_DIR / "profiles"
+    sandbox_dir = SCRIPT_DIR / "sandbox"
+    context_data_dir = SCRIPT_DIR / "data" / "context_bubble"
+    history_dir = SCRIPT_DIR / "history"
     tools_dir.mkdir(parents=True, exist_ok=True)
 
     key_handler = JITKeyHandler()
@@ -49,6 +60,32 @@ def build_chat105_pipeline() -> Dict[str, Any]:
         tool_si = tool_entry.get("system_instruction", "")
 
         def _execute_tool(arguments: Dict[str, Any]) -> str:
+            if tool_name == "save_profile_schema":
+                tool_mod_dir = str(tools_dir / "save_profile_schema")
+                if tool_mod_dir not in sys.path:
+                    sys.path.insert(0, tool_mod_dir)
+                from save_profile import save_profile_file
+                return json.dumps(save_profile_file(
+                    filename=str(arguments.get("filename", "generated_profile.105.bejson")),
+                    name=str(arguments.get("name", "Generated Profile")),
+                    archetype=str(arguments.get("archetype", "Custom Persona")),
+                    persona=str(arguments.get("persona", "")),
+                    system_instruction=str(arguments.get("system_instruction", "")),
+                    temperature=float(arguments.get("temperature", 0.7)),
+                    structured_thoughts_enabled=bool(arguments.get("structured_thoughts_enabled", False)),
+                ))
+            if tool_name == "validate_profile_schema":
+                tool_mod_dir = str(tools_dir / "validate_profile_schema")
+                if tool_mod_dir not in sys.path:
+                    sys.path.insert(0, tool_mod_dir)
+                from validate_profile import validate_profile_file
+                raw_path = str(arguments.get("profile_path", "")).strip()
+                profiles_root = profiles_dir.resolve()
+                candidate_path = (profiles_root / Path(raw_path).name).resolve()
+                if not candidate_path.is_relative_to(profiles_root):
+                    return json.dumps({"valid": False, "errors": ["Profile path must reside inside Chat105/profiles/."]})
+                return json.dumps(validate_profile_file(str(candidate_path)))
+
             prompt_text = (
                 f"Execute tool '{tool_name}' with arguments:\n"
                 f"{json.dumps(arguments, indent=2)}"
@@ -71,6 +108,23 @@ def build_chat105_pipeline() -> Dict[str, Any]:
         interactions_coordinator.register_into_tooling_system(
             interactions_system, _make_tool_handler
         )
+
+    sandbox_sys = SandboxToolingSystem(
+        sandbox_dir, config_manager=dispatcher.tooling_registry.config_manager
+    )
+    dispatcher.tooling_registry.register_tooling_system(sandbox_sys)
+    context_meta_sys = ContextAndMetaToolingSystem(
+        tooling_registry=dispatcher.tooling_registry,
+        context_data_dir=context_data_dir,
+        history_dir=history_dir,
+        sandbox_guard=sandbox_sys.guard,
+        config_manager=dispatcher.tooling_registry.config_manager,
+    )
+    dispatcher.tooling_registry.register_tooling_system(context_meta_sys)
+    composite_sys = CompositeToolingSystem(
+        [s for s in (interactions_system, sandbox_sys, context_meta_sys) if s is not None]
+    )
+    dispatcher.tooling_registry.register_tooling_system(composite_sys)
 
     profile_pre_parser = ProfileModularPreParser()
     dispatcher.parser_registry.register_parser(profile_pre_parser)

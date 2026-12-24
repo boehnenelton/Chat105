@@ -20,22 +20,25 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, make_response, render_template, request
 
 # ─── Script-Relative Portability & Library Resolution ─────────────────────────
 SCRIPT_DIR = Path(__file__).resolve().parent
 LIB_DIR = SCRIPT_DIR / "lib"
 PROFILES_DIR = SCRIPT_DIR / "profiles"
 TOOLS_DIR = SCRIPT_DIR / "Tools"
+SANDBOX_DIR = SCRIPT_DIR / "sandbox"
 CONFIG_DIR = SCRIPT_DIR / "config"
 CONFIG_PATH = CONFIG_DIR / "config.json"
+GLOBAL_SYS_INSTR_PATH = CONFIG_DIR / "global_system_instruction.105a.bejson"
+GLOBAL_SYS_INSTR_MAX_CHARS = 64000
 LOGS_DIR = SCRIPT_DIR / "logs"
 DEBUG_LOG_FILE = SCRIPT_DIR / "debug.txt"
 CONTEXT_DATA_DIR = SCRIPT_DIR / "data" / "context_bubble"
 CHAT_LOGS_DIR = SCRIPT_DIR / "history"
 HISTORY_DIR = CHAT_LOGS_DIR
 
-for module_path in (LIB_DIR, LIB_DIR / "Core", LIB_DIR / "AI_Core", LIB_DIR / "AI_Extensions"):
+for module_path in (LIB_DIR, LIB_DIR / "Core", LIB_DIR / "Pulsator", LIB_DIR / "AI_Core", LIB_DIR / "AI_Extensions"):
     if module_path.exists() and str(module_path) not in sys.path:
         sys.path.insert(0, str(module_path))
 
@@ -64,6 +67,14 @@ from lib_bejson_AI_Core_context_bubble import (
     ai_bubble_init,
     ai_bubble_preview,
 )
+from lib_bejson_AI_Core_core_bridge import (
+    core_add_record,
+    core_load,
+    core_new_document,
+    core_rows_as_dicts,
+    core_save,
+    core_write_cell,
+)
 from lib_bejson_AI_Core_local_guard import (
     LocalGuardError,
     append_capped_log,
@@ -71,6 +82,7 @@ from lib_bejson_AI_Core_local_guard import (
     install_flask_guard,
     redact_secrets,
     redact_structure,
+    safe_child_path,
     safe_fetch_text,
     slugify_filename_stem,
     validate_simple_filename,
@@ -95,7 +107,7 @@ from lib_bejson_AI_Core_dispatcher import AIDispatcher
 from lib_bejson_AI_Core_env_vault import AIEnvVault, _extract_bejson_104a_env
 from lib_bejson_AI_Core_interactions_session import InteractionsSessionCoordinator
 from lib_bejson_AI_Core_jit_key_handler import JITKeyHandler, PROVIDER_KEY_PREFIXES
-from lib_bejson_AI_Core_models import List_Active_Gemini_Models, Resolve_Model_Identifier
+from lib_bejson_AI_Core_models import Get_Model_Thinking_Levels, List_Active_Gemini_Models, Resolve_Model_Identifier
 from lib_bejson_AI_Core_profiles import (
     ai_profiles_create,
     ai_profiles_load,
@@ -107,6 +119,14 @@ from lib_bejson_AI_Core_profiles import (
 from lib_bejson_AI_Core_profile_extensions import (
     ai_profile_ext_attach,
     ai_profile_ext_validate,
+)
+from lib_bejson_AI_Core_tooling_sandbox import (
+    CompositeToolingSystem,
+    ContextAndMetaToolingSystem,
+    SandboxToolingSystem,
+    append_session_tool_output_log,
+    build_compact_tool_manifest,
+    read_session_tool_output_logs,
 )
 from chat_profile_bridge import ProfileModularPreParser, ProfileModularRenderer
 
@@ -127,6 +147,7 @@ for _log_handler in logging.getLogger().handlers:
 
 # ─── Initialize Flask & Core Engine ───────────────────────────────────────────
 app = Flask(__name__, template_folder=str(SCRIPT_DIR / "templates"))
+app.config["TEMPLATES_AUTO_RELOAD"] = True
 
 # Local-only hardening for EVERY route: Host must be loopback (DNS rebinding), Origin must be same-origin (CSRF),
 # upload cap, security headers. The page uses inline scripts/styles and Google Fonts, nothing else external.
@@ -193,6 +214,99 @@ def get_context_injection_frequency() -> int:
         return 7
 
 
+DEFAULT_MAX_RESPONSE_TOKENS = 48000
+
+
+def get_default_max_response_tokens() -> int:
+    """Return configured default max response tokens (default 48000)."""
+    try:
+        val = int(app_config.get("default_max_response_tokens", DEFAULT_MAX_RESPONSE_TOKENS))
+        return max(1, val)
+    except (TypeError, ValueError):
+        return DEFAULT_MAX_RESPONSE_TOKENS
+
+
+def load_global_system_instruction() -> Dict[str, Any]:
+    """Load global prefixed system instructions from BEJSON 105a store (independent of profiles)."""
+    default_state: Dict[str, Any] = {
+        "enabled": True,
+        "instruction_text": "",
+        "updated_at": "",
+    }
+    if not GLOBAL_SYS_INSTR_PATH.exists():
+        return default_state
+    try:
+        doc = core_load(GLOBAL_SYS_INSTR_PATH, validate=True)
+        rows = core_rows_as_dicts(doc)
+        if not rows:
+            return default_state
+        first_row = rows[0]
+        return {
+            "enabled": bool(first_row.get("enabled", True)),
+            "instruction_text": str(first_row.get("instruction_text") or ""),
+            "updated_at": str(first_row.get("updated_at") or ""),
+        }
+    except Exception as exc:
+        logger.warning(f"Failed to read global_system_instruction.105a.bejson: {exc}")
+        return default_state
+
+
+def save_global_system_instruction(instruction_text: str, enabled: bool) -> Dict[str, Any]:
+    """Validate and atomically persist global prefixed system instructions in BEJSON 105a."""
+    clean_text = str(instruction_text or "")[:GLOBAL_SYS_INSTR_MAX_CHARS]
+    enabled_flag = bool(enabled)
+    timestamp_utc = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+
+    doc: Optional[Dict[str, Any]] = None
+    if GLOBAL_SYS_INSTR_PATH.exists():
+        try:
+            doc = core_load(GLOBAL_SYS_INSTR_PATH, validate=True)
+        except Exception:
+            doc = None
+
+    if doc is None or not doc.get("Values"):
+        doc = core_new_document(
+            "105a",
+            "GlobalSystemInstruction",
+            [
+                ("enabled", "boolean"),
+                ("instruction_text", "string"),
+                ("updated_at", "string"),
+            ],
+            Schema_Name="Chat105GlobalSystemInstruction",
+            Schema_Version="1.0.0",
+        )
+        core_add_record(
+            doc,
+            {
+                "enabled": enabled_flag,
+                "instruction_text": clean_text,
+                "updated_at": timestamp_utc,
+            },
+        )
+    else:
+        record_uuid = str(doc["Values"][0][0])
+        core_write_cell(doc, record_uuid, "enabled", enabled_flag)
+        core_write_cell(doc, record_uuid, "instruction_text", clean_text)
+        core_write_cell(doc, record_uuid, "updated_at", timestamp_utc)
+
+    core_save(GLOBAL_SYS_INSTR_PATH, doc, validate=True)
+    return {
+        "enabled": enabled_flag,
+        "instruction_text": clean_text,
+        "updated_at": timestamp_utc,
+    }
+
+
+def get_active_global_system_instruction_prefix() -> str:
+    """Return active global prefixed system instruction text if enabled and non-empty."""
+    state = load_global_system_instruction()
+    if not state.get("enabled", True):
+        return ""
+    return str(state.get("instruction_text") or "").strip()
+
+
 # Register built-in 105 Context Bubble allotments and initialize storage
 register_builtin_allotments()
 ai_bubble_init(
@@ -242,9 +356,10 @@ def _make_tool_handler(tool_entry: Dict[str, Any]):
                 sys.path.insert(0, tool_mod_dir)
             from validate_profile import validate_profile_file
             raw_path = str(arguments.get("profile_path", "")).strip()
-            candidate_path = Path(raw_path)
-            if not candidate_path.is_absolute():
-                candidate_path = PROFILES_DIR / candidate_path.name
+            profiles_root = PROFILES_DIR.resolve()
+            candidate_path = (profiles_root / Path(raw_path).name).resolve()
+            if not candidate_path.is_relative_to(profiles_root):
+                return json.dumps({"valid": False, "errors": ["Profile path must reside inside Chat105/profiles/."]})
             validation_result = validate_profile_file(str(candidate_path))
             return json.dumps(validation_result)
 
@@ -259,11 +374,53 @@ def _make_tool_handler(tool_entry: Dict[str, Any]):
     return _execute_tool
 
 
+def _restore_persisted_enabled_tools() -> None:
+    """Restore enabled Tools/ auto-call flags from config.json (defaulting to all discovered tools)."""
+    saved_enabled = app_config.get("enabled_tools")
+    discovered_names = [t["name"] for t in interactions_coordinator.list_tools()]
+    if isinstance(saved_enabled, list):
+        target_enabled = set(str(n) for n in saved_enabled)
+    else:
+        target_enabled = set(discovered_names)
+    for t_name in discovered_names:
+        interactions_coordinator.set_tool_enabled(t_name, t_name in target_enabled)
+
+
+_restore_persisted_enabled_tools()
+
 interactions_system = dispatcher.tooling_registry._registered_tooling_systems_map.get("interactions_tools")
 if interactions_system is not None:
     interactions_coordinator.register_into_tooling_system(interactions_system, _make_tool_handler)
-    dispatcher.tooling_registry.select_tooling_system("interactions_tools")
-    dispatcher.tooling_registry.config_manager.set_tooling_enabled(True)
+
+sandbox_tooling_system = SandboxToolingSystem(
+    SANDBOX_DIR,
+    config_manager=dispatcher.tooling_registry.config_manager,
+)
+dispatcher.tooling_registry.register_tooling_system(sandbox_tooling_system)
+
+context_meta_tooling_system = ContextAndMetaToolingSystem(
+    tooling_registry=dispatcher.tooling_registry,
+    context_data_dir=CONTEXT_DATA_DIR,
+    history_dir=CHAT_LOGS_DIR,
+    sandbox_guard=sandbox_tooling_system.guard,
+    config_manager=dispatcher.tooling_registry.config_manager,
+    allow_private_fetch_fn=lambda: bool(app_config.get("allow_private_fetch", False)),
+)
+dispatcher.tooling_registry.register_tooling_system(context_meta_tooling_system)
+
+composite_children = [
+    sys_obj
+    for sys_obj in (interactions_system, sandbox_tooling_system, context_meta_tooling_system)
+    if sys_obj is not None
+]
+composite_tooling_system = CompositeToolingSystem(composite_children)
+dispatcher.tooling_registry.register_tooling_system(composite_tooling_system)
+
+# Respect persisted library config; only upgrade default "interactions_tools" to "composite_tools" if not explicitly locked.
+if dispatcher.tooling_registry.config_manager.get_active_tooling_system_name() not in dispatcher.tooling_registry.list_tooling_systems():
+    dispatcher.tooling_registry.select_tooling_system("composite_tools")
+elif dispatcher.tooling_registry.config_manager.get_active_tooling_system_name() == "interactions_tools" and not app_config.get("tooling_system_locked", False):
+    dispatcher.tooling_registry.select_tooling_system("composite_tools")
 
 # Register Profile Modular Pre-Parser (Pre-Parse Gate)
 profile_pre_parser = ProfileModularPreParser()
@@ -465,16 +622,50 @@ def get_all_profiles() -> List[Dict[str, Any]]:
 # ─── Flask HTTP Routes ────────────────────────────────────────────────────────
 @app.route("/")
 def route_index():
-    """Serves the Chat UI single-page interface."""
-    return render_template("index.html")
+    """Serves the Chat UI single-page interface without stale browser HTML caching."""
+    resp = make_response(render_template("index.html"))
+    resp.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    return resp
+
+
+_DEPRECATED_MODEL_IDS = frozenset({"gemini-4-argon", "gemini-2.5-flash", "gemini-2.5-flash-lite"})
+_EXTRA_ACTIVE_MODEL_IDS = (
+    "gemini-helium",
+    "gemini-4-hydrogen",
+    "gemini-4-neon",
+    "gemini-4-carbon",
+    "gemini-3.5-flash-lite",
+    "gemini-3.5-flash",
+    "gemini-3.1-flash-lite",
+    "gemini-3.6-flash",
+    "gemini-3.7-flash",
+    "gemini-3.8-flash",
+    "gemini-flash-latest",
+    "gemini-flash-lite-latest",
+    "gemini-pro-latest",
+    "gemma-4-31b-it",
+)
 
 
 @app.route("/api/models", methods=["GET"])
 def api_models():
-    """Return active Gemini model catalog."""
-    models = List_Active_Gemini_Models()
-    default_model = str(app_config.get("default_model") or "gemini-3.5-flash-lite")
-    return jsonify({"models": models, "count": len(models), "default": default_model})
+    """Return active Gemini model catalog (Gemini 4 + working 3.x models, excluding deprecated 404 IDs)."""
+    combined: List[str] = []
+    for model_id in (*_EXTRA_ACTIVE_MODEL_IDS, *List_Active_Gemini_Models()):
+        if model_id not in _DEPRECATED_MODEL_IDS and model_id not in combined:
+            combined.append(model_id)
+    default_model = str(app_config.get("default_model") or "gemini-4-hydrogen")
+    thinking_levels_map = {
+        active_model_id: model_levels
+        for active_model_id in combined
+        if (model_levels := Get_Model_Thinking_Levels(active_model_id))
+    }
+    return jsonify({
+        "models": combined,
+        "count": len(combined),
+        "default": default_model,
+        "thinking_levels": thinking_levels_map,
+    })
 
 
 @app.route("/api/profiles", methods=["GET"])
@@ -534,7 +725,7 @@ def api_save_profile():
         job_instructions_val = str(raw_job_instructions).strip() if isinstance(raw_job_instructions, str) else ""
         core_kwargs = {
             "Temperature": float(temp_input if temp_input is not None else 0.7),
-            "Max_Response_Tokens": int(data.get("Max_Response_Tokens") or 16384),
+            "Max_Response_Tokens": int(data.get("Max_Response_Tokens") or get_default_max_response_tokens()),
             "Contextual_Knowledge": str(data.get("Contextual_Knowledge") or "").strip(),
             "Job_Type": job_type_val,
             "Job_Instructions": job_instructions_val,
@@ -583,6 +774,100 @@ def api_save_profile():
         return jsonify({"status": "success", "filename": filename})
     except Exception as exc:
         logger.error(f"Failed to save profile '{filename}': {exc}")
+        return jsonify({"error": _safe_error(exc)}), 500
+
+
+def _delete_profile_by_filename(filename: str):
+    """Validate and delete a single BEJSON 105 profile document while protecting the last profile."""
+    try:
+        validate_simple_filename(filename, required_suffix=".105.bejson")
+        target_path = safe_child_path(PROFILES_DIR, filename)
+    except LocalGuardError:
+        return jsonify({"error": "Invalid profile filename"}), 400
+
+    if not target_path.exists() or not target_path.is_file():
+        return jsonify({"error": f"Profile '{filename}' not found"}), 404
+
+    existing_profiles = sorted(PROFILES_DIR.glob("*.105.bejson"))
+    if len(existing_profiles) <= 1:
+        return jsonify({"error": "Cannot delete the last remaining profile."}), 400
+
+    try:
+        target_path.unlink()
+        remaining_count = len(list(PROFILES_DIR.glob("*.105.bejson")))
+        logger.info(f"Deleted BEJSON 105 profile {target_path}")
+        return jsonify({
+            "status": "success",
+            "deleted": filename,
+            "remaining_count": remaining_count,
+        })
+    except OSError as exc:
+        logger.error(f"Failed to delete profile '{filename}': {exc}")
+        return jsonify({"error": _safe_error(exc)}), 500
+
+
+@app.route("/api/profile/<path:filename>", methods=["DELETE"])
+def api_delete_profile(filename: str):
+    """Delete a BEJSON 105 profile document by filename."""
+    return _delete_profile_by_filename(filename)
+
+
+@app.route("/api/profile/delete", methods=["POST"])
+def api_delete_profile_post():
+    """Delete a BEJSON 105 profile document via JSON payload."""
+    data = request.get_json(silent=True) or {}
+    filename = str(data.get("filename") or "").strip()
+    if not filename:
+        return jsonify({"error": "Profile 'filename' is required"}), 400
+    return _delete_profile_by_filename(filename)
+
+
+@app.route("/api/system_instruction/global", methods=["GET"])
+def api_get_global_system_instruction():
+    """Return global prefixed system instructions (independent of profiles)."""
+    state = load_global_system_instruction()
+    instruction_text = str(state.get("instruction_text") or "")
+    return jsonify({
+        "status": "success",
+        "enabled": bool(state.get("enabled", True)),
+        "instruction_text": instruction_text,
+        "updated_at": str(state.get("updated_at") or ""),
+        "char_count": len(instruction_text),
+        "max_chars": GLOBAL_SYS_INSTR_MAX_CHARS,
+    })
+
+
+@app.route("/api/system_instruction/global", methods=["POST"])
+def api_save_global_system_instruction():
+    """Update global prefixed system instructions (independent of profiles)."""
+    data = request.get_json(silent=True) or {}
+    current = load_global_system_instruction()
+    if "instruction_text" in data:
+        raw_text = data.get("instruction_text")
+        if raw_text is not None and not isinstance(raw_text, str):
+            return jsonify({"error": "instruction_text must be a string"}), 400
+        next_text = str(raw_text or "")
+    else:
+        next_text = str(current.get("instruction_text") or "")
+
+    if len(next_text) > GLOBAL_SYS_INSTR_MAX_CHARS:
+        return jsonify({
+            "error": f"Global system instructions exceed maximum length ({GLOBAL_SYS_INSTR_MAX_CHARS} chars)."
+        }), 400
+
+    next_enabled = bool(data["enabled"]) if "enabled" in data else bool(current.get("enabled", True))
+    try:
+        saved = save_global_system_instruction(next_text, next_enabled)
+        return jsonify({
+            "status": "success",
+            "enabled": saved["enabled"],
+            "instruction_text": saved["instruction_text"],
+            "updated_at": saved["updated_at"],
+            "char_count": len(saved["instruction_text"]),
+            "max_chars": GLOBAL_SYS_INSTR_MAX_CHARS,
+        })
+    except Exception as exc:
+        logger.error(f"Failed to save global system instructions: {exc}")
         return jsonify({"error": _safe_error(exc)}), 500
 
 
@@ -903,9 +1188,50 @@ def api_tools_list():
     })
 
 
+def _persist_app_config_dict() -> None:
+    """Atomically write app_config to config/config.json."""
+    CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+    tmp_cfg = CONFIG_PATH.with_suffix(".json.tmp")
+    tmp_cfg.write_text(json.dumps(app_config, indent=2), encoding="utf-8")
+    os.replace(tmp_cfg, CONFIG_PATH)
+
+
+def _build_tooling_status_payload() -> Dict[str, Any]:
+    """Snapshot all library-config boolean gates and registered tooling systems."""
+    cfg = dispatcher.tooling_registry.config_manager
+    active_sys_name = cfg.get_active_tooling_system_name()
+    active_sys = dispatcher.tooling_registry.get_active_system()
+    systems_detail: List[Dict[str, Any]] = []
+    for sys_name in dispatcher.tooling_registry.list_tooling_systems():
+        sys_obj = dispatcher.tooling_registry._registered_tooling_systems_map[sys_name]
+        systems_detail.append({
+            "name": sys_name,
+            "enabled": bool(sys_obj.is_enabled()),
+            "active": sys_name == active_sys_name,
+            "tools": sys_obj.list_registered_tool_names(),
+        })
+    return {
+        "status": "success",
+        "tooling_enabled": dispatcher.tooling_registry.is_enabled(),
+        "active_tooling_system": active_sys_name,
+        "max_tool_roundtrips": int(cfg.get_setting("max_tool_roundtrips", 5)),
+        "tool_loop_auto_enabled": bool(cfg.get_setting("tool_loop_auto_enabled", True)),
+        "tool_trace_enabled": bool(cfg.get_setting("tool_trace_enabled", True)),
+        "tool_session_logging_enabled": bool(cfg.get_setting("tool_session_logging_enabled", True)),
+        "sandbox_tooling_enabled": bool(cfg.get_setting("sandbox_tooling_enabled", True)),
+        "sandbox_exec_enabled": bool(cfg.get_setting("sandbox_exec_enabled", False)),
+        "context_meta_tooling_enabled": bool(cfg.get_setting("context_meta_tooling_enabled", True)),
+        "tool_manifest_injection_enabled": bool(cfg.get_setting("tool_manifest_injection_enabled", True)),
+        "canvas_preview_enabled": bool(cfg.is_canvas_preview_enabled()),
+        "active_tools": active_sys.list_registered_tool_names() if active_sys is not None else [],
+        "available_systems": systems_detail,
+        "sandbox_root": str(SANDBOX_DIR),
+    }
+
+
 @app.route("/api/tools/toggle", methods=["POST"])
 def api_tools_toggle():
-    """Enable or disable a tool in Tools/ for Gemini Interactions calls."""
+    """Enable or disable a tool in Tools/ for Gemini Interactions calls (persisted)."""
     data = request.get_json(silent=True) or {}
     tool_name = str(data.get("name") or "").strip()
     enabled = bool(data.get("enabled", True))
@@ -914,11 +1240,121 @@ def api_tools_toggle():
     ok = interactions_coordinator.set_tool_enabled(tool_name, enabled)
     if not ok:
         return jsonify({"error": f"Tool '{tool_name}' not found in Tools/"}), 404
+    app_config["enabled_tools"] = sorted(interactions_coordinator._enabled_tool_names)
+    _persist_app_config_dict()
     return jsonify({
         "status": "success",
         "name": tool_name,
         "enabled": enabled,
         "tools": interactions_coordinator.list_tools(),
+    })
+
+
+@app.route("/api/tooling/status", methods=["GET"])
+def api_tooling_status():
+    """Return library-config boolean gates, active tooling system, and callable tool inventory."""
+    return jsonify(_build_tooling_status_payload())
+
+
+@app.route("/api/tooling/config", methods=["POST"])
+def api_tooling_config():
+    """Update any library-config tooling boolean gate, active tooling system, or max_tool_roundtrips."""
+    data = request.get_json(silent=True) or {}
+    cfg = dispatcher.tooling_registry.config_manager
+    boolean_keys = (
+        "tooling_enabled",
+        "tool_loop_auto_enabled",
+        "tool_trace_enabled",
+        "tool_session_logging_enabled",
+        "sandbox_tooling_enabled",
+        "sandbox_exec_enabled",
+        "context_meta_tooling_enabled",
+        "tool_manifest_injection_enabled",
+        "canvas_preview_enabled",
+    )
+    for b_key in boolean_keys:
+        if b_key in data:
+            cfg.update_setting(b_key, bool(data[b_key]))
+
+    if "active_tooling_system" in data:
+        requested_sys = str(data.get("active_tooling_system") or "").strip().lower()
+        if requested_sys not in dispatcher.tooling_registry.list_tooling_systems():
+            return jsonify({
+                "error": f"Unknown tooling system '{requested_sys}'. Available: {dispatcher.tooling_registry.list_tooling_systems()}"
+            }), 400
+        dispatcher.tooling_registry.select_tooling_system(requested_sys)
+        app_config["tooling_system_locked"] = True
+        _persist_app_config_dict()
+
+    if "max_tool_roundtrips" in data:
+        try:
+            clamped_turns = max(1, min(10, int(data["max_tool_roundtrips"])))
+        except (TypeError, ValueError):
+            return jsonify({"error": "max_tool_roundtrips must be an integer between 1 and 10"}), 400
+        cfg.update_setting("max_tool_roundtrips", clamped_turns)
+
+    return jsonify(_build_tooling_status_payload())
+
+
+@app.route("/api/canvas/status", methods=["GET"])
+def api_canvas_status():
+    """Return Web Preview Canvas AI context gate status from AI_Core global config."""
+    cfg = dispatcher.tooling_registry.config_manager
+    return jsonify({
+        "status": "success",
+        "canvas_preview_enabled": bool(cfg.is_canvas_preview_enabled()),
+    })
+
+
+@app.route("/api/canvas/config", methods=["POST"])
+def api_canvas_config():
+    """Enable or disable Web Preview Canvas AI context injection (persisted in ai_global_config.105a.bejson)."""
+    data = request.get_json(silent=True) or {}
+    cfg = dispatcher.tooling_registry.config_manager
+    if "canvas_preview_enabled" in data:
+        cfg.set_canvas_preview_enabled(bool(data["canvas_preview_enabled"]))
+    elif "enabled" in data:
+        cfg.set_canvas_preview_enabled(bool(data["enabled"]))
+    return jsonify({
+        "status": "success",
+        "canvas_preview_enabled": bool(cfg.is_canvas_preview_enabled()),
+    })
+
+
+@app.route("/api/tools/logs", methods=["GET"])
+def api_tools_logs():
+    """Return per-session sibling BEJSON 105a tool output logs (related to chat session, not merged)."""
+    session_id = str(request.args.get("session_id") or "default").strip() or "default"
+    profile_filename = str(request.args.get("profile_filename") or "").strip() or None
+    per_profile = is_per_profile_sessions_enabled()
+    entries = read_session_tool_output_logs(
+        CHAT_LOGS_DIR,
+        session_id=session_id,
+        profile_filename=profile_filename,
+        per_profile=per_profile,
+    )
+    return jsonify({
+        "status": "success",
+        "session_id": session_id,
+        "profile_filename": profile_filename or "",
+        "count": len(entries),
+        "tool_logs": entries,
+    })
+
+
+@app.route("/api/sandbox/files", methods=["GET"])
+def api_sandbox_files():
+    """List files in Chat105/sandbox/{inbox,workspace,outbox}/."""
+    zone = str(request.args.get("zone") or "").strip().lower() or None
+    try:
+        files = sandbox_tooling_system.guard.list_zone_files(zone)
+    except Exception as exc:
+        return jsonify({"error": _safe_error(exc)}), 400
+    return jsonify({
+        "status": "success",
+        "sandbox_root": str(SANDBOX_DIR),
+        "files": files,
+        "count": len(files),
     })
 
 
@@ -1063,6 +1499,7 @@ def api_chat():
     active_tool = str(data.get("active_tool") or "").strip() or None
     use_interactions = bool(data.get("use_interactions", True))
     explicit_provider = data.get("provider")
+    requested_thinking_level = str(data.get("thinking_level") or "").strip().lower() or None
 
     if not prompt:
         return jsonify({"error": "Prompt cannot be empty"}), 400
@@ -1089,7 +1526,26 @@ def api_chat():
             profile_dict = {**ai_profiles_row(doc), **ai_profiles_resolve_core(doc)}
 
     canonical_model = Resolve_Model_Identifier(model)
+    supported_thinking_levels = Get_Model_Thinking_Levels(canonical_model)
+    if requested_thinking_level:
+        if not supported_thinking_levels:
+            return jsonify({
+                "error": f"Model '{canonical_model}' does not support configurable thinking_level."
+            }), 400
+        if requested_thinking_level not in supported_thinking_levels:
+            return jsonify({
+                "error": f"Unsupported thinking_level '{requested_thinking_level}' for '{canonical_model}'. Allowed: {supported_thinking_levels}"
+            }), 400
+
     target_provider = _resolve_target_provider(explicit_provider, use_interactions)
+    if (
+        not explicit_provider
+        and target_provider == "geminiinteractions"
+        and canonical_model.startswith(("gemini-4-", "gemini-helium", "gemma-"))
+        and not active_tool
+        and not dispatcher.tooling_registry.is_enabled()
+    ):
+        target_provider = "geminirest"
 
     request_payload: Dict[str, Any] = {
         "model": canonical_model,
@@ -1102,7 +1558,17 @@ def api_chat():
         "bubble_context_dir": str(CONTEXT_DATA_DIR),
         "bubble_config_dir": str(CONFIG_DIR),
         "bubble_interval_override": get_context_injection_frequency(),
+        "global_system_instruction_prefix": get_active_global_system_instruction_prefix(),
     }
+    if requested_thinking_level and supported_thinking_levels:
+        request_payload["thinking_level"] = requested_thinking_level
+        request_payload["thinking_supported"] = True
+    if not profile_dict or not profile_dict.get("Max_Response_Tokens"):
+        request_payload["max_output_tokens"] = get_default_max_response_tokens()
+    if "canvas_preview_enabled" in data and data.get("canvas_preview_enabled") is not None:
+        request_payload["canvas_preview_enabled"] = bool(data.get("canvas_preview_enabled"))
+    elif app_config.get("canvas_preview_enabled") is not None:
+        request_payload["canvas_preview_enabled"] = bool(app_config.get("canvas_preview_enabled"))
 
     per_profile = is_per_profile_sessions_enabled()
     coordinator_session_id = _coordinator_session_key(session_id, profile_filename)
@@ -1115,6 +1581,26 @@ def api_chat():
             attachments=data.get("attachments") if isinstance(data.get("attachments"), list) else None,
             force_new_turn=bool(data.get("reset_session", False)),
         )
+        if active_tool or not dispatcher.tooling_registry.is_enabled():
+            request_payload["tools"] = []
+        else:
+            active_tooling_sys = dispatcher.tooling_registry.get_active_system()
+            compiled_active_tools: List[Dict[str, Any]] = []
+            if active_tooling_sys is not None:
+                discovered_dir_tools = {t["name"] for t in interactions_coordinator.list_tools()}
+                enabled_dir_tools = interactions_coordinator._enabled_tool_names
+                for decl in active_tooling_sys.build_provider_tools():
+                    d_name = str(decl.get("name") or "")
+                    if d_name in discovered_dir_tools and d_name not in enabled_dir_tools:
+                        continue
+                    compiled_active_tools.append(decl)
+            request_payload["tools"] = compiled_active_tools
+            manifest_block = build_compact_tool_manifest(dispatcher.tooling_registry)
+            if manifest_block:
+                existing_kc = str(request_payload.get("knowledge_context") or "").strip()
+                request_payload["knowledge_context"] = (
+                    f"{existing_kc}\n\n{manifest_block}".strip() if existing_kc else manifest_block
+                )
     elif active_tool:
         tool_entry = interactions_coordinator.get_tool(active_tool)
         if tool_entry and tool_entry.get("system_instruction"):
@@ -1219,6 +1705,32 @@ def api_chat():
             else None
         )
 
+        # Per-session sibling tool output log (related to chat session, NOT merged into chat transcript)
+        tool_calls_chat_summary = [
+            {
+                "turn": tc.get("turn", 1),
+                "name": tc.get("name", ""),
+                "call_id": tc.get("call_id", ""),
+                "is_error": bool(tc.get("is_error", False)),
+            }
+            for tc in tool_calls_data
+            if isinstance(tc, dict)
+        ]
+        if tool_calls_data and bool(
+            dispatcher.tooling_registry.config_manager.get_setting("tool_session_logging_enabled", True)
+        ):
+            try:
+                append_session_tool_output_log(
+                    CHAT_LOGS_DIR,
+                    session_id=session_id,
+                    tool_calls=tool_calls_data,
+                    interaction_id=interaction_id,
+                    profile_filename=profile_filename,
+                    per_profile=per_profile,
+                )
+            except Exception as tool_log_exc:
+                logger.warning(f"Failed to append per-session 105a tool output log: {tool_log_exc}")
+
         try:
             append_session_chat_log(
                 CHAT_LOGS_DIR,
@@ -1229,7 +1741,7 @@ def api_chat():
                 debug_errors="\n".join(debug_errors_list),
                 debug_log=debug_log_payload,
                 debug_enabled=debug_enabled_flag,
-                tool_calls=tool_calls_data,
+                tool_calls=tool_calls_chat_summary,
                 profile_filename=profile_filename,
                 per_profile=per_profile,
             )
@@ -1251,6 +1763,15 @@ def api_chat():
             "model": str(response_envelope.get("model", canonical_model)),
             "token_usage": token_usage_data,
             "tool_calls": tool_calls_data,
+            "canvas_preview": response_envelope.get("canvas_preview") or {
+                "enabled": False,
+                "action": "none",
+                "html": "",
+                "title": "",
+                "bytes": 0,
+                "commands": [],
+                "code_blocks": [],
+            },
         })
     except Exception as exc:
         logger.error(f"Chat dispatch exception: {exc}")
@@ -1299,7 +1820,368 @@ def api_chat():
         return jsonify(error_payload), 502
 
 
+# ─── Pulsator 105SF Control Plane & Killswitch API ───────────────────────────
+PULSATOR_DATA_DIR = SCRIPT_DIR / "data" / "pulsator"
+PULSATOR_BUS_PATH = PULSATOR_DATA_DIR / "pulsator_bus.105sf.bejson"
+PULSATOR_KILLSWITCH_PATH = PULSATOR_DATA_DIR / "pulsator_killswitch.105a.bejson"
+
+from lib_bejson_Pulsator_core import KillswitchGuard, PulsatorBus, PulseRunner
+from lib_bejson_Pulsator_errors import PulsatorError
+
+pulsator_bus = PulsatorBus(PULSATOR_BUS_PATH)
+pulsator_killswitch = KillswitchGuard(PULSATOR_KILLSWITCH_PATH)
+pulsator_bus.ensure_initialized()
+pulsator_killswitch.ensure_initialized(default_mode="RUN", updated_by="chat105_init")
+if pulsator_bus.get_channel("chat105") is None:
+    pulsator_bus.register_channel("chat105", "chat", interval_sec=10, status="ACTIVE")
+if pulsator_bus.get_channel("ai_core") is None:
+    pulsator_bus.register_channel("ai_core", "ai", interval_sec=15, status="IDLE")
+if pulsator_bus.get_channel("automation") is None:
+    pulsator_bus.register_channel("automation", "automation", interval_sec=15, status="IDLE")
+
+
+@app.route("/api/pulsator/status", methods=["GET"])
+def api_pulsator_status():
+    try:
+        return jsonify({"ok": True, **pulsator_bus.status_snapshot(pulsator_killswitch)})
+    except Exception as exc:
+        logger.warning("Pulsator status failed: %s", exc)
+        return jsonify({"ok": False, "error": "Unable to read Pulsator status"}), 500
+
+
+@app.route("/api/pulsator/killswitch", methods=["POST"])
+def api_pulsator_killswitch():
+    data = request.get_json(silent=True) or {}
+    scope = str(data.get("scope") or "GLOBAL").strip()
+    mode = str(data.get("mode") or "").strip().upper()
+    reason = str(data.get("reason") or f"Updated from Chat105 Pulse Tab ({mode})").strip()[:300]
+    updated_by = str(data.get("updated_by") or "chat105_user").strip()[:80]
+    try:
+        rule = pulsator_killswitch.set_mode(scope, mode, reason, updated_by=updated_by)
+        scope_mode = pulsator_killswitch.check(scope)[0]
+        global_mode = pulsator_killswitch.check("GLOBAL")[0]
+        return jsonify({
+            "ok": True,
+            "rule": rule,
+            "killswitch_mode": scope_mode,
+            "scope_mode": scope_mode,
+            "global_mode": global_mode,
+        })
+    except PulsatorError as exc:
+        return jsonify({"ok": False, "error": str(exc), "error_code": exc.code}), 400
+
+
+@app.route("/api/pulsator/signal", methods=["POST"])
+def api_pulsator_signal():
+    data = request.get_json(silent=True) or {}
+    source = str(data.get("source_channel_key") or data.get("source_channel") or "chat105").strip()
+    target = str(data.get("target_channel_key") or data.get("target_channel") or "ai_core").strip()
+    sig_type = str(data.get("signal_type") or "CHAT_SIGNAL").strip()[:80]
+    payload = data.get("payload")
+    if payload is None:
+        payload = {"message": str(data.get("message") or "").strip()[:2000]}
+    elif not isinstance(payload, dict):
+        return jsonify({"ok": False, "error": "payload must be a JSON object"}), 400
+    try:
+        sig_uuid = pulsator_bus.dispatch_signal(source, sig_type, payload, target_channel_key=target)
+        return jsonify({"ok": True, "signal_uuid": sig_uuid})
+    except PulsatorError as exc:
+        return jsonify({"ok": False, "error": str(exc), "error_code": exc.code}), 400
+
+
+@app.route("/api/pulsator/task", methods=["POST"])
+def api_pulsator_task():
+    data = request.get_json(silent=True) or {}
+    channel = str(data.get("channel_key") or "ai_core").strip()
+    action = str(data.get("action") or "pulse_task").strip()[:80]
+    summary = str(data.get("summary") or "").strip()[:2000]
+    try:
+        priority = int(data.get("priority", 5))
+    except (ValueError, TypeError):
+        return jsonify({"ok": False, "error": "priority must be an integer"}), 400
+    priority = max(1, min(99, priority))
+    try:
+        task_uuid = pulsator_bus.enqueue_task(
+            {"action": action, "summary": summary, "origin": "chat105_pulse_tab"},
+            channel_key=channel,
+            priority=priority,
+        )
+        return jsonify({"ok": True, "task_uuid": task_uuid})
+    except PulsatorError as exc:
+        return jsonify({"ok": False, "error": str(exc), "error_code": exc.code}), 400
+
+
+@app.route("/api/pulsator/task/resume", methods=["POST"])
+def api_pulsator_task_resume():
+    data = request.get_json(silent=True) or {}
+    target_uuid = str(data.get("task_uuid") or data.get("pause_uuid") or "").strip()
+    if not target_uuid:
+        return jsonify({"ok": False, "error": "task_uuid or pause_uuid is required"}), 400
+    try:
+        resumed = pulsator_bus.resume_task(target_uuid)
+        return jsonify({"ok": True, "task_uuid": resumed})
+    except PulsatorError as exc:
+        return jsonify({"ok": False, "error": str(exc), "error_code": exc.code}), 404
+
+
+@app.route("/api/pulsator/tick", methods=["POST"])
+def api_pulsator_tick():
+    data = request.get_json(silent=True) or {}
+    channel = str(data.get("channel_key") or "ai_core").strip()
+    domain = "ai" if channel == "ai_core" else ("automation" if channel == "automation" else "generic")
+
+    def _safe_tick_handler(ctx):
+        sigs = ctx.get("signals", [])
+        task = ctx.get("task")
+        if task:
+            spec = task.get("task_spec") or {}
+            summary = f"{channel} executed {spec.get('action', 'task')} (isolated session pulse:{channel})"
+            ctx["bus"].dispatch_signal(
+                channel,
+                "TASK_RESULT",
+                {"task_key": task.get("task_key"), "summary": summary},
+                target_channel_key="chat105",
+            )
+            return {"summary": summary}
+        return {"summary": f"{channel} processed {len(sigs)} signal(s)"}
+
+    try:
+        runner = PulseRunner(pulsator_bus, pulsator_killswitch, channel, _safe_tick_handler, domain=domain)
+        res = runner.run_once()
+        return jsonify({
+            "ok": True,
+            "channel_key": res.channel_key,
+            "outcome": res.outcome,
+            "duration_ms": res.duration_ms,
+            "killswitch_mode": res.killswitch_mode,
+            "signals_processed": res.signals_processed,
+            "task_uuid": res.task_uuid,
+            "summary": res.summary,
+        })
+    except PulsatorError as exc:
+        logger.warning("Pulsator tick failed: %s", exc)
+        return jsonify({"ok": False, "error": str(exc), "error_code": exc.code}), 500
+
+
+# ─── Job Manager & Profile Ledger Coordinator (Lib_PY/Job + Pulsator) ────────
+JOBS_DATA_DIR = SCRIPT_DIR / "data" / "jobs"
+PROFILE_LEDGER_PATH = PULSATOR_DATA_DIR / "profile_ledger.105a.bejson"
+
+import threading as _job_threading
+from pulsator_job_coordinator import (
+    MAX_API_INTERVAL_SEC,
+    MAX_AUTO_TICKS,
+    MIN_API_INTERVAL_SEC,
+    PulsatorJobCoordinator,
+)
+import lib_bejson_Job_job_runner as _job_runner_mod
+
+_JOB_DISPATCH_LOCK = _job_threading.Lock()
+
+
+def _make_job_ai_executor(profile_key: str, profile_dict: Dict[str, Any], session_id: str):
+    """Build a Lib_PY/Job executor backed by Chat105's AI_Core dispatcher on an isolated pulse session."""
+    def _executor(package: Dict[str, Any]) -> str:
+        prompt_text = _job_runner_mod.JobRunner.render_prompt(package)
+        payload: Dict[str, Any] = {
+            "prompt": prompt_text,
+            "active_profile": profile_dict,
+            "session_id": session_id,
+            "model": profile_dict.get("Model_Id") or str(app_config.get("default_model") or "gemini-3.5-flash-lite"),
+        }
+        # Protect shared ProfileModularPreParser last_telemetry / last_bubble from background mutation
+        with _JOB_DISPATCH_LOCK:
+            saved_telemetry = dict(getattr(pre_parser, "last_telemetry", {}) or {})
+            saved_bubble = dict(getattr(pre_parser, "last_bubble", {}) or {})
+            try:
+                try:
+                    resp = dispatcher.dispatch(payload, provider="geminiinteractions", tool_loop_enabled=False)
+                    text = str(resp.get("text") or "").strip()
+                    if text:
+                        return text
+                except Exception as exc:
+                    logger.warning("Job AI_Core Interactions dispatch failed (%s), trying geminirest: %s", profile_key, exc)
+                    resp = dispatcher.dispatch(payload, provider="geminirest", tool_loop_enabled=False)
+                    text = str(resp.get("text") or "").strip()
+                    if text:
+                        return text
+                raise RuntimeError(f"AI_Core returned empty response for job session {session_id}")
+            finally:
+                if hasattr(pre_parser, "last_telemetry"):
+                    pre_parser.last_telemetry = saved_telemetry
+                if hasattr(pre_parser, "last_bubble"):
+                    pre_parser.last_bubble = saved_bubble
+
+    return _executor
+
+
+job_coordinator = PulsatorJobCoordinator(
+    jobs_root=JOBS_DATA_DIR,
+    profiles_dir=PROFILES_DIR,
+    ledger_path=PROFILE_LEDGER_PATH,
+    pulsator_bus=pulsator_bus,
+    pulsator_killswitch=pulsator_killswitch,
+    ai_executor_factory=_make_job_ai_executor,
+)
+
+
+@app.route("/api/jobs", methods=["GET"])
+def api_jobs_list():
+    try:
+        return jsonify({
+            "ok": True,
+            "jobs": job_coordinator.list_jobs(),
+            "auto_pulse": job_coordinator.auto_pulse_status(),
+            "killswitch_mode": pulsator_killswitch.check("ai_core")[0],
+        })
+    except Exception as exc:
+        logger.warning("Job list failed: %s", exc)
+        return jsonify({"ok": False, "error": "Unable to list jobs"}), 500
+
+
+@app.route("/api/jobs", methods=["POST"])
+def api_jobs_create():
+    data = request.get_json(silent=True) or {}
+    title = str(data.get("title") or "").strip()
+    slug = data.get("slug")
+    tasks = data.get("tasks") or []
+    overwrite = bool(data.get("overwrite", False))
+    try:
+        job_info = job_coordinator.create_job(title, tasks, slug=slug, overwrite=overwrite)
+        return jsonify({"ok": True, "job": job_info})
+    except FileExistsError as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 409
+    except (ValueError, TypeError) as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+    except Exception as exc:
+        logger.warning("Job creation failed: %s", exc)
+        return jsonify({"ok": False, "error": "Unable to create job"}), 500
+
+
+@app.route("/api/jobs/ledger", methods=["GET"])
+def api_jobs_ledger():
+    try:
+        entries = job_coordinator.list_profile_ledger()
+        return jsonify({"ok": True, "entries": entries, "count": len(entries)})
+    except Exception as exc:
+        logger.warning("Profile ledger read failed: %s", exc)
+        return jsonify({"ok": False, "error": "Unable to read Profile Ledger"}), 500
+
+
+@app.route("/api/jobs/ledger/sync", methods=["POST"])
+def api_jobs_ledger_sync():
+    try:
+        job_coordinator.sync_profile_ledger()
+        entries = job_coordinator.list_profile_ledger()
+        return jsonify({"ok": True, "entries": entries, "count": len(entries)})
+    except Exception as exc:
+        logger.warning("Profile ledger sync failed: %s", exc)
+        return jsonify({"ok": False, "error": "Unable to sync Profile Ledger"}), 500
+
+
+@app.route("/api/jobs/ledger/update", methods=["POST"])
+def api_jobs_ledger_update():
+    data = request.get_json(silent=True) or {}
+    profile_key = str(data.get("profile_key") or "").strip()
+    if not profile_key:
+        return jsonify({"ok": False, "error": "profile_key is required"}), 400
+    try:
+        priority_val = None
+        if "priority" in data and data.get("priority") is not None:
+            priority_val = int(data.get("priority"))
+        updated = job_coordinator.update_ledger_entry(
+            profile_key,
+            enabled=data.get("enabled") if "enabled" in data else None,
+            domain_tags=data.get("domain_tags") if "domain_tags" in data else None,
+            priority=priority_val,
+            preferred_gate=data.get("preferred_gate") if "preferred_gate" in data else None,
+        )
+        return jsonify({"ok": True, "entry": updated})
+    except KeyError as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 404
+    except (ValueError, TypeError) as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+
+
+@app.route("/api/jobs/auto/stop", methods=["POST"])
+def api_jobs_auto_stop():
+    return jsonify({"ok": True, "auto_pulse": job_coordinator.stop_auto_pulse()})
+
+
+@app.route("/api/jobs/<slug>", methods=["GET"])
+def api_jobs_detail(slug: str):
+    try:
+        return jsonify({
+            "ok": True,
+            "job": job_coordinator.inspect_job(slug),
+            "auto_pulse": job_coordinator.auto_pulse_status(),
+            "killswitch_mode": pulsator_killswitch.check("ai_core")[0],
+        })
+    except FileNotFoundError as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 404
+    except (ValueError, TypeError) as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+
+
+@app.route("/api/jobs/<slug>/step", methods=["POST"])
+def api_jobs_step(slug: str):
+    data = request.get_json(silent=True) or {}
+    try:
+        min_words = max(1, min(5000, int(data.get("min_words", 1))))
+    except (ValueError, TypeError):
+        return jsonify({"ok": False, "error": "min_words must be an integer"}), 400
+    try:
+        res = job_coordinator.step_job(
+            slug,
+            routing_mode=str(data.get("routing_mode") or "auto-ledger"),
+            pinned_profile=data.get("pinned_profile") or None,
+            gate_profile=str(data.get("gate_profile") or "standard"),
+            min_words=min_words,
+        )
+        status_code = 200 if res.get("ok") else 409
+        return jsonify(res), status_code
+    except FileNotFoundError as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 404
+    except (ValueError, TypeError) as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+    except Exception as exc:
+        logger.warning("Job step failed for %s: %s", slug, exc)
+        return jsonify({"ok": False, "error": "Job step execution failed"}), 500
+
+
+@app.route("/api/jobs/<slug>/auto/start", methods=["POST"])
+def api_jobs_auto_start(slug: str):
+    data = request.get_json(silent=True) or {}
+    try:
+        interval_sec = float(data.get("interval_sec", 10.0))
+        max_ticks = int(data.get("max_ticks", 10))
+        min_words = int(data.get("min_words", 1))
+    except (ValueError, TypeError):
+        return jsonify({"ok": False, "error": "interval_sec, max_ticks, and min_words must be numeric"}), 400
+    if interval_sec < MIN_API_INTERVAL_SEC or interval_sec > MAX_API_INTERVAL_SEC:
+        return jsonify({"ok": False, "error": f"interval_sec must be between {MIN_API_INTERVAL_SEC} and {MAX_API_INTERVAL_SEC}"}), 400
+    if max_ticks < 1 or max_ticks > MAX_AUTO_TICKS:
+        return jsonify({"ok": False, "error": f"max_ticks must be between 1 and {MAX_AUTO_TICKS}"}), 400
+    min_words = max(1, min(5000, min_words))
+    try:
+        state = job_coordinator.start_auto_pulse(
+            slug,
+            interval_sec=interval_sec,
+            max_ticks=max_ticks,
+            routing_mode=str(data.get("routing_mode") or "auto-ledger"),
+            pinned_profile=data.get("pinned_profile") or None,
+            gate_profile=str(data.get("gate_profile") or "standard"),
+            min_words=min_words,
+        )
+        return jsonify({"ok": True, "auto_pulse": state})
+    except FileNotFoundError as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 404
+    except (ValueError, TypeError, RuntimeError) as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+
+
 # ─── Server Entrypoint ────────────────────────────────────────────────────────
+
 DEFAULT_HOST = os.environ.get("HOST") or app_config.get("host") or "127.0.0.1"
 DEFAULT_PORT = int(os.environ.get("PORT") or app_config.get("port") or 5050)
 

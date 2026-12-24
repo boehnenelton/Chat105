@@ -1,0 +1,67 @@
+/* Chat105 Theme: Dark (Standard Charcoal / Slate Dark Mode) */
+:root {
+  --bg:        #0c0c10;
+  --bg2:       #14141a;
+  --bg3:       #1f1f26;
+  --border:    #2d2d37;
+  --border-hi: #4b4b5c;
+  --red:       #DE2626;
+  --red-dim:   rgba(222,38,38,.16);
+  --red-soft:  rgba(222,38,38,.34);
+  --text:      #f3f4f6;
+  --text-dim:  #9ca3af;
+  --text-mid:  #d1d5db;
+  --serif:     'Lora', Georgia, serif;
+  --mono:      'JetBrains Mono', 'Courier New', monospace;
+  --warn-bg:   rgba(210,150,50,.15);
+  --warn-border: rgba(210,150,50,.45);
+  --warn-text: #fde68a;
+  --ok-bg:     rgba(80,160,100,.15);
+  --ok-border: rgba(80,160,100,.45);
+  --ok-text:   #bbf7d0;
+  --blue:      #DE2626;
+  --blue-dim:  rgba(222,38,38,.16);
+  --blue-soft: rgba(222,38,38,.34);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #9ca3af;
+  opacity: 1;
+}
+
+.form-input,
+.form-textarea,
+.form-select,
+.pulse-input,
+.pulse-select {
+  background: var(--bg3);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.form-input:focus,
+.form-textarea:focus,
+.form-select:focus,
+.pulse-input:focus,
+.pulse-select:focus {
+  background: var(--bg);
+  border-color: var(--red);
+}
+
+.btn-secondary {
+  background: var(--bg3);
+  color: var(--text);
+  border-color: var(--border-hi);
+}
+
+.btn-secondary:hover {
+  border-color: var(--red);
+  color: #ffffff;
+}
+
+.be-menubar__dropdown {
+  background: var(--bg2);
+  border-color: var(--border-hi);
+  box-shadow: 0 6px 18px rgba(0,0,0,.45);
+}

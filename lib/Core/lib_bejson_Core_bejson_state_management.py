@@ -1,92 +1,100 @@
-# @bejson:mod id=bejson_state_management
+# @bejson:mod id=bejson_state_management deps=bejson_core
 """
 Library:         lib_bejson_Core_bejson_state_management.py
 Family:          Core
-Module Purpose:  Application state with undo history kept in one BEJSON 104db document (StateNode + History).
-Architecture:    BEJSON 104db: ONE file holding 2+ entity types, with a Record_Type_Parent discriminator in column 0, per-field Record_Type_Parent ownership, and null-padding for non-applicable fields. A single-file format; it is not MFDB.
-Format_Scope:    104db only (single file; NOT MFDB)
-Glossary:        BEJSON 104, 104a and 104db are the three file formats (Format_Version). 104db = ONE file holding 2+ entity types
-                 (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
-                 (104a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. MFDB-132 = an MFDB packed into one Chunked-104a document.
-Version:         2.0.3
-Release_Version: 310
-Date:            2026-10-02
+Module Purpose:  Application state with undo history kept in one BEJSON 105SF document (StateNode + History).
+Architecture:    BEJSON 105SF: ONE file holding 2+ dense entities (Fields_<E>/Values_<E>), document-wide unique UUIDv4 identity, zero null-padding.
+Format_Scope:    105SF only (single file; NOT MFDB)
+Version:         3.0.0
+Release_Version: 320
+Date:            2026-12-09
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
 RELATIONAL_ID:   62c52586-0ab3-447c-8235-aaac509f1064
 """
 
 import json
-from datetime import datetime
+import threading
+from datetime import datetime, timezone
+from lib_bejson_Core_bejson_core import (
+    sf_core_define_field,
+    sf_core_create_document,
+    sf_core_add_record,
+    sf_core_serialize,
+)
+
 
 class BEJSONState:
     """
     Mirror of lib_bejson_Core_bejson_state.js
-    Python/Flask-compatible state management using ONE BEJSON 104db document
-    (records StateNode + History). Single-file format; this is not an MFDB.
+    Python/Flask-compatible state management using ONE BEJSON 105SF document
+    (StateNode + History entities).
     """
-    # Creates the state manager: an in-memory dict plus ONE BEJSON 104db document (records StateNode and History) that mirrors it.
-    def __init__(self, schema_name="AppState", initial_state=None):
-        self.bejson = {
-            "Format": "BEJSON",
-            "Format_Version": "104db",
-            "Format_Creator": "Elton Boehnen",
-            "Records_Type": ["StateNode", "History"],
-            "Fields": [
-                { "name": "Record_Type_Parent", "type": "string" },
-                { "name": "key", "type": "string", "Record_Type_Parent": "StateNode" },
-                { "name": "value", "type": "string", "Record_Type_Parent": "StateNode" },
-                { "name": "timestamp", "type": "string", "Record_Type_Parent": "History" },
-                { "name": "snapshot", "type": "string", "Record_Type_Parent": "History" }
-            ],
-            "Values": []
-        }
-        self._state = initial_state or {}
-        self._history_index = -1
-        self._sync_to_bejson()
-        self._save_history()
 
-    # Property: current state dict.
+    def __init__(self, schema_name="AppState", initial_state=None):
+        self.schema_name = schema_name
+        self.bejson = sf_core_create_document({
+            "StateNode": [
+                sf_core_define_field("key", "string"),
+                sf_core_define_field("value", "string"),
+            ],
+            "History": [
+                sf_core_define_field("timestamp", "string"),
+                sf_core_define_field("snapshot", "string"),
+            ],
+        })
+        self._lock = threading.RLock()
+        self._state = dict(initial_state) if initial_state else {}
+        self._history_index = -1
+        with self._lock:
+            self._sync_to_bejson()
+            self._save_history()
+
     @property
     def state(self):
-        return self._state
+        with self._lock:
+            return dict(self._state)
 
-    # Sets one key and re-syncs the StateNode rows of the 104db document.
     def set(self, key, value):
-        self._state[key] = value
-        self._sync_to_bejson()
-        self._save_history()
+        with self._lock:
+            self._state[key] = value
+            self._sync_to_bejson()
+            self._save_history()
 
-    # Returns one key's value (default when missing).
     def get(self, key, default=None):
-        return self._state.get(key, default)
+        with self._lock:
+            return self._state.get(key, default)
 
-    # Rebuilds the StateNode rows in the 104db document from the state dict, leaving History rows untouched.
     def _sync_to_bejson(self):
-        # Clear current StateNodes
-        self.bejson["Values"] = [r for r in self.bejson["Values"] if r[0] != "StateNode"]
-        # Inject from current state
-        for key, value in self._state.items():
-            self.bejson["Values"].append(["StateNode", key, json.dumps(value), None, None])
+        with self._lock:
+            self.bejson["Values_StateNode"] = []
+            for key, value in self._state.items():
+                sf_core_add_record(self.bejson, "StateNode", {
+                    "key": str(key),
+                    "value": json.dumps(value),
+                })
 
-    # Appends a History row (JSON snapshot + timestamp) and moves the undo index.
     def _save_history(self):
-        snapshot = json.dumps(self._state)
-        timestamp = datetime.now().isoformat()
-        self.bejson["Values"].append(["History", None, None, timestamp, snapshot])
-        history_rows = [r for r in self.bejson["Values"] if r[0] == "History"]
-        self._history_index = len(history_rows) - 1
+        with self._lock:
+            snapshot = json.dumps(self._state)
+            timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            sf_core_add_record(self.bejson, "History", {
+                "timestamp": timestamp,
+                "snapshot": snapshot,
+            })
+            self._history_index = len(self.bejson["Values_History"]) - 1
 
-    # Restores the previous snapshot from History; no-op at the oldest snapshot.
     def undo(self):
-        history_rows = [r for r in self.bejson["Values"] if r[0] == "History"]
-        if self._history_index <= 0:
-            return False
-        self._history_index -= 1
-        self._state = json.loads(history_rows[self._history_index][4])
-        self._sync_to_bejson()
-        return True
+        with self._lock:
+            history_rows = self.bejson.get("Values_History", [])
+            if self._history_index <= 0:
+                return False
+            self._history_index -= 1
+            # Values_History row layout: [record_uuid, timestamp, snapshot]
+            self._state = json.loads(history_rows[self._history_index][2])
+            self._sync_to_bejson()
+            return True
 
-    # Serializes the 104db state document to a JSON string (indent 2).
     def export_bejson(self):
-        return json.dumps(self.bejson, indent=2)
+        with self._lock:
+            return sf_core_serialize(self.bejson)

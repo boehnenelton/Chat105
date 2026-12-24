@@ -7,7 +7,7 @@ Module Purpose:  Plug-and-play registry for AI_Extensions modules. Discovers ext
                  persistent `plugins_enabled` setting; a failing plugin is logged and skipped.
 Architecture:    Tier 2 registry beside ToolingRegistry / ParserRegistry / RendererRegistry.
 Version:         2.0.0
-Release_Version: 311
+Release_Version: 320
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
@@ -26,7 +26,6 @@ from typing import Any, Dict, List, Optional
 from lib_bejson_AI_Core_core_bridge import core_load, core_rows_as_dicts
 from lib_bejson_AI_Core_errors import (
     AIException,
-    ERR_AI_DOCUMENT_INVALID,
     ERR_AI_PLUGIN_DUPLICATE,
     ERR_AI_PLUGIN_LOAD_FAILED,
     ERR_AI_PLUGIN_MANIFEST_INVALID,

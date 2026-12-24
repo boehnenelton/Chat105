@@ -6,10 +6,10 @@ Description:    Unified error registry for BEJSON ecosystem.
 Version:        2.10.0
 Date:           2026-12-06
 Author:         Elton Boehnen
-Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
+Contact:        boehnenelton2024@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 Format_Creator: Elton Boehnen
-RELATIONAL_ID:  2a83b97f-2ade-4394-81c7-2eebea1f1fc5
-Release_Version: 310
+RELATIONAL_ID:  fff70746-f5cd-43bf-894b-defeb9e8fd91
+Release_Version: 320
 
 Changelog:
   2.9.0 - REMOVED 90-114 (105-series Schema Constraints: required/unique/

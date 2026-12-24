@@ -34,5 +34,14 @@
       "field_uuid": "fd4acd04-44d8-4eae-9aee-e22da73729e1"
     }
   ],
-  "Values": []
+  "Values": [
+    [
+      "e2ba26ad-4b51-4426-a46e-fc1398feadf4",
+      "cda839127fcc",
+      "Chunked_libraries_105.105a.bejson.txt",
+      false,
+      200000,
+      "2026-12-10T08:57:48Z"
+    ]
+  ]
 }

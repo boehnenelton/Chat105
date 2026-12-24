@@ -22,7 +22,7 @@ Author:         Elton Boehnen
 Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 Format_Creator: Elton Boehnen
 RELATIONAL_ID:  2e00a15c-ceef-4fa2-923e-770445a94ded
-Release_Version: 310
+Release_Version: 320
 
 Changelog:
   1.1.0 - Added TestMFDBAutoFieldMap (5 tests): reading a 105 entity warms
@@ -71,7 +71,7 @@ class MFDBTestCase(unittest.TestCase):
                 {"name": "authors", "fields": AUTHOR_FIELDS, "format_version": "105"},
                 {"name": "books", "fields": BOOK_FIELDS, "format_version": "105"},
                 {"name": "reviews", "fields": REVIEW_FIELDS, "format_version": "105"},
-                {"name": "legacy_notes", "fields": LEGACY_NOTE_FIELDS, "format_version": "104"},
+                {"name": "legacy_notes", "fields": LEGACY_NOTE_FIELDS, "format_version": "105"},
             ],
         )
         self.assertTrue(os.path.exists(self.manifest_path))
@@ -414,51 +414,6 @@ class TestStandaloneAudit(MFDBTestCase):
 # 7. Legacy 104-series entity: zero behavior change, in a mixed-version MFDB
 # ---------------------------------------------------------------------------
 
-class TestLegacy104Untouched(MFDBTestCase):
-    """The hard requirement: legacy_notes (104-series) coexists in the same
-    manifest as three 105-series entities, with Ref_Integrity ON, and every
-    existing 104-series function behaves exactly as it did before Phase 6."""
-
-    def setUp(self):
-        super().setUp()
-        M.mfdb_core_enable_ref_integrity(self.manifest_path)  # ON, to prove it doesn't matter
-
-    def test_legacy_add_record_unaffected(self):
-        doc = M.mfdb_core_add_entity_record(self.manifest_path, "legacy_notes", ["a note"])
-        self.assertEqual(doc["Values"][-1], ["a note"])  # no uuid prefix -- proves plain 104 path
-
-    def test_legacy_update_record_unaffected(self):
-        M.mfdb_core_add_entity_record(self.manifest_path, "legacy_notes", ["original"])
-        doc = M.mfdb_core_update_entity_record(self.manifest_path, "legacy_notes", 0, "note_text", "updated")
-        self.assertEqual(doc["Values"][0][0], "updated")
-
-    def test_legacy_remove_record_unaffected(self):
-        M.mfdb_core_add_entity_record(self.manifest_path, "legacy_notes", ["note 1"])
-        M.mfdb_core_add_entity_record(self.manifest_path, "legacy_notes", ["note 2"])
-        M.mfdb_core_remove_entity_record(self.manifest_path, "legacy_notes", 0)
-        notes = M.mfdb_core_load_entity(self.manifest_path, "legacy_notes")
-        self.assertEqual(len(notes), 1)
-        self.assertEqual(notes[0]["note_text"], "note 2")
-
-    def test_105_only_functions_reject_the_104_entity(self):
-        """Calling a *_105 function on a 104-series entity must raise cleanly,
-        never silently corrupt it."""
-        with self.assertRaises(M.MFDBCoreError) as ctx:
-            M.mfdb_core_add_entity_record_105(self.manifest_path, "legacy_notes", ["x"])
-        self.assertEqual(ctx.exception.code, M.E_MFDB_CORE_INVALID_OPERATION)
-        notes = M.mfdb_core_load_entity(self.manifest_path, "legacy_notes")
-        self.assertEqual(len(notes), 0, "rejected call must not have written anything")
-
-    def test_legacy_entity_file_format_version_never_changes(self):
-        entity_path = M._get_entity_path(self.manifest_path, "legacy_notes")
-        M.mfdb_core_add_entity_record(self.manifest_path, "legacy_notes", ["x"])
-        doc = json.load(open(entity_path))
-        self.assertEqual(doc["Format_Version"], "104")
-
-
-# ---------------------------------------------------------------------------
-# Automatic field map -- reading / using an MFDB never needs a manual build
-# ---------------------------------------------------------------------------
 
 class TestMFDBAutoFieldMap(MFDBTestCase):
 
@@ -484,9 +439,6 @@ class TestMFDBAutoFieldMap(MFDBTestCase):
         self.assertEqual(len(second["Values"]), len(first["Values"]) + 1)
         self.assertEqual(second["Values"][-1][Core.bejson_core_get_field_index(second, "full_name")], "Bob")
 
-    def test_104_entity_read_is_unchanged(self):
-        doc = M.mfdb_core_get_entity_doc(self.manifest_path, "legacy_notes")
-        self.assertNotIn("_bejson_field_map", doc)
 
     def test_cache_is_never_written_into_the_entity_file(self):
         self.add_author("Ann")

@@ -1,0 +1,94 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "AIPluginManifest"
+  ],
+  "Plugin_API_Version": "1.0",
+  "Fields": [
+    {
+      "name": "plugin_id",
+      "type": "string",
+      "field_uuid": "c6659096-a29c-4480-9066-75d8d9ac4d2d"
+    },
+    {
+      "name": "plugin_name",
+      "type": "string",
+      "field_uuid": "6384e78c-e5f6-49a5-90bb-79bc772f52e6"
+    },
+    {
+      "name": "plugin_version",
+      "type": "string",
+      "field_uuid": "f9abdb54-a2fd-491b-a5c2-51e0931d2203"
+    },
+    {
+      "name": "stage",
+      "type": "string",
+      "field_uuid": "bdab6ada-5bee-4442-8aea-b23cdd050a26"
+    },
+    {
+      "name": "priority",
+      "type": "integer",
+      "field_uuid": "d0114577-c1cb-44d9-ba44-3b4fe39f0e0f"
+    },
+    {
+      "name": "module_file",
+      "type": "string",
+      "field_uuid": "96264490-e811-4cf9-9c87-41d983e4ad1e"
+    },
+    {
+      "name": "entry_class",
+      "type": "string",
+      "field_uuid": "b8c1fe44-b502-4ce0-aa05-34e8354ec4cc"
+    },
+    {
+      "name": "requires_plugin_api",
+      "type": "string",
+      "field_uuid": "9d422fd3-a559-45d2-ad82-9ce149d746c3"
+    },
+    {
+      "name": "enabled_default",
+      "type": "boolean",
+      "field_uuid": "82f4e23e-4eab-46d7-a0aa-f582625fc7be"
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "field_uuid": "2b62d6e2-b72f-41ba-89d7-e711b0d1e725"
+    },
+    {
+      "name": "author",
+      "type": "string",
+      "field_uuid": "4517a4ed-167c-40f1-bbba-79fc1dbf86d8"
+    },
+    {
+      "name": "module_sha256",
+      "type": "string",
+      "field_uuid": "10b541c1-ad09-4968-b633-4d8da81202a7"
+    },
+    {
+      "name": "config_json",
+      "type": "string",
+      "field_uuid": "7de19244-c164-4a81-9df3-d2cce9ee1f65"
+    }
+  ],
+  "Values": [
+    [
+      "299f33e9-4633-4925-911c-b7bdeaed53e8",
+      "pre_pulsator_inbox",
+      "Pre Pulsator Inbox",
+      "1.0.0",
+      "pre",
+      25,
+      "lib_bejson_AI_Extensions_pre_pulsator_inbox.py",
+      "PrePulsatorInboxPlugin",
+      "1.0",
+      true,
+      "Hydrate pending Pulsator 105SF SignalDispatch items into payload['pulsator_inbox'].",
+      "Elton Boehnen",
+      "24ba94fd96fedac012c9f45e8fc0005aa4a1b15f1dd5badab708ec815d128bc1",
+      "{}"
+    ]
+  ]
+}

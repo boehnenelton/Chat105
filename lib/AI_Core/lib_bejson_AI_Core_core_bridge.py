@@ -6,7 +6,7 @@ Module Purpose:  The single point where AI_Core touches the main Core family. Co
                  map, add record). Nothing else in AI_Core opens a BEJSON file directly.
 Architecture:    AI_Core depends on Core for BEJSON data handling; Core never depends on AI_Core.
 Version:         3.0.0
-Release_Version: 311
+Release_Version: 320
 Date:            2026-11-22
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
@@ -192,17 +192,37 @@ def core_load_json(path: Path | str) -> Optional[Any]:
 
 
 def core_write_text_file(path: Path | str, text: str) -> None:
-    """Write text file safely creating parent directories as needed."""
+    """Write text file atomically (temp + fsync + os.replace), creating parent dirs as needed."""
     p = Path(path)
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(text, encoding="utf-8")
+    tmp = p.with_name(f".{p.name}.{os.getpid()}.tmp")
+    try:
+        with open(tmp, "w", encoding="utf-8") as fh:
+            fh.write(text)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp, p)
+    except Exception:
+        if tmp.exists():
+            tmp.unlink(missing_ok=True)
+        raise
 
 
 def core_write_bytes_file(path: Path | str, raw_bytes: bytes) -> None:
-    """Write raw bytes file safely creating parent directories as needed."""
+    """Write raw bytes file atomically (temp + fsync + os.replace), creating parent dirs as needed."""
     p = Path(path)
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_bytes(raw_bytes)
+    tmp = p.with_name(f".{p.name}.{os.getpid()}.tmp")
+    try:
+        with open(tmp, "wb") as fh:
+            fh.write(raw_bytes)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp, p)
+    except Exception:
+        if tmp.exists():
+            tmp.unlink(missing_ok=True)
+        raise
 
 
 def core_chunk_create(
@@ -212,8 +232,8 @@ def core_chunk_create(
     exclude_dirs: Optional[List[str]] = None,
     package_version: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """Generate a Chunked-104a document via Core chunking."""
-    return _chunking.bejson_core_chunking_create_chunked_104(
+    """Generate a Chunked-105a document via Core chunking."""
+    return _chunking.bejson_core_chunking_create_chunked_105a(
         str(target_dir),
         version=version,
         extensions=extensions,
@@ -231,3 +251,8 @@ def core_chunk_hash_bytes(raw_bytes: bytes) -> str:
     """Hash raw file bytes using Core chunking cryptographic hash."""
     return _chunking.bejson_core_chunking_hash_file_bytes(raw_bytes)
 
+
+
+def core_pid_lock(target_path: Path | str, timeout_seconds: int = 10):
+    """Return a ResilientPIDLock from Core for cross-process atomic persistence."""
+    return _core.ResilientPIDLock(str(target_path), timeout_seconds=timeout_seconds)

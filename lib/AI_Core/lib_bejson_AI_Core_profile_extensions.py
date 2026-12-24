@@ -8,7 +8,7 @@ Module Purpose:  Opt-in, boolean-gated capability extensions for AI_Profile_v3 o
                  non-clobbering partial re-attach) to Core-created AI_Profile_v3 documents via
                  lib_bejson_AI_Core_core_bridge.
 Version:         1.1.0
-Release_Version: 311
+Release_Version: 320
 Date:            2026-12-07
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

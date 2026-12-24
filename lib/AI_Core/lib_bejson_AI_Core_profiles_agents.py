@@ -7,7 +7,7 @@ Module Purpose:  Opt-in, boolean-gated subagent delegation contract (ext_subagen
                  lib_bejson_AI_Core_core_bridge, validates workspace/concurrency/turn bounds
                  permissively, and compiles deterministic subagent dispatch handoff payloads.
 Version:         1.0.1
-Release_Version: 311
+Release_Version: 320
 Date:            2026-12-04
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

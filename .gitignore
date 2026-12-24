@@ -9,5 +9,6 @@ dev/screenshots/
 *.log.*
 logs/
 debug.txt
+debug.txt.rotatelock
 server.log
 history/

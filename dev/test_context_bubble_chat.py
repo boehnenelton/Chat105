@@ -150,7 +150,7 @@ class TestContextBubbleChatApp(unittest.TestCase):
         tool_names = [t["name"] for t in tools_data["tools"]]
         self.assertIn("web_ui_decomposer", tool_names)
 
-        # 2. Verify Turn 1 sends system_instruction and Turn 2 sends previous_interaction_id without system_instruction
+        # 2. Verify Turn 1 sends system_instruction and Turn 2 sends previous_interaction_id WITH system_instruction
         captured_calls = []
 
         def _fake_interactions_call(provider_payload, api_key, model):
@@ -189,7 +189,7 @@ class TestContextBubbleChatApp(unittest.TestCase):
                 d2 = res2.get_json()
                 self.assertEqual(d2["interaction_id"], "inter-id-2")
                 self.assertEqual(captured_calls[1].get("previous_interaction_id"), "inter-id-1")
-                self.assertNotIn("system_instruction", captured_calls[1])
+                self.assertIn("system_instruction", captured_calls[1])
 
                 # Clear session
                 clear_res = self.client.post("/api/chat/clear", json={"session_id": "sess-test-105"})

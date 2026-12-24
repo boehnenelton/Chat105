@@ -3,7 +3,7 @@
 Library:        lib_bejson_Core_mfdb_validator.py
 Family:         Core
 Description:    Bidirectional path and manifest-entity relationship validator.
-                Also owns MFDB-132-package validation (is/validate_mfdb132_package,
+                Also owns mfdb140-package validation (is/validate_mfdb140_package,
                 detect_mfdb_in_chunk) — relocated here from
                 lib_bejson_Core_bejson_chunking.py, which should only own
                 packaging/IO, not validation logic. See CHANGELOG note dated
@@ -11,10 +11,10 @@ Description:    Bidirectional path and manifest-entity relationship validator.
 Version:        2.4.1
 Date:           2026-10-30
 Author:         Elton Boehnen
-Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
+Contact:        boehnenelton2024@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 Format_Creator: Elton Boehnen
-RELATIONAL_ID:  0cddbfe6-f947-4719-912f-d8df012e929b
-Release_Version: 310
+RELATIONAL_ID:  1925424b-f5fe-47ce-b8ce-5dc018fec7e1
+Release_Version: 320
 
 Changelog:
   2.4.1 - 2026-10-30: Optional Network_Role manifest header validated (Master|Slave|Standalone, code 30); dict validator accepts 105 entities; missing-manifest error carries [37] (third-party, reviewed).  Path-escape error now carries [33] (parity with JS/TS/SH).
@@ -123,9 +123,9 @@ def _load_json(path: str) -> dict:
         return json.loads(p.read_text(encoding="utf-8"))
     if path.lower().endswith(".zip") and p.is_file():
         with zipfile.ZipFile(path, "r") as z:
-            if "104a.mfdb.bejson" in z.namelist():
-                return json.loads(z.read("104a.mfdb.bejson").decode("utf-8"))
-            raise FileNotFoundError(f"104a.mfdb.bejson not found in archive: {path}")
+            if "105a.mfdb.bejson" in z.namelist():
+                return json.loads(z.read("105a.mfdb.bejson").decode("utf-8"))
+            raise FileNotFoundError(f"105a.mfdb.bejson not found in archive: {path}")
     return json.loads(p.read_text(encoding="utf-8"))
 
 def _rows_as_dicts(doc: dict) -> list[dict]:
@@ -140,18 +140,11 @@ def _rows_as_dicts(doc: dict) -> list[dict]:
     path against a 105-series entity before that."""
     names = [f["name"] for f in doc["Fields"]]
     fmt = doc.get("Format_Version")
-    if fmt in ("105", "105a", "105db"):
-        is_multi = fmt == "105db"
-        offset = 2 if is_multi else 1
-        # 105db: Fields[0] is Record_Type_Parent (row col 0, surfaced below);
-        # only Fields[1:] line up with row[2:].
-        data_names = names[1:] if is_multi else names
+    if fmt in ("105", "105a"):
         result = []
         for row in doc["Values"]:
-            d = dict(zip(data_names, row[offset:]))
-            d["record_uuid"] = row[1] if is_multi else row[0]
-            if is_multi:
-                d["Record_Type_Parent"] = row[0]
+            d = dict(zip(names, row[1:]))
+            d["record_uuid"] = row[0]
             result.append(d)
         return result
     return [dict(zip(names, row)) for row in doc["Values"]]
@@ -171,8 +164,8 @@ def validate_mfdb_archive(archive_path: str) -> MFDBValidationResult:
         return res
     try:
         with zipfile.ZipFile(archive_path, 'r') as zip_ref:
-            if "104a.mfdb.bejson" not in zip_ref.namelist():
-                res.add_error("Archive missing 104a.mfdb.bejson at root", "Zip Structure")
+            if "105a.mfdb.bejson" not in zip_ref.namelist():
+                res.add_error("Archive missing 105a.mfdb.bejson at root", "Zip Structure")
     except Exception as e:
         res.add_error(f"Invalid zip: {e}", "Zip Parser")
     return res
@@ -192,8 +185,8 @@ def validate_mfdb_manifest(manifest_path: str) -> MFDBValidationResult:
         return res
 
     doc = _load_json(manifest_path)
-    if doc.get("Format_Version") != "104a" or doc.get("Records_Type") != ["mfdb"]:
-        res.add_error(f"[{E_MFDB_MANIFEST_RECORDS_TYPE}] Invalid manifest format or records type (must be 104a with Records_Type [\"mfdb\"])", "Manifest")
+    if doc.get("Format_Version") != "105a" or doc.get("Records_Type") != ["mfdb"]:
+        res.add_error(f"[{E_MFDB_MANIFEST_RECORDS_TYPE}] Invalid manifest format or records type (must be 105a with Records_Type [\"mfdb\"])", "Manifest")
         return res
 
     if "Network_Role" in doc and doc["Network_Role"] is not None:
@@ -254,7 +247,7 @@ def validate_mfdb_entity_file(entity_path: str, check_bidirectional: bool = True
         return res
 
     doc = _load_json(entity_path)
-    if doc.get("Format_Version") not in ("104", "105"):
+    if doc.get("Format_Version") != "105":
         res.add_error(f"[{E_MFDB_NOT_ENTITY_FILE}] Entity file must be Format_Version 104 or 105", "Format_Version")
         return res
 
@@ -284,7 +277,7 @@ def validate_mfdb_entity_file(entity_path: str, check_bidirectional: bool = True
     if check_bidirectional:
         try:
             mdoc = _load_json(manifest_path)
-            if mdoc.get("Format_Version") != "104a" or mdoc.get("Records_Type") != ["mfdb"]:
+            if mdoc.get("Format_Version") != "105a" or mdoc.get("Records_Type") != ["mfdb"]:
                 res.add_error(f"[{E_MFDB_NOT_MANIFEST}] Parent_Hierarchy target is not an MFDB manifest", "Parent_Hierarchy")
                 return res
             rows = _rows_as_dicts(mdoc)
@@ -362,16 +355,17 @@ def mfdb_validator_check_referential_integrity(manifest_path: str) -> list:
             errors.append({"code": "E_MFDB_ENTITY_NOT_FOUND", "entity": name,
                             "detail": f"could not load entity file: {e}"})
 
+    _target_uuid_cache: dict = {}
     for entity_name, edoc in entity_docs.items():
-        if edoc.get("Format_Version") not in ("105", "105a", "105db"):
+        if edoc.get("Format_Version") not in ("105", "105a"):
             continue  # legacy entity: no FK schema possible, nothing to check
 
         fk_fields = [f for f in edoc.get("Fields", []) if f.get("fk_target_entity")]
         if not fk_fields:
             continue
 
-        uuid_col = 1 if edoc.get("Format_Version") == "105db" else 0
-        field_names = [f["name"] for f in edoc.get("Fields", [])]
+        uuid_col = 0
+        field_index_by_name = {f["name"]: i for i, f in enumerate(edoc.get("Fields", []))}
 
         for fk_field in fk_fields:
             target = fk_field["fk_target_entity"]
@@ -394,7 +388,7 @@ def mfdb_validator_check_referential_integrity(manifest_path: str) -> list:
                 continue
 
             target_doc = entity_docs.get(target)
-            if target_doc is None or target_doc.get("Format_Version") not in ("105", "105a", "105db"):
+            if target_doc is None or target_doc.get("Format_Version") not in ("105", "105a"):
                 errors.append({
                     "code": "E_MFDB_FK_TARGET_ENTITY_UNKNOWN", "entity": entity_name,
                     "detail": f"{entity_name}.{fk_field['name']}: target entity {target!r} "
@@ -402,16 +396,17 @@ def mfdb_validator_check_referential_integrity(manifest_path: str) -> list:
                 })
                 continue
 
-            target_uuid_col = 1 if target_doc.get("Format_Version") == "105db" else 0
-            target_uuids = {row[target_uuid_col] for row in target_doc.get("Values", [])
-                             if len(row) > target_uuid_col}
+            if target not in _target_uuid_cache:
+                _target_uuid_cache[target] = {
+                    row[0] for row in target_doc.get("Values", []) if len(row) > 0
+                }
+            target_uuids = _target_uuid_cache[target]
 
-            try:
-                col = field_names.index(fk_field["name"])
-            except ValueError:
+            col = field_index_by_name.get(fk_field["name"])
+            if col is None:
                 continue
             # 105db: Fields[0] is Record_Type_Parent at row col 0; Fields[i>=1] at i+1.
-            if edoc.get("Format_Version") == "105db":
+            if False:
                 abs_col = 0 if col == 0 else col + 1
             else:
                 abs_col = col + 1
@@ -446,33 +441,33 @@ def mfdb_validator_validate_database(p, strict_fk=False):
 
 # ── MFDB 1.32 chunked-package validation ───────────────────────────────────────
 # Relocated from lib_bejson_Core_bejson_chunking.py (2026-07-13). The chunking
-# library still owns create_mfdb132_package/unchunk_mfdb132_package (packaging
+# library still owns create_mfdb140_package/unchunk_mfdb140_package (packaging
 # and IO), but calls back into these functions for the actual validation —
 # validation logic belongs in the validator family, not the chunker.
 
-MFDB_MANIFEST_FILENAME = "104a.mfdb.bejson"
+MFDB_MANIFEST_FILENAME = "105a.mfdb.bejson"
 
-def mfdb_validator_is_mfdb132_package(doc: Dict[str, Any]) -> bool:
+def mfdb_validator_is_mfdb140_package(doc: Dict[str, Any]) -> bool:
     """
     Discovery check: True if a document represents a packaged MFDB 1.32
-    database (tagged via bejson_core_chunking_create_mfdb132_package) rather
+    database (tagged via bejson_core_chunking_create_mfdb140_package) rather
     than a plain project chunk.
     """
     return (
-        doc.get("Format_Version") == "104a"
-        and doc.get("Schema_Name") == "MFDB-132"
-        and doc.get("Package_Format") == "MFDB-Chunked-104a"
+        doc.get("Format_Version") == "105a"
+        and doc.get("Schema_Name") == "mfdb140"
+        and doc.get("Package_Format") == "MFDB-Chunked-105a"
         and bool(doc.get("MFDB_Version"))
         and bool(doc.get("DB_Name"))
     )
 
-def mfdb_validator_validate_mfdb132_package(doc: Dict[str, Any]) -> Dict[str, Any]:
+def mfdb_validator_validate_mfdb140_package(doc: Dict[str, Any]) -> Dict[str, Any]:
     """
     Level 1 validation for a chunked MFDB 1.32 package:
-    - Must pass mfdb_validator_is_mfdb132_package()
-    - Records_Type must be exactly ["MFDB-132"]
-    - The manifest (104a.mfdb.bejson) must be present among the chunked files
-      at Relative_Path == "104a.mfdb.bejson" (root of the package)
+    - Must pass mfdb_validator_is_mfdb140_package()
+    - Records_Type must be exactly ["mfdb140"]
+    - The manifest (105a.mfdb.bejson) must be present among the chunked files
+      at Relative_Path == "105a.mfdb.bejson" (root of the package)
 
     This mirrors — but does not replace — validate_mfdb_database() above,
     which should still be run against the unchunked output.
@@ -482,16 +477,17 @@ def mfdb_validator_validate_mfdb132_package(doc: Dict[str, Any]) -> Dict[str, An
     errors: List[str] = []
     warnings: List[str] = []
 
-    if not mfdb_validator_is_mfdb132_package(doc):
-        errors.append("Document is not a recognized MFDB-132 package "
+    if not mfdb_validator_is_mfdb140_package(doc):
+        errors.append("Document is not a recognized mfdb140 package "
                        "(missing/incorrect Schema_Name/Package_Format/MFDB_Version/DB_Name).")
         return {"valid": False, "errors": errors, "warnings": warnings}
 
-    if doc.get("Records_Type") != ["MFDB-132"]:
-        errors.append("Records_Type must be exactly ['MFDB-132'] for an MFDB-132 package.")
+    if doc.get("Records_Type") != ["mfdb140"]:
+        errors.append("Records_Type must be exactly ['mfdb140'] for an mfdb140 package.")
 
     fields = doc.get("Fields", [])
-    fm = {f["name"]: i for i, f in enumerate(fields)}
+    off = 1 if doc.get("Format_Version") in ("105", "105a") else 0
+    fm = {f["name"]: i + off for i, f in enumerate(fields)}
     manifest_found = False
     for row in doc.get("Values", []):
         if row[fm.get("Relative_Path", -1)] == MFDB_MANIFEST_FILENAME:
@@ -506,7 +502,8 @@ def mfdb_validator_validate_mfdb132_package(doc: Dict[str, Any]) -> Dict[str, An
 
 def _mfdb_validator_find_row_by_relpath(doc: Dict[str, Any], rel_path: str) -> Optional[List[Any]]:
     fields = doc.get("Fields", [])
-    fm = {f["name"]: i for i, f in enumerate(fields)}
+    off = 1 if doc.get("Format_Version") in ("105", "105a") else 0
+    fm = {f["name"]: i + off for i, f in enumerate(fields)}
     rel_idx = fm.get("Relative_Path")
     if rel_idx is None:
         return None
@@ -517,8 +514,8 @@ def _mfdb_validator_find_row_by_relpath(doc: Dict[str, Any], rel_path: str) -> O
 
 def mfdb_validator_detect_mfdb_in_chunk(doc: Dict[str, Any]) -> Dict[str, Any]:
     """
-    Scans any Chunked-104a document for an embedded, valid MFDB database
-    (manifest at Relative_Path == '104a.mfdb.bejson' + its entity files).
+    Scans any Chunked-105a document for an embedded, valid MFDB database
+    (manifest at Relative_Path == '105a.mfdb.bejson' + its entity files).
     Does NOT require MFDB_Version/DB_Name/Package_Format headers on the
     chunk itself — only that a genuine manifest+entities are present inside
     the chunked file set. This is the Level-1/Level-2 MFDB validation logic,
@@ -549,7 +546,8 @@ def mfdb_validator_detect_mfdb_in_chunk(doc: Dict[str, Any]) -> Dict[str, Any]:
     }
 
     fields = doc.get("Fields", [])
-    fm = {f["name"]: i for i, f in enumerate(fields)}
+    off = 1 if doc.get("Format_Version") in ("105", "105a") else 0
+    fm = {f["name"]: i + off for i, f in enumerate(fields)}
     required = ("Relative_Path", "File_Content", "Is_Binary")
     if any(k not in fm for k in required):
         result["errors"].append("Chunk document is missing required Chunked-104 fields.")
@@ -576,8 +574,8 @@ def mfdb_validator_detect_mfdb_in_chunk(doc: Dict[str, Any]) -> Dict[str, Any]:
     result["mfdb_version"] = manifest_doc.get("MFDB_Version")
     result["network_role"] = manifest_doc.get("Network_Role")
 
-    if manifest_doc.get("Format_Version") != "104a":
-        result["errors"].append("Manifest Format_Version must be '104a'.")
+    if manifest_doc.get("Format_Version") != "105a":
+        result["errors"].append("Manifest Format_Version must be '105a'.")
     if manifest_doc.get("Records_Type") != ["mfdb"]:
         result["errors"].append("Manifest Records_Type must be exactly ['mfdb'].")
     if "Network_Role" in manifest_doc and manifest_doc["Network_Role"] is not None:
@@ -632,7 +630,7 @@ def mfdb_validator_detect_mfdb_in_chunk(doc: Dict[str, Any]) -> Dict[str, Any]:
             result["entities"].append(entity_result)
             continue
 
-        if entity_doc.get("Format_Version") not in ("104", "105"):
+        if entity_doc.get("Format_Version") != "105":
             entity_result["errors"].append("Entity Format_Version must be '104' or '105'.")
         if entity_doc.get("Records_Type") != [entity_name]:
             entity_result["errors"].append(f"Entity Records_Type must be exactly ['{entity_name}'].")

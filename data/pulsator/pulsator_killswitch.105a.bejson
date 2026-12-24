@@ -1,0 +1,54 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "KillswitchRule"
+  ],
+  "Fields": [
+    {
+      "name": "scope",
+      "type": "string",
+      "field_uuid": "987d0dbb-3253-4016-b35f-3bcef24e8cde"
+    },
+    {
+      "name": "armed",
+      "type": "boolean",
+      "field_uuid": "2093979b-4484-4aaa-9124-44aebe8523c4"
+    },
+    {
+      "name": "mode",
+      "type": "string",
+      "field_uuid": "9d97f667-8071-4001-82cd-2e58a3b1ced2"
+    },
+    {
+      "name": "reason",
+      "type": "string",
+      "field_uuid": "fe472daf-2168-4c7c-9873-671db58513b2"
+    },
+    {
+      "name": "updated_utc",
+      "type": "string",
+      "field_uuid": "e81ffca9-c1ba-471d-a453-fd490c8edf28"
+    },
+    {
+      "name": "updated_by",
+      "type": "string",
+      "field_uuid": "27dd769d-75ca-4877-8a51-b27ac1137de0"
+    }
+  ],
+  "Values": [
+    [
+      "7614600d-795b-48b3-bed3-9ffbd03b6cab",
+      "GLOBAL",
+      false,
+      "RUN",
+      "Initial killswitch baseline",
+      "2026-12-16T10:28:07Z",
+      "chat105_release_init"
+    ]
+  ],
+  "Schema_Name": "Pulsator_Killswitch",
+  "Schema_Version": "1.0.0",
+  "Fail_Closed": true
+}

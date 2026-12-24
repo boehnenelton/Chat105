@@ -6,11 +6,11 @@ Module Purpose:  Profile execution abstraction for multi-environment dispatch (c
                  resilient pre-parser output sanitization. Never mutates the 105 profile; parser execution is
                  delegated to the profile runtime (approval-gated). Stdlib only.
 Version:         1.0.0
-Release_Version: 311
+Release_Version: 320
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   95bad228-0c5c-4da0-9c5a-f2c155b82754
+RELATIONAL_ID:   063602e0-1d53-4cff-8ca1-3cbee27eaa41
 
 Changelog:
   1.0.0 (2026-11-17) -- Ported from lib_bejson_AI_profiles_abstraction 1.0.0 (104 family AI). Changes: parser
@@ -34,7 +34,7 @@ from lib_bejson_AI_Extensions_profile_runtime import ai_profiles_run_parser  # n
 
 logger = logging.getLogger("lib_bejson_AI_Extensions_profile_abstraction")
 
-VERSION = "1.0.0"
+VERSION = "2.3.1"
 
 # ── Model Classifications ─────────────────────────────────────────────────────
 MODEL_CLASS_CLOUD = "cloud"

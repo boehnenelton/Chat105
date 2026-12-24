@@ -16,7 +16,7 @@ Author:         Elton Boehnen
 Contact:        boehnenelton2024@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 Format_Creator: Elton Boehnen
 RELATIONAL_ID:  d32d4ab0-4b2e-45b9-9064-f040c38096a9
-Release_Version: 310
+Release_Version: 320
 """
 
 import json
@@ -34,91 +34,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import lib_bejson_Core_bejson_core as C
 import lib_bejson_Core_bejson_env as Env
 import lib_bejson_Core_bejson_parse as Parse
-import lib_bejson_Core_bejson_upgrade as Upgrade
 import lib_bejson_Core_bejson_validator as Validator
 import lib_bejson_Core_mfdb_core as M
 import lib_bejson_Core_mfdb_validator as MV
-
-
-# ---------------------------------------------------------------------------
-# Finding 1 -- 105db positional offset
-# ---------------------------------------------------------------------------
-
-def _make_105db(tmpdir):
-    doc104 = {
-        "Format": "BEJSON", "Format_Version": "104db", "Format_Creator": "Elton Boehnen",
-        "Records_Type": ["User", "Role"],
-        "Fields": [
-            {"name": "Record_Type_Parent", "type": "string"},
-            {"name": "user_id", "type": "string", "Record_Type_Parent": "User"},
-            {"name": "email", "type": "string", "Record_Type_Parent": "User"},
-        ],
-        "Values": [["User", "usr_1", "usr@test.com"]],
-    }
-    path = os.path.join(tmpdir, "t.bejson")
-    with open(path, "w") as fh:
-        json.dump(doc104, fh)
-    return Upgrade.bejson_core_upgrade_to_105(json.load(open(path)), path)
-
-
-class Test105dbColumnMapping(unittest.TestCase):
-
-    def setUp(self):
-        self.tmpdir = tempfile.mkdtemp(prefix="adv105db_")
-        self.doc = _make_105db(self.tmpdir)
-
-    def tearDown(self):
-        shutil.rmtree(self.tmpdir)
-
-    def test_resolve_indices(self):
-        self.assertEqual(C.bejson_core_resolve_field_index(self.doc, "Record_Type_Parent"), 0)
-        self.assertEqual(C.bejson_core_resolve_field_index(self.doc, "user_id"), 2)
-        self.assertEqual(C.bejson_core_resolve_field_index(self.doc, "email"), 3)
-
-    def test_write_cell_hits_the_named_field_only(self):
-        ruuid = self.doc["Values"][0][1]
-        fuuid = self.doc["Fields"][1]["field_uuid"]  # user_id
-        res = C.bejson_core_write_cell(self.doc, ruuid, fuuid, "usr_2")
-        self.assertEqual(res["col"], 2)
-        self.assertEqual(self.doc["Values"][0][2:], ["usr_2", "usr@test.com"])
-
-    def test_last_field_write_in_bounds(self):
-        ruuid = self.doc["Values"][0][1]
-        fuuid = self.doc["Fields"][2]["field_uuid"]  # email (last field)
-        C.bejson_core_write_cell(self.doc, ruuid, fuuid, "new@test.com")
-        self.assertEqual(len(self.doc["Values"][0]), 4)
-        self.assertEqual(self.doc["Values"][0][3], "new@test.com")
-
-    def test_rows_as_dicts_aligns(self):
-        want = {"user_id": "usr_1", "email": "usr@test.com", "Record_Type_Parent": "User"}
-        rec = MV._rows_as_dicts(self.doc)[0]
-        self.assertEqual({k: rec[k] for k in want}, want)
-
-    def test_public_field_map_is_row_position(self):
-        fm = C.bejson_core_get_field_map(self.doc)
-        row = self.doc["Values"][0]
-        self.assertEqual(row[fm["Record_Type_Parent"]], "User")
-        self.assertEqual(row[fm["user_id"]], "usr_1")
-        self.assertEqual(row[fm["email"]], "usr@test.com")
-
-    def test_remove_field_removes_correct_column(self):
-        C.bejson_core_remove_field(self.doc, "user_id")
-        self.assertEqual(self.doc["Values"][0][2:], ["usr@test.com"])
-        self.assertEqual([f["name"] for f in self.doc["Fields"]], ["Record_Type_Parent", "email"])
-
-    def test_cannot_remove_discriminator(self):
-        with self.assertRaises(C.BEJSONCoreError):
-            C.bejson_core_remove_field(self.doc, "Record_Type_Parent")
-
-    def test_105_and_105a_unchanged(self):
-        d = {"Format": "BEJSON", "Format_Version": "104", "Format_Creator": "Elton Boehnen", "Records_Type": ["T"],
-             "Fields": [{"name": "a", "type": "string"}, {"name": "b", "type": "string"}],
-             "Values": [["1", "2"]]}
-        p = os.path.join(self.tmpdir, "p.bejson")
-        json.dump(d, open(p, "w"))
-        up = Upgrade.bejson_core_upgrade_to_105(d, p)
-        self.assertEqual(C.bejson_core_resolve_field_index(up, "a"), 1)
-        self.assertEqual(C.bejson_core_resolve_field_index(up, "b"), 2)
 
 
 # ---------------------------------------------------------------------------

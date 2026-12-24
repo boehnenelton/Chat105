@@ -10,7 +10,7 @@ Author:         Elton Boehnen
 Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 Format_Creator: Elton Boehnen
 RELATIONAL_ID:  056e370d-3d73-4ba3-ab80-e44dcdad3274
-Release_Version: 310
+Release_Version: 320
 
 Run:  python3 -m unittest tests.test_schema_api -v
 """
@@ -27,7 +27,7 @@ import lib_bejson_Core_bejson_schema as S
 
 def make_doc():
     return {
-        "Format": "BEJSON", "Format_Version": "104a", "Format_Creator": "Elton Boehnen",
+        "Format": "BEJSON", "Format_Version": "105a", "Format_Creator": "Elton Boehnen",
         "Records_Type": ["Item"],
         "Fields": [{"name": "id", "type": "string"}, {"name": "qty", "type": "integer"}],
         "Values": [["a", 1], ["b", 2]],
@@ -105,7 +105,7 @@ class TestFieldMapAndInfer(unittest.TestCase):
         fields = [{"name": "id", "type": "string"}]
         sch = S.bejson_schema_infer_from_data("Item", fields)
         self.assertEqual((sch["Format"], sch["Format_Version"], sch["Records_Type"], sch["Values"]),
-                         ("BEJSON", "104a", ["Item"], []))
+                         ("BEJSON", "105a", ["Item"], []))
         sch2 = S.bejson_schema_infer_from_data(["A", "B"], fields, "104db")
         self.assertEqual((sch2["Format_Version"], sch2["Records_Type"]), ("104db", ["A", "B"]))
 
@@ -127,8 +127,8 @@ class TestFieldTypeClosedSet(unittest.TestCase):
         import json
         import lib_bejson_Core_bejson_validator as V
         def doc(t):
-            return json.dumps({"Format": "BEJSON", "Format_Version": "104", "Format_Creator": "Elton Boehnen",
-                               "Records_Type": ["R"], "Fields": [{"name": "a", "type": t}], "Values": []})
+            return json.dumps({"Format": "BEJSON", "Format_Version": "105", "Format_Creator": "Elton Boehnen",
+                               "Records_Type": ["R"], "Fields": [{"name": "a", "type": t, "field_uuid": "11111111-0001-4000-8000-000000000001"}], "Values": []})
         for bad in ("any", "ANY", "String", "text", ""):
             with self.assertRaises(Exception, msg=bad):
                 V.bejson_validator_validate_string(doc(bad))

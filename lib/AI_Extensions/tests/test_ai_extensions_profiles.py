@@ -5,11 +5,11 @@ Module Purpose:  Tests for profile_compiler (v3 delegation, temper engine, paylo
                  profile_abstraction (model class, instruction adaptation, output sanitizing, gated
                  parser dispatch), and profile_runtime (static validation, approval gate, sandboxed run).
 Version:         2.0.0
-Release_Version: 311
+Release_Version: 320
 Date:            2026-12-04
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   d45e6f70-8192-4abc-bdef-012345678904
+RELATIONAL_ID:   063602e0-1d53-4cff-8ca1-3cbee27eaa41
 """
 from __future__ import annotations
 

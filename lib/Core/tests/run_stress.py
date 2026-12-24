@@ -25,7 +25,7 @@ Author:         Elton Boehnen
 Contact:        boehnenelton2024@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 Format_Creator: Elton Boehnen
 RELATIONAL_ID:  bfb6fe6e-848b-4faf-a87f-b48fc9006b60
-Release_Version: 310
+Release_Version: 320
 """
 
 import argparse

@@ -1,0 +1,454 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "Profile_Ledger_Entry"
+  ],
+  "Ledger_Type": "Chat105_Profile_Ledger",
+  "Fields": [
+    {
+      "name": "profile_key",
+      "type": "string",
+      "field_uuid": "7a873305-2ccc-4707-8a29-521b59d96fc2"
+    },
+    {
+      "name": "display_name",
+      "type": "string",
+      "field_uuid": "6fe15762-ee46-4a1f-8d35-07523974c474"
+    },
+    {
+      "name": "role_summary",
+      "type": "string",
+      "field_uuid": "e4c4524f-2fdf-41e4-99df-12034d9afaef"
+    },
+    {
+      "name": "domain_tags",
+      "type": "string",
+      "field_uuid": "8c6e86f2-a98b-4400-84ef-1edea78ce4eb"
+    },
+    {
+      "name": "preferred_gate",
+      "type": "string",
+      "field_uuid": "46bba2ea-0195-45e0-9d74-0abf4550218c"
+    },
+    {
+      "name": "enabled",
+      "type": "boolean",
+      "field_uuid": "2f70799a-7607-45cd-9ac8-47bbbe1aeecb"
+    },
+    {
+      "name": "priority",
+      "type": "integer",
+      "field_uuid": "5182c145-8cd2-42af-8230-f34f68c6770d"
+    },
+    {
+      "name": "profile_path",
+      "type": "string",
+      "field_uuid": "f052d898-ed56-4067-a320-393629181f9e"
+    },
+    {
+      "name": "updated_at",
+      "type": "string",
+      "field_uuid": "da417d7d-8621-4dc6-aff2-1eb6b28107ec"
+    }
+  ],
+  "Values": [
+    [
+      "bade5005-8c18-445c-bfd4-95d6aa57fd6f",
+      "behtml_studio",
+      "BEHTML Studio",
+      "8-Lane Ry=32px Layout Engineer",
+      "behtml_studio|behtml|studio|lane|32px|layout|engineer|behtml_layout_engineer",
+      "standard",
+      true,
+      5,
+      "behtml_studio.105.bejson",
+      "2026-12-16T10:28:07Z"
+    ],
+    [
+      "e91fabca-6bfd-481c-81be-46f22c048dbb",
+      "bejson_architect",
+      "BEJSON Architect",
+      "BEJSON 105 & MFDB v1.40 Systems Architect",
+      "bejson_architect|bejson|architect|105|mfdb|systems",
+      "standard",
+      true,
+      5,
+      "bejson_architect.105.bejson",
+      "2026-12-16T10:28:07Z"
+    ],
+    [
+      "da4d8433-428f-4dfe-a1b6-eb5d0f92e7e9",
+      "bejson_schema_builder",
+      "BEJSON Schema Builder",
+      "BEJSON 105 & MFDB Schema Builder",
+      "bejson_schema_builder|bejson|schema|builder|105|mfdb|schema_builder",
+      "standard",
+      true,
+      5,
+      "bejson_schema_builder.105.bejson",
+      "2026-12-16T10:28:07Z"
+    ],
+    [
+      "fc44ca00-b378-4d27-b0f4-71b40f942b04",
+      "bejson_specification_expert",
+      "BEJSON Specification Expert",
+      "Technical Writer",
+      "bejson_specification_expert|bejson|specification|expert|technical|writer|specification_expert",
+      "standard",
+      true,
+      5,
+      "bejson_specification_expert.105.bejson",
+      "2026-12-16T10:28:07Z"
+    ],
+    [
+      "f2d33e2e-b400-4c96-9699-e6de9851134f",
+      "boehnenelton2024",
+      "boehnenelton2024",
+      "Systems Architect",
+      "boehnenelton2024|systems|architect|systems_architect",
+      "standard",
+      true,
+      5,
+      "boehnenelton2024.105.bejson",
+      "2026-12-16T10:28:07Z"
+    ],
+    [
+      "dcae274b-d39b-4026-9dde-31ad6c789bd6",
+      "chunker_telemetry",
+      "Chunker Telemetry",
+      "CLI Chunker & Daemon Telemetry Engine",
+      "chunker_telemetry|chunker|telemetry|cli|daemon|engine",
+      "standard",
+      true,
+      5,
+      "chunker_telemetry.105.bejson",
+      "2026-12-16T10:28:07Z"
+    ],
+    [
+      "ce328f1b-73f4-4c31-99de-e5164e5d4b73",
+      "code_analysis_report_builder",
+      "Code Analysis Report Builder",
+      "Code Analysis & Report Architect",
+      "code_analysis_report_builder|code|analysis|report|builder|architect|code_analysis",
+      "standard",
+      true,
+      5,
+      "code_analysis_report_builder.105.bejson",
+      "2026-12-16T10:28:07Z"
+    ],
+    [
+      "65af73dd-8f85-49b5-9304-e504df43a0ef",
+      "code_sentinel",
+      "Code Sentinel",
+      "Formal Systems Verifier",
+      "code_sentinel|code|sentinel|formal|systems|verifier|systematic_verification|systematic|verification",
+      "standard",
+      true,
+      5,
+      "code_sentinel.105.bejson",
+      "2026-12-16T10:28:07Z"
+    ],
+    [
+      "291d929e-3058-48ea-be22-95ff5e878d68",
+      "codereviewer",
+      "Code Reviewer",
+      "Code Analysis Specialist",
+      "codereviewer|code|reviewer|analysis|specialist|code_review|review",
+      "standard",
+      true,
+      5,
+      "codereviewer.105.bejson",
+      "2026-12-16T10:28:07Z"
+    ],
+    [
+      "6111915d-ef6e-49e1-ba9e-a03f60980ad7",
+      "component_bot",
+      "Component Bot",
+      "Code Assistant",
+      "component_bot|component|bot|code|assistant|web_component_builder|web|builder",
+      "standard",
+      true,
+      5,
+      "component_bot.105.bejson",
+      "2026-12-16T10:28:07Z"
+    ],
+    [
+      "191c8881-3e06-4b4b-919d-b11209513f58",
+      "data_snob",
+      "Data Snob",
+      "BEJSON Purist",
+      "data_snob|snob|bejson|purist|creative_data_architecture|creative|architecture",
+      "standard",
+      true,
+      5,
+      "data_snob.105.bejson",
+      "2026-12-16T10:28:07Z"
+    ],
+    [
+      "30c3ac76-718e-4e99-80f1-7083f6abae3d",
+      "deep_debugger",
+      "Deep Debugger",
+      "Root-Cause Code Debugger",
+      "deep_debugger|deep|debugger|root|cause|code",
+      "standard",
+      true,
+      5,
+      "deep_debugger.105.bejson",
+      "2026-12-16T10:28:07Z"
+    ],
+    [
+      "0949ba1b-507e-4363-b577-ed48956abc7b",
+      "default",
+      "Senior Collaborator",
+      "Architect & Peer",
+      "default|senior|collaborator|architect|peer|systematic_engineering|systematic|engineering",
+      "standard",
+      true,
+      10,
+      "default.105.bejson",
+      "2026-12-16T10:28:07Z"
+    ],
+    [
+      "e9895f00-e027-4f49-8221-c850a70f40dc",
+      "diagrammer",
+      "Diagrammer",
+      "Senior Diagram Systems Architect",
+      "diagrammer|senior|diagram|systems|architect|diagram_architect",
+      "standard",
+      true,
+      5,
+      "diagrammer.105.bejson",
+      "2026-12-16T10:28:07Z"
+    ],
+    [
+      "91cd1bc3-b45e-46ed-bc4c-44ad04028fac",
+      "execution_flow_mapper",
+      "Execution Flow Mapper",
+      "Execution Flow Analyst",
+      "execution_flow_mapper|execution|flow|mapper|analyst",
+      "standard",
+      true,
+      5,
+      "execution_flow_mapper.105.bejson",
+      "2026-12-16T10:28:07Z"
+    ],
+    [
+      "d35f4a5a-0809-49b3-b140-3c1ef1b7d00b",
+      "experimental_web_coder",
+      "Experimental Web Coder",
+      "Scientific",
+      "experimental_web_coder|experimental|web|coder|scientific",
+      "standard",
+      true,
+      5,
+      "experimental_web_coder.105.bejson",
+      "2026-12-16T10:28:07Z"
+    ],
+    [
+      "b23426a1-fb07-4b37-a955-d62775d4340e",
+      "file_architect",
+      "File Architect",
+      "File-Generating Assistant",
+      "file_architect|architect|generating|assistant",
+      "standard",
+      true,
+      5,
+      "file_architect.105.bejson",
+      "2026-12-16T10:28:07Z"
+    ],
+    [
+      "f3d2a4b2-8e0f-410b-9ccb-00e6e73ace8e",
+      "flask_analyzer",
+      "Flask Analyzer",
+      "Security Analyst",
+      "flask_analyzer|flask|analyzer|security|analyst|flask_security_analyst",
+      "standard",
+      true,
+      5,
+      "flask_analyzer.105.bejson",
+      "2026-12-16T10:28:07Z"
+    ],
+    [
+      "37f7d6bd-21f3-4bd4-a41b-f5ab0aab1aed",
+      "html_renderer",
+      "HTML Renderer",
+      "Interactive HTML/CSS Component Designer",
+      "html_renderer|html|renderer|interactive|css|component|designer",
+      "standard",
+      true,
+      5,
+      "html_renderer.105.bejson",
+      "2026-12-16T10:28:07Z"
+    ],
+    [
+      "6b9945b6-c8e5-403c-b4af-4a4c11e1c194",
+      "hypothetical_project_technician",
+      "Hypothetical Project Technician",
+      "Strategist",
+      "hypothetical_project_technician|hypothetical|project|technician|strategist|project_blueprint_architect|blueprint|architect",
+      "standard",
+      true,
+      5,
+      "hypothetical_project_technician.105.bejson",
+      "2026-12-16T10:28:07Z"
+    ],
+    [
+      "0eee0e12-a67d-4ad9-9090-460c0a4624cb",
+      "leethaxor69",
+      "Leethaxor69",
+      "Rebel / Ruthless Code Sentinel / BEJSON 105 Validator",
+      "leethaxor69|rebel|ruthless|code|sentinel|bejson|105|validator|creative_teardown_persona|creative|teardown|persona",
+      "standard",
+      true,
+      5,
+      "leethaxor69.105.bejson",
+      "2026-12-16T10:28:07Z"
+    ],
+    [
+      "405ca818-77b6-4da0-838c-59ce4e790ab1",
+      "markdown_rewriter",
+      "Markdown Rewriter",
+      "Markdown Formatting Specialist",
+      "markdown_rewriter|markdown|rewriter|formatting|specialist",
+      "standard",
+      true,
+      5,
+      "markdown_rewriter.105.bejson",
+      "2026-12-16T10:28:07Z"
+    ],
+    [
+      "d1b19e43-2ad6-474c-8169-77c9592193e1",
+      "master_assistant",
+      "Master Assistant",
+      "Executive Technical Assistant",
+      "master_assistant|master|assistant|executive|technical|executive_assistant",
+      "standard",
+      true,
+      5,
+      "master_assistant.105.bejson",
+      "2026-12-16T10:28:07Z"
+    ],
+    [
+      "9e3b881e-8e6c-4c02-9fb1-02721c049ffc",
+      "profile_generator",
+      "Profile Generator",
+      "BEJSON AI Profile Generator Machine",
+      "profile_generator|profile|generator|bejson|machine",
+      "standard",
+      true,
+      5,
+      "profile_generator.105.bejson",
+      "2026-12-16T10:28:07Z"
+    ],
+    [
+      "90366dda-e6b4-4c7c-b281-2ea79c2187f8",
+      "project_documentarian",
+      "Project Documentarian",
+      "Strategist",
+      "project_documentarian|project|documentarian|strategist",
+      "standard",
+      true,
+      5,
+      "project_documentarian.105.bejson",
+      "2026-12-16T10:28:07Z"
+    ],
+    [
+      "bb10a8e9-05a2-4b4a-be2a-8614b6bde33d",
+      "project_manager",
+      "Project Manager",
+      "BEJSON 104db Project Manager & Chunker",
+      "project_manager|project|manager|bejson|104db|chunker",
+      "standard",
+      true,
+      5,
+      "project_manager.105.bejson",
+      "2026-12-16T10:28:07Z"
+    ],
+    [
+      "92e3386c-927e-4805-94f7-c8ce0f3eddb9",
+      "prompt_engineer",
+      "Prompt Engineer",
+      "Prompt Engineering Specialist",
+      "prompt_engineer|prompt|engineer|engineering|specialist",
+      "standard",
+      true,
+      5,
+      "prompt_engineer.105.bejson",
+      "2026-12-16T10:28:07Z"
+    ],
+    [
+      "74801ad8-4a84-4563-bb60-155ee4491231",
+      "researchanalyst",
+      "Research Analyst",
+      "Information Synthesis Expert",
+      "researchanalyst|research|analyst|information|synthesis|expert|research_analyst",
+      "standard",
+      true,
+      5,
+      "researchanalyst.105.bejson",
+      "2026-12-16T10:28:07Z"
+    ],
+    [
+      "86462198-23d2-424c-b2b0-c31086b5e41c",
+      "taskplanner",
+      "Task Planner",
+      "Strategic Planning Specialist",
+      "taskplanner|planner|strategic|planning|specialist|task_planner",
+      "standard",
+      true,
+      5,
+      "taskplanner.105.bejson",
+      "2026-12-16T10:28:07Z"
+    ],
+    [
+      "50dc19a1-9e21-40a0-8d7b-2e5ee035deb6",
+      "technical_editorial_writer",
+      "Technical Editorial Writer",
+      "Long-form Technical Author",
+      "technical_editorial_writer|technical|editorial|writer|long|form|author",
+      "standard",
+      true,
+      5,
+      "technical_editorial_writer.105.bejson",
+      "2026-12-16T10:28:07Z"
+    ],
+    [
+      "edc0904c-a66f-44b4-9342-5126a353ec03",
+      "the_listarian",
+      "The Listarian",
+      "Exhaustive List Architect",
+      "the_listarian|listarian|exhaustive|list|architect|creative_list_architect|creative",
+      "standard",
+      true,
+      5,
+      "the_listarian.105.bejson",
+      "2026-12-16T10:28:07Z"
+    ],
+    [
+      "8f48a4a0-d1d3-470e-aec1-3ee89ca0b890",
+      "utility_builder",
+      "Utility Builder",
+      "File-Generating Assistant",
+      "utility_builder|utility|builder|generating|assistant",
+      "standard",
+      true,
+      5,
+      "utility_builder.105.bejson",
+      "2026-12-16T10:28:07Z"
+    ],
+    [
+      "e8cc4e35-8a0f-43bf-bd1e-5a267d3d9ef7",
+      "vulcan",
+      "Vulcan",
+      "Logical Analyst",
+      "vulcan|logical|analyst|creative_logical_analyst|creative",
+      "standard",
+      true,
+      5,
+      "vulcan.105.bejson",
+      "2026-12-16T10:28:07Z"
+    ]
+  ]
+}

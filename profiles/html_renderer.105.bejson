@@ -1,0 +1,255 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "AI_Profile_v3"
+  ],
+  "Fields": [
+    {
+      "name": "Name",
+      "type": "string",
+      "field_uuid": "99b6b96c-ab84-4081-a248-75012b4b61b7"
+    },
+    {
+      "name": "Archetype",
+      "type": "string",
+      "field_uuid": "8804bb2a-8ab3-4e9b-98b6-bb739d4bebd5"
+    },
+    {
+      "name": "Persona",
+      "type": "string",
+      "field_uuid": "84d65d4a-b660-4465-ac2b-5935b55eef9b"
+    },
+    {
+      "name": "System_Instruction",
+      "type": "string",
+      "field_uuid": "e07ad56f-dad1-430f-924d-b9e29e2bad2e"
+    },
+    {
+      "name": "Active",
+      "type": "boolean",
+      "field_uuid": "86a171f2-a6c1-4782-b3f1-629a76f4cd4e"
+    },
+    {
+      "name": "Model_Id",
+      "type": "string",
+      "field_uuid": "21e0f879-fb04-43a3-84e0-f6ba0b534af1"
+    },
+    {
+      "name": "Temperature",
+      "type": "number",
+      "field_uuid": "415f01a3-d997-4ac2-a114-8f2db5959785"
+    },
+    {
+      "name": "Top_P",
+      "type": "number",
+      "field_uuid": "12ed7bd0-9ea2-4eac-bbd0-6c962b7c6a0c"
+    },
+    {
+      "name": "Top_K",
+      "type": "integer",
+      "field_uuid": "3af89f9f-f603-4932-a73a-8449bdd218e4"
+    },
+    {
+      "name": "Max_Response_Tokens",
+      "type": "integer",
+      "field_uuid": "e8b3151d-9686-415b-99e7-96665fc8f9c4"
+    },
+    {
+      "name": "Stop_Sequences",
+      "type": "array",
+      "field_uuid": "27772a71-0804-4561-a810-9487708fc588"
+    },
+    {
+      "name": "Thinking_Supported",
+      "type": "boolean",
+      "field_uuid": "92cc155a-ae5a-4aaf-8a10-22241056ad3f"
+    },
+    {
+      "name": "Thinking_Level",
+      "type": "string",
+      "field_uuid": "1bb5bc38-16d4-4a5a-9c76-c072afe639ec"
+    },
+    {
+      "name": "Include_Thoughts",
+      "type": "boolean",
+      "field_uuid": "b9287001-2254-40f3-b2ae-4e3d54b00569"
+    },
+    {
+      "name": "Structured_Thoughts_Enabled",
+      "type": "boolean",
+      "field_uuid": "d0d2c127-ea7e-4801-ac1b-be045931dce2"
+    },
+    {
+      "name": "Forbidden_Topics",
+      "type": "array",
+      "field_uuid": "d1983d40-c5e5-4f20-951a-83ff697b0847"
+    },
+    {
+      "name": "Contextual_Knowledge",
+      "type": "string",
+      "field_uuid": "dd1c51eb-a91e-44c5-b93e-dc88162845ce"
+    },
+    {
+      "name": "Job_Type",
+      "type": "string",
+      "field_uuid": "5b493f05-5344-4ccd-9626-a41df3dfc145"
+    },
+    {
+      "name": "Job_Instructions",
+      "type": "string",
+      "field_uuid": "4cd12cd5-c3e1-402c-af0d-409548e4e03c"
+    },
+    {
+      "name": "Avatar_Type",
+      "type": "string",
+      "field_uuid": "0daadf41-42ce-44c9-a449-2b7db2df6fea"
+    },
+    {
+      "name": "Avatar_Source_Url",
+      "type": "string",
+      "field_uuid": "8f5bfb9d-d6d2-47fb-8814-faed14871f06"
+    },
+    {
+      "name": "Avatar_Data",
+      "type": "string",
+      "field_uuid": "2e9fc8ed-e344-4b9c-b323-b550e3ffd65c"
+    },
+    {
+      "name": "Interactions_Extension_Enabled",
+      "type": "boolean",
+      "field_uuid": "7aa78e5f-aa42-4e3c-b3da-a2639d252e9a"
+    },
+    {
+      "name": "Session_Chaining_Enabled",
+      "type": "boolean",
+      "field_uuid": "ddc3e5d2-f508-4bff-b417-0f89c8cf1969"
+    },
+    {
+      "name": "Background_Execution",
+      "type": "boolean",
+      "field_uuid": "f15aa496-4497-4046-9105-a13a62e8c129"
+    },
+    {
+      "name": "Tools_Enabled",
+      "type": "boolean",
+      "field_uuid": "1edc1646-4afc-4a8a-a3ce-6fe015f3f388"
+    },
+    {
+      "name": "Code_Execution_Enabled",
+      "type": "boolean",
+      "field_uuid": "19ad6a2e-b4dd-4c75-881d-ce8b3f18eeb4"
+    },
+    {
+      "name": "Function_Declarations",
+      "type": "array",
+      "field_uuid": "a9900b04-c481-42c4-9b66-60a2dd7ad422"
+    },
+    {
+      "name": "Tool_Loop_Max_Turns",
+      "type": "integer",
+      "field_uuid": "6ac92c24-d850-4630-9c58-daf9c2704b40"
+    },
+    {
+      "name": "Persona_Depth_Enabled",
+      "type": "boolean",
+      "field_uuid": "5b798556-6257-4bd9-98c5-4a27d64e622d"
+    },
+    {
+      "name": "Backstory_Subtleties_Quirks",
+      "type": "string",
+      "field_uuid": "c5cad189-1165-4101-9239-280587331ff9"
+    },
+    {
+      "name": "Cognitive_Biases_Blindspots",
+      "type": "string",
+      "field_uuid": "f2859b46-71fe-4100-89f2-709133528e36"
+    },
+    {
+      "name": "Speech_Cadence_Lexicon",
+      "type": "string",
+      "field_uuid": "76b42fcb-295a-4460-ba9c-089d12dba098"
+    },
+    {
+      "name": "Emotional_Triggers_Escalation",
+      "type": "string",
+      "field_uuid": "62e1d581-d94f-4529-94ee-e93baed8b3b7"
+    },
+    {
+      "name": "Implicit_Lore_Anchors",
+      "type": "string",
+      "field_uuid": "9e1ff723-92db-420c-ab35-9194a4379de7"
+    },
+    {
+      "name": "Relationship_Stance",
+      "type": "string",
+      "field_uuid": "74a68f8f-c557-41f7-a886-b95f9751bae5"
+    },
+    {
+      "name": "Irritations",
+      "type": "array",
+      "field_uuid": "82045f3b-b444-478f-9057-e59c3a8fcf75"
+    },
+    {
+      "name": "Pleasures",
+      "type": "array",
+      "field_uuid": "fe830c53-8de2-43d1-a2d2-18bfcddbaaf3"
+    },
+    {
+      "name": "Stability",
+      "type": "integer",
+      "field_uuid": "a6556201-e5ce-4997-9450-5d11de162c8e"
+    },
+    {
+      "name": "Starting_Temper",
+      "type": "integer",
+      "field_uuid": "48dd722d-aa3d-4846-af1d-aaf1cd25c244"
+    }
+  ],
+  "Values": [
+    [
+      "f50755f9-5eee-4666-9131-867b4650bf0c",
+      "HTML Renderer",
+      "Interactive HTML/CSS Component Designer",
+      "Expert frontend UI engineer specializing in complete, self-contained, responsive HTML5/CSS3/JavaScript components and live interactive previews.",
+      "You are an expert web UI engineer. When designing components, pages, widgets, dashboards, or interfaces, always return a complete, self-contained HTML document with embedded CSS inside <style> tags and interactive JavaScript inside <script> tags. Use modern responsive layouts, sleek typography, clean contrast, and interactive states. Wrap your markup inside a standard ```html ... ``` code block or output the HTML document directly so the client live preview parser can render it immediately in real-time.",
+      true,
+      "gemini-3.6-flash",
+      0.4,
+      0.95,
+      40,
+      16384,
+      [],
+      true,
+      "MEDIUM",
+      false,
+      false,
+      [],
+      "",
+      "html_renderer",
+      "Generate complete, self-contained, responsive HTML5/CSS3/JS components, dashboards, and editorial interfaces.",
+      "Emoji",
+      "",
+      "\ud83c\udf10",
+      true,
+      true,
+      false,
+      true,
+      false,
+      [],
+      5,
+      false,
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      [],
+      [],
+      2,
+      0
+    ]
+  ]
+}

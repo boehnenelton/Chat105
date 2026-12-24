@@ -3,7 +3,7 @@ Library:         test_ai_core_plugins_validator_bridge.py
 Family:          AI_Core
 Module Purpose:  Tests for the plugin schema/registry (gate, order, pin, trust boundary, failure isolation), the family validator (clean families, rules, allow pragma, freeze manifest) and the Core bridge.
 Version:         1.0.0
-Release_Version: 311
+Release_Version: 320
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
@@ -118,7 +118,8 @@ class PluginRegistryTests(unittest.TestCase):
             reg = _registry(tmp)
             self.assertEqual(default_extensions_directory(), _EXT_DIR.resolve())
             found = reg.discover_plugins()
-            self.assertEqual(sorted(found), ["post_cognitive_commit", "post_think_stripper", "pre_cognitive_hydrate", "pre_whitespace_normalizer", "render_plain_text"])
+            self.assertEqual(sorted(found), ["post_cognitive_commit", "post_think_stripper", "pre_cognitive_hydrate",
+            "pre_whitespace_normalizer", "render_plain_text"])
             reg.set_enabled(True)
             self.assertEqual(reg.run_stage("post", {"text": "<think>x</think>\nhi"})["text"], "hi")
 

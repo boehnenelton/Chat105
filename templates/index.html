@@ -172,6 +172,20 @@ html, body {
   height: 24px;
 }
 .btn-card-edit:hover { border-color: var(--red); color: var(--red); background: var(--red-dim); }
+.profile-card-actions { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.btn-card-delete {
+  background: transparent; border: 1px solid var(--border); border-radius: var(--r);
+  color: var(--red); font-family: var(--mono); font-size: .62rem; padding: 3px 8px;
+  cursor: pointer; transition: all .15s; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+  height: 24px;
+}
+.btn-card-delete:hover { border-color: var(--red); background: var(--red); color: #ffffff; }
+.btn-danger {
+  background: transparent; border: 1px solid var(--red); border-radius: var(--r);
+  color: var(--red); font-family: var(--mono); font-size: .72rem; font-weight: 600;
+  padding: 6px 12px; cursor: pointer; transition: all .15s;
+}
+.btn-danger:hover { background: var(--red); color: #ffffff; }
 
 /* ── Main Chat Area ── */
 .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; position: relative; }
@@ -516,7 +530,101 @@ html, body {
 .view-tab:hover { color: var(--red); }
 .view-tab.active { color: var(--red); background: var(--bg); border-bottom-color: var(--red); }
 .view-chat { flex: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
-.view-profiles, .view-tools, .view-history, .view-settings {
+
+.pulse-card {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r);
+  padding: 14px; display: flex; flex-direction: column; gap: 10px;
+}
+.pulse-card-title {
+  margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--red);
+}
+.pulse-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+.pulse-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.pulse-input, .pulse-select {
+  background: var(--bg); color: var(--text); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 7px 10px; font-size: 12px; flex: 1; min-width: 110px;
+}
+.pulse-btn {
+  background: var(--bg); color: var(--text); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 7px 12px; font-size: 12px; font-weight: 700;
+  cursor: pointer; text-transform: uppercase;
+}
+.pulse-btn:hover { border-color: var(--text); }
+.pulse-btn-danger { border-color: var(--red); color: var(--red); }
+.pulse-btn-danger:hover { background: var(--red); color: #fff; }
+.pulse-badge {
+  display: inline-block; padding: 4px 10px; font-size: 11px; font-weight: 700;
+  border: 1px solid var(--border); border-radius: var(--r); text-transform: uppercase;
+}
+.pulse-badge.halt { border-color: var(--red); color: var(--red); background: var(--red-dim); }
+.pulse-badge.pause { color: var(--muted, #a1a1aa); }
+.pulse-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.pulse-table th, .pulse-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+.pulse-table th { font-size: 11px; text-transform: uppercase; opacity: .7; }
+
+
+/* ── Web Preview Canvas Tab (BECSS Tri-Color) ─────────────────────────────── */
+.view-canvas {
+  flex: 1; display: none; flex-direction: column; min-height: 0; background: var(--bg);
+}
+.canvas-toolbar {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: 8px; padding: 8px 14px; border-bottom: 1px solid var(--border); background: var(--bg2);
+}
+.canvas-status {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-family: var(--mono); font-size: .74rem;
+}
+.canvas-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--text-dim); display: inline-block;
+}
+.canvas-dot.live { background: var(--red); }
+.canvas-mode-badge {
+  font-family: var(--mono); font-size: .68rem; padding: 2px 7px; border: 1px solid var(--border);
+  border-radius: var(--r); background: var(--bg); color: var(--text-mid);
+}
+.canvas-actions {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+}
+.canvas-btn {
+  padding: 5px 10px; border: 1px solid var(--border); border-radius: var(--r);
+  background: var(--bg); color: var(--text); font-family: var(--mono); font-size: .7rem;
+  cursor: pointer; transition: border-color .15s, background .15s;
+}
+.canvas-btn:hover { border-color: var(--red); background: var(--red-dim); }
+.canvas-btn-primary {
+  background: var(--red); border-color: var(--red); color: #ffffff;
+}
+.canvas-btn-primary:hover { background: #b81e1e; border-color: #b81e1e; color: #ffffff; }
+.canvas-surface-wrap {
+  flex: 1; display: flex; min-height: 260px; background: #ffffff; position: relative;
+}
+.canvas-iframe {
+  width: 100%; height: 100%; border: none; background: #ffffff; flex: 1;
+}
+.canvas-source-drawer {
+  display: none; flex-direction: column; border-top: 2px solid var(--border);
+  background: var(--bg2); height: 220px; min-height: 140px;
+}
+.canvas-source-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 12px; border-bottom: 1px solid var(--border); font-family: var(--mono); font-size: .72rem;
+}
+.canvas-source-text {
+  flex: 1; width: 100%; resize: none; border: none; outline: none; padding: 10px 12px;
+  font-family: var(--mono); font-size: .75rem; background: var(--bg); color: var(--text);
+}
+.canvas-tab-badge {
+  color: var(--red); font-size: .65rem; margin-left: 3px; vertical-align: middle;
+}
+.canvas-inline-card {
+  margin-top: 10px; padding: 10px 12px; border: 1px solid var(--border);
+  border-left: 3px solid var(--red); border-radius: var(--r); background: var(--bg2);
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  font-family: var(--mono); font-size: .72rem;
+}
+
+.view-profiles, .view-tools, .view-history, .view-jobs, .view-pulse, .view-settings {
   flex: 1; display: none; flex-direction: column; min-height: 0; overflow-y: auto;
   padding: 16px 20px 24px; gap: 14px; background: var(--bg); max-width: 100%;
   overflow-wrap: break-word; word-break: break-word;
@@ -609,6 +717,18 @@ html, body {
   .profile-editor-modal, .attach-modal { max-width: 100%; height: 100%; max-height: 100vh; border-radius: 0; border: none; }
 }
 </style>
+<link id="themeStylesheet" rel="stylesheet" href="/static/themes/default.css">
+<script>
+(function() {
+  try {
+    var savedTheme = localStorage.getItem('chat105_client_theme') || 'default';
+    var allowedThemes = { 'default': true, 'high-contrast-black': true, 'high-contrast-noir': true, 'tricolor-dark-hc': true, 'dark': true };
+    if (!allowedThemes[savedTheme]) savedTheme = 'default';
+    var linkEl = document.getElementById('themeStylesheet');
+    if (linkEl) linkEl.href = '/static/themes/' + savedTheme + '.css';
+  } catch (_) {}
+})();
+</script>
 </head>
 <body>
 <div class="app">
@@ -692,9 +812,12 @@ html, body {
 
     <nav class="view-tabs" id="viewTabs" aria-label="Views">
       <button class="view-tab active" data-view="chat" onclick="showView('chat')">Chat</button>
+      <button class="view-tab" data-view="canvas" id="tabBtnCanvas" onclick="showView('canvas')">Canvas<span id="canvasTabBadge" class="canvas-tab-badge" style="display:none;">●</span></button>
       <button class="view-tab" data-view="profiles" onclick="showView('profiles')">Profiles</button>
       <button class="view-tab" data-view="tools" onclick="showView('tools')">Tools</button>
       <button class="view-tab" data-view="history" onclick="showView('history')">History</button>
+      <button class="view-tab" data-view="jobs" onclick="showView('jobs')">Jobs</button>
+      <button class="view-tab" data-view="pulse" onclick="showView('pulse')">Pulse</button>
       <button class="view-tab" data-view="settings" onclick="showView('settings')">Settings</button>
     </nav>
 
@@ -738,13 +861,17 @@ html, body {
     <div class="view-profiles" id="viewProfiles">
       <!-- Profile Selection Catalog -->
       <div class="profile-selection-card">
-        <div class="profile-selection-header">
+        <div class="profile-selection-header" style="flex-wrap:wrap;gap:8px;">
           <div class="profile-selection-title">
             <span>Available Profiles</span>
             <span class="profiles-count" id="profilesCount">0</span>
           </div>
-          <button class="btn-new-profile" onclick="openProfileEditorModal(null)">+ New Profile</button>
+          <div class="profile-card-actions" style="flex-wrap:wrap;">
+            <button class="btn-secondary" onclick="openGlobalSystemInstructionsSettings()" title="Edit Global Prefixed System Instructions">Global Prefix</button>
+            <button class="btn-new-profile" onclick="openProfileEditorModal(null)">+ New Profile</button>
+          </div>
         </div>
+        <div class="settings-message" id="profilesListStatus" style="padding:0 16px 6px;"></div>
         <div class="profiles-grid" id="profileList"></div>
       </div>
     </div>
@@ -779,6 +906,10 @@ html, body {
           <div class="form-group">
             <label class="form-label">Temperature (0.0 - 2.0)</label>
             <input type="number" class="form-input" id="profTemperature" step="0.1" min="0" max="2" value="0.7" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Max Response Tokens (Default: 48000)</label>
+            <input type="number" class="form-input" id="profMaxResponseTokens" step="1024" min="1" value="48000" />
           </div>
           <div class="form-group">
             <label class="form-label">Contextual Knowledge (Internalized)</label>
@@ -820,7 +951,8 @@ html, body {
         </div>
         <div class="profile-editor-modal-footer">
           <div class="settings-message" id="profileEditorStatus"></div>
-          <div class="settings-toolbar end">
+          <div class="settings-toolbar end" style="flex-wrap:wrap;min-width:0;max-width:100%;">
+            <button class="btn-danger" id="btnDeleteProfile" onclick="deleteEditingProfile()" style="display:none;margin-right:auto;">Delete Profile</button>
             <button class="btn-secondary" onclick="closeProfileEditorModal()">Cancel</button>
             <button class="btn-primary" onclick="saveProfileData()">Save 105 Profile</button>
           </div>
@@ -965,6 +1097,61 @@ html, body {
 
     <!-- Tools View (Available Tools in Tools/ folder — collapsed by default) -->
     <div class="view-tools" id="viewTools">
+      <details class="settings-card" id="toolingConfigCard">
+        <summary>
+          <span>Tooling System &amp; Library Gates</span>
+          <span class="status-badge ok" id="toolingMasterBadge">Active</span>
+        </summary>
+        <div class="settings-card-body" style="display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; min-width:0; max-width:100%;">
+            <label class="file-check-label" style="font-family:var(--mono); font-size:.74rem;">
+              <input type="checkbox" class="file-check-input" id="gateToolingEnabled" onchange="updateToolingConfig({tooling_enabled: this.checked})" />
+              <span>Master Tooling</span>
+            </label>
+            <select class="form-select" id="toolingSystemSelect" onchange="updateToolingConfig({active_tooling_system: this.value})" style="flex:1 1 180px; min-width:0; max-width:100%;" aria-label="Active Tooling System"></select>
+            <label style="display:flex; align-items:center; gap:6px; font-family:var(--mono); font-size:.72rem;">
+              <span>Max Turns</span>
+              <input type="number" min="1" max="10" value="5" id="toolingMaxTurnsInput" onchange="updateToolingConfig({max_tool_roundtrips: Number(this.value)})" style="width:58px; padding:4px 6px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-family:var(--mono);" />
+            </label>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:10px; min-width:0; max-width:100%;">
+            <label class="file-check-label" style="font-family:var(--mono); font-size:.7rem;">
+              <input type="checkbox" class="file-check-input" id="gateToolLoopAuto" onchange="updateToolingConfig({tool_loop_auto_enabled: this.checked})" />
+              <span>Auto Multi-Turn Loop</span>
+            </label>
+            <label class="file-check-label" style="font-family:var(--mono); font-size:.7rem;">
+              <input type="checkbox" class="file-check-input" id="gateToolTrace" onchange="updateToolingConfig({tool_trace_enabled: this.checked})" />
+              <span>Tool Trace</span>
+            </label>
+            <label class="file-check-label" style="font-family:var(--mono); font-size:.7rem;">
+              <input type="checkbox" class="file-check-input" id="gateToolSessionLog" onchange="updateToolingConfig({tool_session_logging_enabled: this.checked})" />
+              <span>Per-Session Tool Log</span>
+            </label>
+            <label class="file-check-label" style="font-family:var(--mono); font-size:.7rem;">
+              <input type="checkbox" class="file-check-input" id="gateSandboxTooling" onchange="updateToolingConfig({sandbox_tooling_enabled: this.checked})" />
+              <span>Sandbox Tools</span>
+            </label>
+            <label class="file-check-label" style="font-family:var(--mono); font-size:.7rem;">
+              <input type="checkbox" class="file-check-input" id="gateSandboxExec" onchange="updateToolingConfig({sandbox_exec_enabled: this.checked})" />
+              <span>Sandbox Python Exec</span>
+            </label>
+            <label class="file-check-label" style="font-family:var(--mono); font-size:.7rem;">
+              <input type="checkbox" class="file-check-input" id="gateContextMeta" onchange="updateToolingConfig({context_meta_tooling_enabled: this.checked})" />
+              <span>Context &amp; Meta Tools</span>
+            </label>
+            <label class="file-check-label" style="font-family:var(--mono); font-size:.7rem;">
+              <input type="checkbox" class="file-check-input" id="gateToolManifest" onchange="updateToolingConfig({tool_manifest_injection_enabled: this.checked})" />
+              <span>Tool Manifest Injection</span>
+            </label>
+            <label class="file-check-label" style="font-family:var(--mono); font-size:.7rem;">
+              <input type="checkbox" class="file-check-input" id="gateCanvasPreviewEnabled" onchange="updateCanvasPreviewConfig(this.checked)" />
+              <span>Web Preview Canvas (AI Context)</span>
+            </label>
+          </div>
+          <div class="settings-note" id="toolingStatusNote" style="font-family:var(--mono); font-size:.68rem;">Loading tooling status...</div>
+        </div>
+      </details>
+
       <details class="settings-card" id="toolsCard">
         <summary>
           <span>Available Tools</span>
@@ -996,6 +1183,26 @@ html, body {
 
     <!-- Settings View (Secure Environment & Model) -->
     <div class="view-settings" id="viewSettings">
+      <details class="settings-card" id="globalSystemInstructionCard">
+        <summary><span>Global System Instructions</span><span class="status-badge warn" id="globalSysInstrBadge">Empty</span></summary>
+        <div class="settings-card-body">
+          <label class="file-check-label" style="font-family:var(--mono);font-size:.74rem;">
+            <input type="checkbox" class="file-check-input" id="globalSysInstrEnabled" checked onchange="saveGlobalSystemInstruction()" />
+            <span>Prefix global system instructions before every profile</span>
+          </label>
+          <div class="form-group">
+            <label class="form-label" for="globalSysInstrTextarea">Global Prefixed Instructions</label>
+            <textarea class="form-textarea" id="globalSysInstrTextarea" rows="6" style="white-space:pre-wrap;overflow-wrap:break-word;" placeholder="Enter standing system instructions prefixed before every profile on all chat turns..."></textarea>
+          </div>
+          <div class="settings-toolbar" style="flex-wrap:wrap;min-width:0;max-width:100%;">
+            <button class="btn-primary" onclick="saveGlobalSystemInstruction()">Save Instructions</button>
+            <button class="btn-secondary" onclick="clearGlobalSystemInstruction()">Clear</button>
+          </div>
+          <div class="settings-message" id="globalSysInstrMessage"></div>
+          <div class="settings-note" id="globalSysInstrMeta">Stored in config/global_system_instruction.105a.bejson independent of profiles.</div>
+        </div>
+      </details>
+
       <details class="settings-card" id="secureEnvCard">
         <summary><span>Secure Environment</span><span class="status-badge warn" id="secureEnvBadge">Checking</span></summary>
         <div class="settings-card-body">
@@ -1017,14 +1224,35 @@ html, body {
         </div>
       </details>
 
+      <details class="settings-card" id="themeConfigCard">
+        <summary><span>Interface Theme</span><span class="status-badge ok" id="themeStatusBadge">Default</span></summary>
+        <div class="settings-card-body">
+          <div class="form-group">
+            <label class="form-label" for="themeSelect">Select Theme</label>
+            <select class="form-select" id="themeSelect" onchange="onThemeSelectChange(this.value)">
+              <option value="default">Default (Standard Light)</option>
+              <option value="high-contrast-black">High Contrast Black</option>
+              <option value="high-contrast-noir">High Contrast Noir (Dark)</option>
+              <option value="tricolor-dark-hc">Tri-Color Dark High Contrast (#000 / #FFF / #DE2626)</option>
+              <option value="dark">Dark Theme</option>
+            </select>
+          </div>
+          <div class="settings-note">Switches external CSS theme stylesheets while preserving interface layout.</div>
+        </div>
+      </details>
+
       <details class="settings-card" id="modelConfigCard">
         <summary><span>Active Model</span><span class="status-badge ok">Configured</span></summary>
         <div class="settings-card-body">
           <div class="form-group">
             <label class="form-label" for="modelSelect">Select Model</label>
-            <select class="form-select" id="modelSelect" onchange="persistCurrentClientScope()"></select>
+            <select class="form-select" id="modelSelect" onchange="handleModelSelectionChange()"></select>
           </div>
-          <div class="settings-note">Active AI model dispatched for chat turns.</div>
+          <div class="form-group" id="thinkingLevelGroup" style="display:none;">
+            <label class="form-label" for="thinkingLevelSelect">Thinking Level</label>
+            <select class="form-select" id="thinkingLevelSelect" onchange="persistCurrentClientScope()"></select>
+          </div>
+          <div class="settings-note" id="modelConfigNote">Active AI model dispatched for chat turns.</div>
         </div>
       </details>
 
@@ -1049,6 +1277,192 @@ html, body {
           <div class="settings-note" id="perProfileSessionsNote">Enabled by default: logs to history/&lt;profile&gt;/&lt;session&gt;/&lt;yy-mm-dd&gt;_.bejson. Disable for global sessions under history/&lt;session&gt;/&lt;yy-mm-dd&gt;_.bejson.</div>
         </div>
       </details>
+    </div>
+
+    <div class="view-jobs" id="viewJobs">
+      <div class="pulse-card">
+        <div class="pulse-row" style="justify-content:space-between;">
+          <div>
+            <h3 class="pulse-card-title">Job Manager &amp; Profile Ledger Coordinator</h3>
+            <div class="settings-note" id="jobsMetaLine">Loading Lib_PY/Job + Profile Ledger…</div>
+          </div>
+          <div class="pulse-row">
+            <span class="pulse-badge" id="jobsAutoBadge">AUTO-PULSE: IDLE</span>
+            <button class="pulse-btn" onclick="loadJobsView()">Refresh</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pulse-grid">
+        <div class="pulse-card">
+          <h3 class="pulse-card-title">Create Multi-Step Job</h3>
+          <div class="pulse-row" style="margin-bottom:8px;">
+            <input class="pulse-input" id="jobNewTitle" placeholder="Job title (e.g. Audit Flask Endpoints)" />
+          </div>
+          <textarea class="pulse-input" id="jobNewTasks" rows="4" style="width:100%;min-height:84px;resize:vertical;font-family:monospace;" placeholder="One task per line: Task Name | Description | optional_profile_key&#10;Design Schema | Define 105a fields for inventory&#10;Security Audit | Review Flask routes for injection | code_sentinel"></textarea>
+          <div class="pulse-row" style="margin-top:8px;">
+            <button class="pulse-btn primary" onclick="createNewJob()">Create Job</button>
+            <span class="settings-note" id="jobCreateFeedback"></span>
+          </div>
+        </div>
+
+        <div class="pulse-card">
+          <h3 class="pulse-card-title">Coordinator Auto-Pulse Runner</h3>
+          <div class="pulse-row" style="margin-bottom:8px;">
+            <select class="pulse-select" id="jobActiveSelect" onchange="loadSelectedJob()" style="flex:1;"></select>
+            <select class="pulse-select" id="jobRoutingMode">
+              <option value="auto-ledger">Auto (Profile Ledger)</option>
+              <option value="pinned">Pinned Profile</option>
+            </select>
+            <select class="pulse-select" id="jobPinnedProfile"></select>
+          </div>
+          <div class="pulse-row" style="margin-bottom:8px;">
+            <select class="pulse-select" id="jobGateProfile">
+              <option value="standard">Gate: standard</option>
+              <option value="nonempty">Gate: nonempty</option>
+              <option value="strict">Gate: strict</option>
+              <option value="none">Gate: none</option>
+            </select>
+            <input class="pulse-input" id="jobIntervalSec" type="number" min="1" max="3600" value="10" style="max-width:95px;" title="Interval (sec)" placeholder="Sec" />
+            <input class="pulse-input" id="jobMaxTicks" type="number" min="1" max="100" value="10" style="max-width:95px;" title="Max ticks" placeholder="Max" />
+          </div>
+          <div class="pulse-row">
+            <button class="pulse-btn" onclick="stepSelectedJob()">Step Once</button>
+            <button class="pulse-btn primary" onclick="startJobAutoPulse()">Start Auto-Pulse</button>
+            <button class="pulse-btn" onclick="stopJobAutoPulse()">Stop</button>
+          </div>
+          <div class="settings-note" id="jobRunFeedback" style="margin-top:6px;"></div>
+        </div>
+      </div>
+
+      <div class="pulse-card">
+        <h3 class="pulse-card-title">Active Job Tasks &amp; Specialist Routing</h3>
+        <div class="pulse-list" id="jobTaskRoster">Select or create a job to inspect tasks.</div>
+      </div>
+
+      <div class="pulse-card">
+        <div class="pulse-row" style="justify-content:space-between;margin-bottom:8px;">
+          <h3 class="pulse-card-title" style="margin:0;">Profile Ledger (profile_ledger.105a.bejson)</h3>
+          <button class="pulse-btn" onclick="syncProfileLedger()">Sync from profiles/</button>
+        </div>
+        <div class="pulse-list" id="jobLedgerList">Loading Profile Ledger…</div>
+      </div>
+    </div>
+
+    <div class="view-pulse" id="viewPulse">
+      <div class="pulse-card">
+        <div class="pulse-row" style="justify-content:space-between;">
+          <div>
+            <h3 class="pulse-card-title">Pulsator 105SF · Control Plane</h3>
+            <div class="settings-note" id="pulseMetaLine">Loading 105SF bus…</div>
+          </div>
+          <div class="pulse-row">
+            <span class="pulse-badge" id="pulseKsBadge">KILLSWITCH: UNKNOWN</span>
+            <button class="pulse-btn" onclick="loadPulsatorStatus()">Refresh</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pulse-grid">
+        <div class="pulse-card">
+          <h3 class="pulse-card-title">Killswitch (105a · Fail-Closed)</h3>
+          <div class="pulse-row">
+            <select class="pulse-select" id="pulseKsScope">
+              <option value="GLOBAL">GLOBAL</option>
+              <option value="ai_core">ai_core</option>
+              <option value="automation">automation</option>
+              <option value="chat105">chat105</option>
+            </select>
+            <input class="pulse-input" id="pulseKsReason" placeholder="Reason (optional)" />
+          </div>
+          <div class="pulse-row">
+            <button class="pulse-btn" onclick="setPulsatorKillswitch('RUN')">RUN</button>
+            <button class="pulse-btn" onclick="setPulsatorKillswitch('PAUSE')">PAUSE</button>
+            <button class="pulse-btn pulse-btn-danger" onclick="setPulsatorKillswitch('HALT')">EMERGENCY HALT</button>
+          </div>
+          <div class="settings-note" id="pulseKsFeedback"></div>
+        </div>
+
+        <div class="pulse-card">
+          <h3 class="pulse-card-title">Signal &amp; Task Dispatcher</h3>
+          <div class="pulse-row">
+            <select class="pulse-select" id="pulseTargetChannel">
+              <option value="ai_core">ai_core</option>
+              <option value="automation">automation</option>
+              <option value="chat105">chat105</option>
+            </select>
+            <input class="pulse-input" id="pulseSignalType" value="CHAT_SIGNAL" placeholder="Signal / Action" />
+          </div>
+          <div class="pulse-row">
+            <input class="pulse-input" id="pulseMessage" placeholder="Message or task summary" />
+          </div>
+          <div class="pulse-row">
+            <button class="pulse-btn" onclick="dispatchPulsatorSignal()">Send Signal</button>
+            <button class="pulse-btn" onclick="enqueuePulsatorTask()">Enqueue Task</button>
+            <button class="pulse-btn" onclick="triggerPulsatorTick()">Run 1 Tick</button>
+          </div>
+          <div class="settings-note" id="pulseDispatchFeedback"></div>
+        </div>
+      </div>
+
+      <div class="pulse-card">
+        <h3 class="pulse-card-title">Registered Channels</h3>
+        <table class="pulse-table">
+          <thead><tr><th>Channel</th><th>Domain</th><th>Interval</th><th>Status</th><th>Last Tick</th></tr></thead>
+          <tbody id="pulseChannelsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="pulse-grid">
+        <div class="pulse-card">
+          <h3 class="pulse-card-title">Task Queue &amp; Paused Tasks</h3>
+          <table class="pulse-table">
+            <thead><tr><th>Key</th><th>Channel</th><th>Prio</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="pulseTasksBody"></tbody>
+          </table>
+        </div>
+        <div class="pulse-card">
+          <h3 class="pulse-card-title">Recent Heartbeats</h3>
+          <table class="pulse-table">
+            <thead><tr><th>Channel</th><th>Outcome</th><th>ms</th><th>Summary</th></tr></thead>
+            <tbody id="pulseHeartbeatsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Web Preview Canvas View -->
+    <div class="view-canvas" id="viewCanvas">
+      <div class="canvas-toolbar">
+        <div class="canvas-status">
+          <span class="canvas-dot" id="canvasLiveDot"></span>
+          <strong>Web Preview Canvas</strong>
+          <span class="canvas-mode-badge" id="canvasModeBadge">Empty Canvas</span>
+          <label class="file-check-label" style="font-family:var(--mono); font-size:.7rem; margin-left:6px;">
+            <input type="checkbox" class="file-check-input" id="canvasEnableToggle" onchange="updateCanvasPreviewConfig(this.checked)" />
+            <span>Enable AI Canvas Context</span>
+          </label>
+        </div>
+        <div class="canvas-actions">
+          <button class="canvas-btn" onclick="refreshCanvas()" title="Reload canvas iframe">Reload</button>
+          <button class="canvas-btn" onclick="clearCanvas()" title="Clear canvas">Clear</button>
+          <button class="canvas-btn" onclick="popoutCanvas()" title="Open in new tab">Popout</button>
+          <button class="canvas-btn" onclick="toggleCanvasSource()" title="Toggle HTML source drawer">Source</button>
+        </div>
+      </div>
+      <div class="canvas-surface-wrap">
+        <iframe class="canvas-iframe" id="canvasPreviewFrame" sandbox="allow-scripts" src="about:blank"></iframe>
+      </div>
+      <div class="canvas-source-drawer" id="canvasSourceDrawer">
+        <div class="canvas-source-header">
+          <span>HTML / SVG Source</span>
+          <div style="display:flex; gap:6px;">
+            <button class="canvas-btn" onclick="copyCanvasSource()">Copy</button>
+            <button class="canvas-btn canvas-btn-primary" onclick="applyCanvasSource()">Apply to Canvas</button>
+          </div>
+        </div>
+        <textarea class="canvas-source-text" id="canvasSourceText" placeholder="Paste or edit self-contained HTML / CSS / JS / SVG to preview live..."></textarea>
+      </div>
     </div>
   </main>
 </div>
@@ -1108,6 +1522,10 @@ function persistCurrentClientScope(overrideScopeKey) {
   const modelEl = document.getElementById('modelSelect');
   if (modelEl && modelEl.value) {
     storeObj.active_model = modelEl.value;
+  }
+  const thinkingEl = document.getElementById('thinkingLevelSelect');
+  if (thinkingEl) {
+    storeObj.active_thinking_level = thinkingEl.value || '';
   }
   const scopeKey = overrideScopeKey || getClientStateScopeKey();
   storeObj.scopes[scopeKey] = {
@@ -1226,13 +1644,56 @@ async function togglePerProfileSessions(enabled) {
   }
 }
 
+const THEME_STORAGE_KEY = 'chat105_client_theme';
+const THEME_LABELS = {
+  'default': 'Default',
+  'high-contrast-black': 'High Contrast Black',
+  'high-contrast-noir': 'High Contrast Noir',
+  'tricolor-dark-hc': 'Tri-Color Dark HC',
+  'dark': 'Dark Theme',
+};
+
+function applyClientTheme(themeKey) {
+  const normalizedKey = Object.prototype.hasOwnProperty.call(THEME_LABELS, themeKey) ? themeKey : 'default';
+  const linkEl = document.getElementById('themeStylesheet');
+  if (linkEl) {
+    linkEl.href = '/static/themes/' + normalizedKey + '.css';
+  }
+  const selectEl = document.getElementById('themeSelect');
+  if (selectEl && selectEl.value !== normalizedKey) {
+    selectEl.value = normalizedKey;
+  }
+  const badgeEl = document.getElementById('themeStatusBadge');
+  if (badgeEl) {
+    badgeEl.textContent = THEME_LABELS[normalizedKey];
+  }
+  return normalizedKey;
+}
+
+function onThemeSelectChange(themeKey) {
+  const appliedKey = applyClientTheme(themeKey);
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, appliedKey);
+  } catch (_) {}
+}
+
+function loadClientTheme() {
+  let savedTheme = 'default';
+  try {
+    savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'default';
+  } catch (_) {}
+  applyClientTheme(savedTheme);
+}
+
 async function init() {
+  loadClientTheme();
   await loadSessionConfig();
   await loadModels();
   await loadProfiles();
   await loadTools();
   await loadContextBubbleStatus();
   await loadDebugConfig();
+  await loadGlobalSystemInstruction();
 }
 
 async function loadTools() {
@@ -1311,9 +1772,70 @@ async function toggleToolEnabled(toolName, enabled) {
     if (res.ok && data.tools) {
       toolsCatalog = data.tools;
       renderToolsList();
+      loadToolingStatus();
     }
   } catch(e) {
     console.error('Failed to toggle tool:', e);
+  }
+}
+
+function applyToolingStatusToUI(data) {
+  if (!data) return;
+  const badge = document.getElementById('toolingMasterBadge');
+  if (badge) {
+    badge.textContent = data.tooling_enabled ? (data.active_tooling_system || 'Active') : 'Disabled';
+    badge.className = 'status-badge ' + (data.tooling_enabled ? 'ok' : 'warn');
+  }
+  const setChk = (id, val) => { const el = document.getElementById(id); if (el) el.checked = Boolean(val); };
+  setChk('gateToolingEnabled', data.tooling_enabled);
+  setChk('gateToolLoopAuto', data.tool_loop_auto_enabled);
+  setChk('gateToolTrace', data.tool_trace_enabled);
+  setChk('gateToolSessionLog', data.tool_session_logging_enabled);
+  setChk('gateSandboxTooling', data.sandbox_tooling_enabled);
+  setChk('gateSandboxExec', data.sandbox_exec_enabled);
+  setChk('gateContextMeta', data.context_meta_tooling_enabled);
+  setChk('gateToolManifest', data.tool_manifest_injection_enabled);
+  setChk('gateCanvasPreviewEnabled', data.canvas_preview_enabled);
+  setChk('canvasEnableToggle', data.canvas_preview_enabled);
+  updateCanvasDotUI(Boolean(data.canvas_preview_enabled));
+  const turnsEl = document.getElementById('toolingMaxTurnsInput');
+  if (turnsEl && data.max_tool_roundtrips) turnsEl.value = data.max_tool_roundtrips;
+  const sel = document.getElementById('toolingSystemSelect');
+  if (sel && Array.isArray(data.available_systems)) {
+    sel.innerHTML = data.available_systems.map(s =>
+      `<option value="${escapeHtml(s.name)}" ${s.name === data.active_tooling_system ? 'selected' : ''}>${escapeHtml(s.name)} (${(s.tools || []).length})</option>`
+    ).join('');
+  }
+  const note = document.getElementById('toolingStatusNote');
+  if (note) {
+    const activeTools = Array.isArray(data.active_tools) ? data.active_tools : [];
+    note.textContent = data.tooling_enabled
+      ? `Active tools (${activeTools.length}): ${activeTools.join(', ') || 'none'} · Sandbox: ${data.sandbox_root || ''}`
+      : 'Master tooling is disabled at library config level (ai_global_config.105a.bejson).';
+  }
+}
+
+async function loadToolingStatus() {
+  try {
+    const res = await fetch('/api/tooling/status');
+    const data = await res.json();
+    if (res.ok) applyToolingStatusToUI(data);
+  } catch(e) {
+    console.error('Failed to load tooling status:', e);
+  }
+}
+
+async function updateToolingConfig(patchObj) {
+  try {
+    const res = await fetch('/api/tooling/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(patchObj || {})
+    });
+    const data = await res.json();
+    if (res.ok) applyToolingStatusToUI(data);
+  } catch(e) {
+    console.error('Failed to update tooling config:', e);
   }
 }
 
@@ -1356,10 +1878,68 @@ async function toggleDebugLogging(enabled) {
   }
 }
 
+let modelThinkingLevels = {};
+
+function syncThinkingLevelSelector(preferredLevel) {
+  const modelEl = document.getElementById('modelSelect');
+  const groupEl = document.getElementById('thinkingLevelGroup');
+  const levelEl = document.getElementById('thinkingLevelSelect');
+  const noteEl = document.getElementById('modelConfigNote');
+  if (!modelEl || !groupEl || !levelEl) return;
+
+  const selectedModel = modelEl.value || '';
+  const availableLevels = Array.isArray(modelThinkingLevels[selectedModel])
+    ? modelThinkingLevels[selectedModel]
+    : [];
+
+  if (!availableLevels.length) {
+    levelEl.innerHTML = '';
+    levelEl.value = '';
+    groupEl.style.display = 'none';
+    if (noteEl) {
+      noteEl.textContent = 'Active AI model dispatched for chat turns.';
+    }
+    return;
+  }
+
+  const savedLevel = typeof preferredLevel === 'string'
+    ? preferredLevel
+    : (loadClientStateStore().active_thinking_level || '');
+  levelEl.innerHTML = '';
+
+  const defaultOpt = document.createElement('option');
+  defaultOpt.value = '';
+  defaultOpt.textContent = 'Model Default';
+  levelEl.appendChild(defaultOpt);
+
+  availableLevels.forEach(levelName => {
+    const opt = document.createElement('option');
+    opt.value = levelName;
+    opt.textContent = levelName;
+    if (levelName === savedLevel) opt.selected = true;
+    levelEl.appendChild(opt);
+  });
+  if (!availableLevels.includes(savedLevel)) {
+    levelEl.value = '';
+  }
+  groupEl.style.display = '';
+  if (noteEl) {
+    noteEl.textContent = `Active AI model dispatched for chat turns (thinking levels: ${availableLevels.join(', ')}).`;
+  }
+}
+
+function handleModelSelectionChange() {
+  syncThinkingLevelSelector();
+  persistCurrentClientScope();
+}
+
 async function loadModels() {
   try {
     const res = await fetch('/api/models');
     const data = await res.json();
+    modelThinkingLevels = (data.thinking_levels && typeof data.thinking_levels === 'object')
+      ? data.thinking_levels
+      : {};
     const sel = document.getElementById('modelSelect');
     sel.innerHTML = '';
     const storeObj = loadClientStateStore();
@@ -1374,6 +1954,7 @@ async function loadModels() {
     if (!sel.value && sel.options.length > 0) {
       sel.selectedIndex = 0;
     }
+    syncThinkingLevelSelector(storeObj.active_thinking_level || '');
   } catch(e) {
     console.error('Failed to load models:', e);
   }
@@ -1415,7 +1996,10 @@ function renderProfileCards() {
         </div>
         <div class="p-arch">${escapeHtml(p.archetype || '')}</div>
       </div>
-      <button class="btn-card-edit" onclick="event.stopPropagation(); openProfileEditorModal(${jsArg(p.filename)})" title="Edit Profile Details">Edit</button>
+      <div class="profile-card-actions">
+        <button class="btn-card-edit" onclick="event.stopPropagation(); openProfileEditorModal(${jsArg(p.filename)})" title="Edit Profile Details">Edit</button>
+        <button class="btn-card-delete" onclick="event.stopPropagation(); deleteProfile(${jsArg(p.filename)}, ${jsArg(p.name)})" title="Delete Profile">Delete</button>
+      </div>
     `;
     container.appendChild(card);
   });
@@ -2009,6 +2593,10 @@ async function sendMessage() {
   document.getElementById('sendBtn').disabled = true;
 
   const model = document.getElementById('modelSelect').value;
+  const thinkingEl = document.getElementById('thinkingLevelSelect');
+  const thinkingLevel = (thinkingEl && document.getElementById('thinkingLevelGroup')?.style.display !== 'none')
+    ? (thinkingEl.value || '')
+    : '';
   const assistantMsgId = appendAssistantSkeleton();
   const priorHistory = chatHistory.slice(-40);
 
@@ -2018,20 +2606,24 @@ async function sendMessage() {
   }, 120000);
 
   try {
+    const chatPayload = {
+      prompt: prompt,
+      model: model,
+      session_id: activeSessionId,
+      active_tool: activeToolName || null,
+      profile_filename: activeProfileData ? activeProfileData._filename : null,
+      current_temper: activeTemper,
+      url_context: attachedUrlContext,
+      history: priorHistory
+    };
+    if (thinkingLevel) {
+      chatPayload.thinking_level = thinkingLevel;
+    }
     const res = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       signal: abortController.signal,
-      body: JSON.stringify({
-        prompt: prompt,
-        model: model,
-        session_id: activeSessionId,
-        active_tool: activeToolName || null,
-        profile_filename: activeProfileData ? activeProfileData._filename : null,
-        current_temper: activeTemper,
-        url_context: attachedUrlContext,
-        history: priorHistory
-      })
+      body: JSON.stringify(chatPayload)
     });
     clearTimeout(timeoutId);
 
@@ -2091,6 +2683,7 @@ function appendUserMessage(text) {
   const row = document.createElement('div');
   row.className = 'msg-row user';
   const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
   row.innerHTML = `
     <div class="msg-header-bar">
       <span>You</span> · <span>${now}</span>
@@ -2129,6 +2722,41 @@ function replaceAssistantMessage(msgId, data) {
   const bubbleInfo = data.context_bubble || {};
   const bubbleBadge = bubbleInfo.turn ? ` · <span>[Turn ${bubbleInfo.turn}${bubbleInfo.rebuilt ? ' · Bubble Rebuilt' : ''}]</span>` : '';
   const renderedHtml = data.rendered_output || `<p class="chat-p">${escapeHtml(data.text || '')}</p>`;
+  const toolCalls = Array.isArray(data.tool_calls) ? data.tool_calls : [];
+  let toolTraceHtml = '';
+  if (toolCalls.length) {
+    const itemsHtml = toolCalls.map(tc => {
+      const tName = escapeHtml(tc.name || 'tool');
+      const tTurn = tc.turn ? `T${tc.turn} · ` : '';
+      const tStatus = tc.is_error ? 'ERR' : 'OK';
+      const tArgs = escapeHtml(JSON.stringify(tc.arguments || {}));
+      const tPrev = escapeHtml(tc.result_preview || '');
+      return `<div style="border-top:1px solid var(--border); padding-top:6px; margin-top:6px; font-family:var(--mono); font-size:.7rem;"><div><strong>${tTurn}${tName}</strong> [${tStatus}]</div><div style="color:var(--text-dim); overflow-wrap:anywhere;">args: ${tArgs}</div>${tPrev ? `<pre style="margin:4px 0 0; white-space:pre-wrap; overflow-wrap:anywhere; max-height:140px; overflow:auto;">${tPrev}</pre>` : ''}</div>`;
+    }).join('');
+    toolTraceHtml = `<details class="thought-card" style="margin-bottom:8px;"><summary class="thought-header"><span class="thought-title">Tools Executed (${toolCalls.length})</span><span class="thought-arrow">▾</span></summary><div class="thought-body">${itemsHtml}</div></details>`;
+  }
+
+  let canvasCardHtml = '';
+  const cp = data.canvas_preview;
+  if (cp && cp.enabled) {
+    if (cp.action === 'render' && cp.html) {
+      renderToCanvas(cp.html, cp.title || '', false);
+      const cpTitle = escapeHtml(cp.title || 'Web Preview Canvas');
+      const cpBytes = Number(cp.bytes || cp.html.length);
+      canvasCardHtml = `<div class="canvas-inline-card"><div><strong>Canvas Rendered:</strong> ${cpTitle} (${cpBytes} B)</div><button class="canvas-btn canvas-btn-primary" onclick="showView('canvas')">Open Canvas Tab</button></div>`;
+    } else if (cp.action === 'clear') {
+      clearCanvas();
+      canvasCardHtml = `<div class="canvas-inline-card"><div><strong>Canvas Cleared</strong> by AI command.</div><button class="canvas-btn" onclick="showView('canvas')">View Canvas</button></div>`;
+    } else if (Array.isArray(cp.code_blocks) && cp.code_blocks.length) {
+      const btns = cp.code_blocks.map((blk, idx) => {
+        const blkId = 'cb-' + Date.now() + '-' + idx + '-' + Math.random().toString(36).slice(2, 7);
+        canvasCodeBlockStore[blkId] = blk.html || '';
+        const lang = escapeHtml((blk.language || 'html').toUpperCase());
+        return `<button class="canvas-btn" onclick="sendStoredBlockToCanvas(${jsArg(blkId)})">Send ${lang} #${idx + 1} to Canvas</button>`;
+      }).join(' ');
+      canvasCardHtml = `<div class="canvas-inline-card"><div><strong>Web Markup Detected</strong> (${cp.code_blocks.length} block${cp.code_blocks.length > 1 ? 's' : ''})</div><div style="display:flex; gap:6px; flex-wrap:wrap;">${btns}</div></div>`;
+    }
+  }
 
   row.innerHTML = `
     <div class="msg-header-bar">
@@ -2138,7 +2766,9 @@ function replaceAssistantMessage(msgId, data) {
       ${bubbleBadge}
     </div>
     <div class="msg-bubble">
+      ${toolTraceHtml}
       <div class="rendered-content">${renderedHtml}</div>
+      ${canvasCardHtml}
     </div>
   `;
   const container = document.getElementById('messagesContainer');
@@ -2212,14 +2842,21 @@ async function applyModifiedAttachment(btn) {
 function showView(viewName) {
   currentView = viewName;
   document.getElementById('viewChat').style.display = viewName === 'chat' ? 'flex' : 'none';
+  const canvasEl = document.getElementById('viewCanvas');
+  if (canvasEl) canvasEl.style.display = viewName === 'canvas' ? 'flex' : 'none';
   document.getElementById('viewProfiles').style.display = viewName === 'profiles' ? 'flex' : 'none';
   const toolsEl = document.getElementById('viewTools');
   if (toolsEl) toolsEl.style.display = viewName === 'tools' ? 'flex' : 'none';
   const historyEl = document.getElementById('viewHistory');
   if (historyEl) historyEl.style.display = viewName === 'history' ? 'flex' : 'none';
   document.getElementById('viewSettings').style.display = viewName === 'settings' ? 'flex' : 'none';
+  const jobsEl = document.getElementById('viewJobs');
+  if (jobsEl) jobsEl.style.display = viewName === 'jobs' ? 'flex' : 'none';
+  const pulseEl = document.getElementById('viewPulse');
+  if (pulseEl) pulseEl.style.display = viewName === 'pulse' ? 'flex' : 'none';
   document.querySelectorAll('.view-tab').forEach(tab => tab.classList.toggle('active', tab.dataset.view === viewName));
   if (viewName === 'settings') {
+    loadGlobalSystemInstruction();
     loadSecureEnvStatus();
     loadDebugConfig();
   }
@@ -2227,10 +2864,23 @@ function showView(viewName) {
     if (!profileEditorFilled) fillProfileEditor(activeProfileData);
   }
   if (viewName === 'tools') {
+    loadToolingStatus();
     loadTools();
   }
   if (viewName === 'history') {
     loadHistoryLogs();
+  }
+  if (viewName === 'jobs') {
+    loadJobsView();
+  }
+  if (viewName === 'pulse') {
+    loadPulsatorStatus();
+  }
+  if (viewName === 'canvas') {
+    const badge = document.getElementById('canvasTabBadge');
+    if (badge) badge.style.display = 'none';
+    if (!currentCanvasHtml) clearCanvas();
+    loadCanvasStatus();
   }
 }
 
@@ -2429,6 +3079,8 @@ function fillProfileEditor(profile) {
   document.getElementById('profJobType').value = (profile && profile.Job_Type) ? profile.Job_Type : 'standard';
   document.getElementById('profJobInstructions').value = (profile && profile.Job_Instructions) ? profile.Job_Instructions : '';
   document.getElementById('profTemperature').value = (profile && profile.Temperature != null) ? profile.Temperature : 0.7;
+  const maxTokEl = document.getElementById('profMaxResponseTokens');
+  if (maxTokEl) maxTokEl.value = (profile && profile.Max_Response_Tokens != null) ? profile.Max_Response_Tokens : 48000;
   document.getElementById('profContextualKnowledge').value = (profile && profile.Contextual_Knowledge) ? profile.Contextual_Knowledge : '';
   document.getElementById('profAvatar').value = profile ? (profile.Avatar_Data || '🤖') : '🤖';
   document.getElementById('profStability').value = profile ? (profile.Stability || 2) : 2;
@@ -2445,9 +3097,11 @@ async function openProfileEditorModal(filename) {
   const overlay = document.getElementById('profileEditorOverlay');
   overlay.style.display = 'flex';
   setMessage('profileEditorStatus', '', false);
+  const delBtn = document.getElementById('btnDeleteProfile');
   if (filename) {
     editingProfileFilename = filename;
     document.getElementById('editorTitle').textContent = `Edit Profile · ${filename}`;
+    if (delBtn) delBtn.style.display = 'inline-flex';
     try {
       const res = await fetch(`/api/profile/${encodeURIComponent(filename)}`);
       const doc = await res.json();
@@ -2458,12 +3112,14 @@ async function openProfileEditorModal(filename) {
   } else {
     editingProfileFilename = null;
     document.getElementById('editorTitle').textContent = 'New 105 Profile';
+    if (delBtn) delBtn.style.display = 'none';
     fillProfileEditor({
       Name: '',
       Archetype: '',
       Job_Type: 'standard',
       Job_Instructions: '',
       Temperature: 0.7,
+      Max_Response_Tokens: 48000,
       Contextual_Knowledge: '',
       Avatar_Data: '🤖',
       Stability: 2,
@@ -2490,6 +3146,120 @@ function discardProfileEditor() {
   closeProfileEditorModal();
 }
 
+async function deleteProfile(filename, displayName) {
+  if (!filename) return;
+  const label = displayName ? `${displayName} (${filename})` : filename;
+  if (!window.confirm(`Delete profile "${label}"? This permanently removes the profile file.`)) {
+    return;
+  }
+  const modalOpen = document.getElementById('profileEditorOverlay')?.style.display === 'flex';
+  const statusTarget = modalOpen ? 'profileEditorStatus' : 'profilesListStatus';
+  setMessage(statusTarget, 'Deleting profile...', false);
+  try {
+    const res = await fetch(`/api/profile/${encodeURIComponent(filename)}`, {
+      method: 'DELETE',
+    });
+    const result = await res.json();
+    if (res.ok) {
+      if (activeProfileData && activeProfileData._filename === filename) {
+        activeProfileData = null;
+      }
+      if (editingProfileFilename === filename) {
+        editingProfileFilename = null;
+        closeProfileEditorModal();
+      }
+      await loadProfiles();
+      setMessage('profilesListStatus', `Deleted profile: ${displayName || filename}`, false);
+    } else {
+      setMessage(statusTarget, 'Error deleting profile: ' + (result.error || 'Delete failed'), true);
+    }
+  } catch (e) {
+    setMessage(statusTarget, 'Network error deleting profile: ' + e.message, true);
+  }
+}
+
+async function deleteEditingProfile() {
+  if (!editingProfileFilename) return;
+  const currentName = document.getElementById('profName')?.value?.trim() || editingProfileFilename;
+  await deleteProfile(editingProfileFilename, currentName);
+}
+
+function _updateGlobalSysInstrBadge(enabled, instructionText, updatedAt) {
+  const badge = document.getElementById('globalSysInstrBadge');
+  const meta = document.getElementById('globalSysInstrMeta');
+  const trimmed = String(instructionText || '').trim();
+  if (badge) {
+    if (!trimmed) {
+      badge.textContent = 'Empty';
+      badge.className = 'status-badge warn';
+    } else if (enabled) {
+      badge.textContent = 'Active';
+      badge.className = 'status-badge ok';
+    } else {
+      badge.textContent = 'Disabled';
+      badge.className = 'status-badge warn';
+    }
+  }
+  if (meta) {
+    const stamp = updatedAt ? ` · Updated ${updatedAt}` : '';
+    meta.textContent = `Stored in config/global_system_instruction.105a.bejson independent of profiles (${trimmed.length} chars${stamp}).`;
+  }
+}
+
+async function loadGlobalSystemInstruction() {
+  try {
+    const res = await fetch('/api/system_instruction/global');
+    const data = await res.json();
+    if (!res.ok) return;
+    const cb = document.getElementById('globalSysInstrEnabled');
+    const ta = document.getElementById('globalSysInstrTextarea');
+    if (cb) cb.checked = Boolean(data.enabled);
+    if (ta) ta.value = data.instruction_text || '';
+    _updateGlobalSysInstrBadge(Boolean(data.enabled), data.instruction_text || '', data.updated_at || '');
+  } catch (e) {
+    console.error('Failed to load global system instructions:', e);
+  }
+}
+
+async function saveGlobalSystemInstruction() {
+  const cb = document.getElementById('globalSysInstrEnabled');
+  const ta = document.getElementById('globalSysInstrTextarea');
+  const enabled = cb ? Boolean(cb.checked) : true;
+  const instructionText = ta ? ta.value : '';
+  setMessage('globalSysInstrMessage', 'Saving...', false);
+  try {
+    const res = await fetch('/api/system_instruction/global', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enabled, instruction_text: instructionText })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      _updateGlobalSysInstrBadge(Boolean(data.enabled), data.instruction_text || '', data.updated_at || '');
+      setMessage('globalSysInstrMessage', 'Global system instructions saved.', false);
+    } else {
+      setMessage('globalSysInstrMessage', 'Error: ' + (data.error || 'Failed to save'), true);
+    }
+  } catch (e) {
+    setMessage('globalSysInstrMessage', 'Network error: ' + e.message, true);
+  }
+}
+
+async function clearGlobalSystemInstruction() {
+  const ta = document.getElementById('globalSysInstrTextarea');
+  if (ta) ta.value = '';
+  await saveGlobalSystemInstruction();
+}
+
+function openGlobalSystemInstructionsSettings() {
+  showView('settings');
+  const card = document.getElementById('globalSystemInstructionCard');
+  if (card) {
+    card.open = true;
+    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
 async function saveProfileData() {
   const name = document.getElementById('profName').value.trim();
   if (!name) { setMessage('profileEditorStatus', 'Profile name is required', true); return; }
@@ -2504,6 +3274,7 @@ async function saveProfileData() {
     Job_Type: document.getElementById('profJobType').value.trim() || 'standard',
     Job_Instructions: document.getElementById('profJobInstructions').value.trim(),
     Temperature: parseFloat(document.getElementById('profTemperature').value) || 0.7,
+    Max_Response_Tokens: parseInt(document.getElementById('profMaxResponseTokens')?.value, 10) || 48000,
     Contextual_Knowledge: document.getElementById('profContextualKnowledge').value.trim(),
     Avatar_Data: document.getElementById('profAvatar').value.trim() || '🤖',
     Stability: parseInt(document.getElementById('profStability').value),
@@ -2557,7 +3328,156 @@ window.addEventListener('keydown', e => {
     closeAttachOverlayModal();
   }
 });
-window.addEventListener('DOMContentLoaded', init);
+
+// ── Web Preview Canvas Controller ────────────────────────────────────────────
+let currentCanvasHtml = '';
+let currentCanvasTitle = '';
+let canvasPreviewEnabled = false;
+const canvasCodeBlockStore = Object.create(null);
+
+function updateCanvasDotUI(enabled) {
+  canvasPreviewEnabled = Boolean(enabled);
+  const dot = document.getElementById('canvasLiveDot');
+  if (dot) dot.classList.toggle('live', canvasPreviewEnabled);
+}
+
+async function loadCanvasStatus() {
+  try {
+    const res = await fetch('/api/canvas/status');
+    const data = await res.json();
+    if (res.ok && data) {
+      const enabled = Boolean(data.canvas_preview_enabled);
+      const t1 = document.getElementById('canvasEnableToggle');
+      const t2 = document.getElementById('gateCanvasPreviewEnabled');
+      if (t1) t1.checked = enabled;
+      if (t2) t2.checked = enabled;
+      updateCanvasDotUI(enabled);
+    }
+  } catch (e) {
+    console.error('Failed to load canvas status:', e);
+  }
+}
+
+async function updateCanvasPreviewConfig(enabled) {
+  try {
+    const res = await fetch('/api/canvas/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ canvas_preview_enabled: Boolean(enabled) })
+    });
+    const data = await res.json();
+    if (res.ok && data) {
+      const val = Boolean(data.canvas_preview_enabled);
+      const t1 = document.getElementById('canvasEnableToggle');
+      const t2 = document.getElementById('gateCanvasPreviewEnabled');
+      if (t1) t1.checked = val;
+      if (t2) t2.checked = val;
+      updateCanvasDotUI(val);
+    }
+  } catch (e) {
+    console.error('Failed to update canvas config:', e);
+  }
+}
+
+function renderToCanvas(html, title = '', autoSwitch = false) {
+  currentCanvasHtml = String(html || '');
+  currentCanvasTitle = String(title || '').trim();
+  const editor = document.getElementById('canvasSourceText');
+  if (editor) editor.value = currentCanvasHtml;
+  const iframe = document.getElementById('canvasPreviewFrame');
+  if (iframe) iframe.srcdoc = currentCanvasHtml;
+  const modeBadge = document.getElementById('canvasModeBadge');
+  if (modeBadge) {
+    const label = currentCanvasTitle ? `${currentCanvasTitle} (${currentCanvasHtml.length} B)` : `Active (${currentCanvasHtml.length} B)`;
+    modeBadge.textContent = label;
+  }
+  const tabBadge = document.getElementById('canvasTabBadge');
+  if (tabBadge && currentView !== 'canvas') {
+    tabBadge.style.display = 'inline';
+  }
+  if (autoSwitch) showView('canvas');
+}
+
+function sendStoredBlockToCanvas(blockId) {
+  const html = canvasCodeBlockStore[blockId];
+  if (typeof html === 'string' && html.length) {
+    renderToCanvas(html, 'Chat Snippet', true);
+  }
+}
+
+function clearCanvas() {
+  currentCanvasHtml = '';
+  currentCanvasTitle = '';
+  const placeholder = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+body { margin:0; height:100vh; display:flex; align-items:center; justify-content:center; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:#ffffff; color:#222222; }
+.card { text-align:center; padding:28px 24px; border:1px solid #d4d4d4; border-top:3px solid #DE2626; max-width:440px; background:#fafafa; }
+h2 { margin:0 0 8px; font-size:1.05rem; color:#000000; }
+p { margin:0 0 10px; font-size:.82rem; line-height:1.5; color:#444444; }
+code { background:#ffffff; border:1px solid #d4d4d4; padding:2px 6px; font-family:monospace; font-size:.75rem; color:#DE2626; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h2>Web Preview Canvas</h2>
+  <p>Enable <strong>AI Canvas Context</strong> in the toolbar so the AI receives live canvas instructions and can wrap HTML files in <code>&lt;canvas_preview title="..."&gt;...&lt;/canvas_preview&gt;</code> (or <code>:::tool:render_canvas:::</code>) to render live here.</p>
+  <p style="font-size:.75rem; color:#666666;">Or click <strong>Source</strong> above to paste and render custom HTML/SVG manually.</p>
+</div>
+</body>
+</html>`;
+  const iframe = document.getElementById('canvasPreviewFrame');
+  if (iframe) iframe.srcdoc = placeholder;
+  const editor = document.getElementById('canvasSourceText');
+  if (editor) editor.value = '';
+  const modeBadge = document.getElementById('canvasModeBadge');
+  if (modeBadge) modeBadge.textContent = 'Empty Canvas';
+  const tabBadge = document.getElementById('canvasTabBadge');
+  if (tabBadge) tabBadge.style.display = 'none';
+}
+
+function refreshCanvas() {
+  if (currentCanvasHtml) {
+    const iframe = document.getElementById('canvasPreviewFrame');
+    if (iframe) iframe.srcdoc = currentCanvasHtml;
+  } else {
+    clearCanvas();
+  }
+}
+
+function popoutCanvas() {
+  const frame = document.getElementById('canvasPreviewFrame');
+  const content = currentCanvasHtml || (frame ? frame.srcdoc : '');
+  if (!content) return;
+  const win = window.open('about:blank', '_blank');
+  if (win) {
+    win.document.open();
+    win.document.write(content);
+    win.document.close();
+  }
+}
+
+function toggleCanvasSource() {
+  const drawer = document.getElementById('canvasSourceDrawer');
+  if (!drawer) return;
+  drawer.style.display = (drawer.style.display === 'flex') ? 'none' : 'flex';
+}
+
+function copyCanvasSource() {
+  const editor = document.getElementById('canvasSourceText');
+  if (!editor || !navigator.clipboard) return;
+  navigator.clipboard.writeText(editor.value || '').catch(() => {});
+}
+
+function applyCanvasSource() {
+  const editor = document.getElementById('canvasSourceText');
+  if (!editor) return;
+  renderToCanvas(editor.value || '', 'Manual Source', false);
+}
+
+window.addEventListener('DOMContentLoaded', () => { init(); loadCanvasStatus(); });
 (function () {
   const menubar = document.getElementById('beMenubar');
   if (!menubar) return;
@@ -2584,6 +3504,327 @@ window.addEventListener('DOMContentLoaded', init);
     }
   });
 })();
+
+async function loadPulsatorStatus() {
+  try {
+    const res = await fetch('/api/pulsator/status');
+    const data = await res.json();
+    const meta = document.getElementById('pulseMetaLine');
+    if (!data.ok) {
+      if (meta) meta.textContent = 'Error: ' + (data.error || 'unknown');
+      return;
+    }
+    const mode = data.killswitch_mode || 'HALT';
+    const badge = document.getElementById('pulseKsBadge');
+    if (badge) {
+      badge.textContent = 'KILLSWITCH: ' + mode;
+      badge.className = 'pulse-badge ' + (mode === 'HALT' ? 'halt' : mode === 'PAUSE' ? 'pause' : '');
+    }
+    if (meta) {
+      meta.textContent = `Format ${data.format_version} · Pending Signals: ${data.counts.signals_pending} · Pending Tasks: ${data.counts.tasks_pending} · Paused: ${data.counts.tasks_paused}`;
+    }
+    const chBody = document.getElementById('pulseChannelsBody');
+    if (chBody) {
+      chBody.innerHTML = (data.channels || []).map(c =>
+        `<tr><td>${escapeHtml(c.channel_key)}</td><td>${escapeHtml(c.domain)}</td><td>${c.interval_sec}s</td><td>${escapeHtml(c.status)}</td><td>${escapeHtml(c.last_tick_utc || '—')}</td></tr>`
+      ).join('') || '<tr><td colspan="5">No channels registered</td></tr>';
+    }
+    const pausedSet = new Set((data.paused_tasks || []).map(p => p.task_fk));
+    const tBody = document.getElementById('pulseTasksBody');
+    if (tBody) {
+      tBody.innerHTML = (data.tasks || []).map(t => {
+        const btn = pausedSet.has(t.record_uuid)
+          ? `<button class="pulse-btn" onclick="resumePulsatorTask(${jsArg(t.record_uuid)})">Resume</button>`
+          : '';
+        return `<tr><td>${escapeHtml(t.task_key)}</td><td>${escapeHtml(t.channel_key || '—')}</td><td>${t.priority}</td><td>${escapeHtml(t.status)}</td><td>${btn}</td></tr>`;
+      }).join('') || '<tr><td colspan="5">Queue empty</td></tr>';
+    }
+    const hbBody = document.getElementById('pulseHeartbeatsBody');
+    if (hbBody) {
+      hbBody.innerHTML = (data.heartbeats || []).slice().reverse().map(h =>
+        `<tr><td>${escapeHtml(h.channel_key || '—')}</td><td>${escapeHtml(h.outcome)}</td><td>${h.duration_ms}</td><td>${escapeHtml(h.summary || '')}</td></tr>`
+      ).join('') || '<tr><td colspan="4">No heartbeats yet</td></tr>';
+    }
+  } catch (err) {
+    const meta = document.getElementById('pulseMetaLine');
+    if (meta) meta.textContent = 'Pulsator fetch error: ' + err.message;
+  }
+}
+
+async function setPulsatorKillswitch(mode) {
+  const scope = document.getElementById('pulseKsScope').value;
+  const reason = document.getElementById('pulseKsReason').value;
+  const res = await fetch('/api/pulsator/killswitch', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({scope, mode, reason})
+  });
+  const data = await res.json();
+  document.getElementById('pulseKsFeedback').textContent = data.ok ? `${scope} -> ${mode}` : (data.error || 'Failed');
+  loadPulsatorStatus();
+}
+
+async function dispatchPulsatorSignal() {
+  const target_channel = document.getElementById('pulseTargetChannel').value;
+  const signal_type = document.getElementById('pulseSignalType').value;
+  const message = document.getElementById('pulseMessage').value;
+  const res = await fetch('/api/pulsator/signal', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({target_channel, signal_type, message})
+  });
+  const data = await res.json();
+  document.getElementById('pulseDispatchFeedback').textContent = data.ok ? `Dispatched ${data.signal_uuid}` : (data.error || 'Failed');
+  loadPulsatorStatus();
+}
+
+async function enqueuePulsatorTask() {
+  const channel_key = document.getElementById('pulseTargetChannel').value;
+  const action = document.getElementById('pulseSignalType').value || 'pulse_task';
+  const summary = document.getElementById('pulseMessage').value;
+  const res = await fetch('/api/pulsator/task', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({channel_key, action, summary, priority: 3})
+  });
+  const data = await res.json();
+  document.getElementById('pulseDispatchFeedback').textContent = data.ok ? `Enqueued ${data.task_uuid}` : (data.error || 'Failed');
+  loadPulsatorStatus();
+}
+
+async function triggerPulsatorTick() {
+  const channel_key = document.getElementById('pulseTargetChannel').value;
+  const res = await fetch('/api/pulsator/tick', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({channel_key})
+  });
+  const data = await res.json();
+  document.getElementById('pulseDispatchFeedback').textContent = data.ok
+    ? `Tick ${channel_key}: ${data.outcome} (${data.summary || ''})`
+    : (data.error || 'Failed');
+  loadPulsatorStatus();
+}
+
+async function resumePulsatorTask(task_uuid) {
+  await fetch('/api/pulsator/task/resume', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({task_uuid})
+  });
+  loadPulsatorStatus();
+}
+
+
+let jobsPollTimer = null;
+
+function syncJobsPollTimer(isRunning) {
+  if (isRunning && currentView === 'jobs') {
+    if (!jobsPollTimer) {
+      jobsPollTimer = setInterval(() => {
+        if (currentView !== 'jobs') {
+          clearInterval(jobsPollTimer);
+          jobsPollTimer = null;
+          return;
+        }
+        loadJobsList();
+      }, 3000);
+    }
+  } else if (jobsPollTimer) {
+    clearInterval(jobsPollTimer);
+    jobsPollTimer = null;
+  }
+}
+
+async function loadJobsView() {
+  await Promise.all([loadJobsList(), loadProfileLedger()]);
+}
+
+async function loadJobsList() {
+  const meta = document.getElementById('jobsMetaLine');
+  const badge = document.getElementById('jobsAutoBadge');
+  const sel = document.getElementById('jobActiveSelect');
+  try {
+    const res = await fetch('/api/jobs');
+    const data = await res.json();
+    if (!data.ok) {
+      if (meta) meta.textContent = 'Error: ' + (data.error || 'unknown');
+      return;
+    }
+    const ap = data.auto_pulse || {};
+    syncJobsPollTimer(Boolean(ap.running));
+    if (badge) {
+      badge.textContent = ap.running
+        ? `AUTO-PULSE: ${ap.job_slug} (${ap.ticks_run}/${ap.max_ticks})`
+        : `AUTO-PULSE: ${ap.last_outcome || 'IDLE'}`;
+      badge.className = 'pulse-badge ' + (ap.running ? '' : (data.killswitch_mode === 'HALT' ? 'halt' : ''));
+    }
+    if (meta) {
+      meta.textContent = `${data.jobs.length} job(s) · Killswitch: ${data.killswitch_mode} · ${ap.last_message || 'Ready'}`;
+    }
+    const prev = sel ? sel.value : '';
+    if (sel) {
+      sel.innerHTML = data.jobs.length
+        ? data.jobs.map(j => `<option value="${escapeHtml(j.slug)}">${escapeHtml(j.title)} (${j.completed_tasks}/${j.total_tasks})</option>`).join('')
+        : '<option value="">No jobs yet</option>';
+      if (prev && data.jobs.some(j => j.slug === prev)) sel.value = prev;
+    }
+    if (data.jobs.length) {
+      await loadSelectedJob();
+    } else {
+      const roster = document.getElementById('jobTaskRoster');
+      if (roster) roster.textContent = 'Create a job above to start coordinating specialist profiles.';
+    }
+  } catch (err) {
+    if (meta) meta.textContent = 'Jobs fetch error: ' + err.message;
+  }
+}
+
+async function loadSelectedJob() {
+  const sel = document.getElementById('jobActiveSelect');
+  const roster = document.getElementById('jobTaskRoster');
+  if (!sel || !sel.value || !roster) return;
+  try {
+    const res = await fetch('/api/jobs/' + encodeURIComponent(sel.value));
+    const data = await res.json();
+    if (!data.ok || !data.job) {
+      roster.textContent = data.error || 'Unable to load job.';
+      return;
+    }
+    const tasks = data.job.tasks || [];
+    roster.innerHTML = tasks.map(t => `
+      <div class="pulse-row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);">
+        <div style="flex:1;">
+          <strong>#${t.task_order} ${escapeHtml(t.task_name)}</strong>
+          <span class="pulse-badge" style="margin-left:6px;">${escapeHtml(t.task_status)}</span>
+          <span class="settings-note" style="margin-left:6px;">Profile: <strong>${escapeHtml(t.recommended_profile)}</strong> (${escapeHtml(t.match_reason)})</span>
+          <div class="settings-note">${escapeHtml(t.task_description || '')}</div>
+          ${t.staged_preview ? `<div class="settings-note" style="margin-top:4px;font-family:monospace;">${escapeHtml(t.staged_preview)}</div>` : ''}
+        </div>
+      </div>
+    `).join('') || 'No tasks in this job.';
+  } catch (err) {
+    roster.textContent = 'Error loading job: ' + err.message;
+  }
+}
+
+async function createNewJob() {
+  const title = (document.getElementById('jobNewTitle').value || '').trim();
+  const raw = (document.getElementById('jobNewTasks').value || '').trim();
+  const fb = document.getElementById('jobCreateFeedback');
+  const tasks = raw.split(/\r?\n/).map(line => line.trim()).filter(Boolean).map((line, i) => {
+    const parts = line.split('|').map(s => s.trim());
+    return {
+      name: parts[0] || `Task ${i + 1}`,
+      description: parts[1] || parts[0] || `Task ${i + 1}`,
+      profile_key: parts[2] || ''
+    };
+  });
+  const res = await fetch('/api/jobs', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({title, tasks})
+  });
+  const data = await res.json();
+  if (fb) fb.textContent = data.ok ? `Created '${data.job.slug}' (${data.job.total_tasks} tasks)` : (data.error || 'Failed');
+  if (data.ok) {
+    document.getElementById('jobNewTitle').value = '';
+    document.getElementById('jobNewTasks').value = '';
+    await loadJobsList();
+    const sel = document.getElementById('jobActiveSelect');
+    if (sel) { sel.value = data.job.slug; await loadSelectedJob(); }
+  }
+}
+
+async function stepSelectedJob() {
+  const slug = document.getElementById('jobActiveSelect').value;
+  const fb = document.getElementById('jobRunFeedback');
+  if (!slug) return;
+  if (fb) fb.textContent = 'Running coordinator step…';
+  const res = await fetch('/api/jobs/' + encodeURIComponent(slug) + '/step', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      routing_mode: document.getElementById('jobRoutingMode').value,
+      pinned_profile: document.getElementById('jobPinnedProfile').value,
+      gate_profile: document.getElementById('jobGateProfile').value
+    })
+  });
+  const data = await res.json();
+  if (fb) {
+    fb.textContent = data.ok
+      ? `${data.outcome}: ${data.task_name || ''} via ${data.profile_key || 'coordinator'} (complete=${!!data.job_complete})`
+      : (data.error || 'Step failed');
+  }
+  await loadJobsList();
+}
+
+async function startJobAutoPulse() {
+  const slug = document.getElementById('jobActiveSelect').value;
+  const fb = document.getElementById('jobRunFeedback');
+  if (!slug) return;
+  const res = await fetch('/api/jobs/' + encodeURIComponent(slug) + '/auto/start', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      routing_mode: document.getElementById('jobRoutingMode').value,
+      pinned_profile: document.getElementById('jobPinnedProfile').value,
+      gate_profile: document.getElementById('jobGateProfile').value,
+      interval_sec: Number(document.getElementById('jobIntervalSec').value || 10),
+      max_ticks: Number(document.getElementById('jobMaxTicks').value || 10)
+    })
+  });
+  const data = await res.json();
+  if (fb) fb.textContent = data.ok ? `Auto-pulse started for ${slug}` : (data.error || 'Failed to start');
+  await loadJobsList();
+}
+
+async function stopJobAutoPulse() {
+  const fb = document.getElementById('jobRunFeedback');
+  const res = await fetch('/api/jobs/auto/stop', {method: 'POST'});
+  const data = await res.json();
+  if (fb) fb.textContent = data.ok ? 'Auto-pulse stopped.' : (data.error || 'Failed');
+  await loadJobsList();
+}
+
+async function loadProfileLedger() {
+  const listEl = document.getElementById('jobLedgerList');
+  const pinSel = document.getElementById('jobPinnedProfile');
+  try {
+    const res = await fetch('/api/jobs/ledger');
+    const data = await res.json();
+    if (!data.ok) {
+      if (listEl) listEl.textContent = data.error || 'Ledger error';
+      return;
+    }
+    const entries = data.entries || [];
+    if (pinSel) {
+      const prev = pinSel.value;
+      pinSel.innerHTML = entries.map(e => `<option value="${escapeHtml(e.profile_key)}">${escapeHtml(e.display_name || e.profile_key)}</option>`).join('');
+      if (prev) pinSel.value = prev;
+    }
+    if (listEl) {
+      listEl.innerHTML = entries.map(e => `
+        <div class="pulse-row" style="justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);">
+          <label style="display:flex;align-items:center;gap:6px;min-width:170px;">
+            <input type="checkbox" ${e.enabled ? 'checked' : ''} onchange="updateLedgerEntry(${jsArg(e.profile_key)}, {enabled: this.checked})" />
+            <strong>${escapeHtml(e.profile_key)}</strong>
+          </label>
+          <input class="pulse-input" style="flex:1;" value="${escapeHtml(e.domain_tags || '')}" onchange="updateLedgerEntry(${jsArg(e.profile_key)}, {domain_tags: this.value})" title="Pipe-delimited routing tags" />
+          <input class="pulse-input" type="number" min="1" max="99" style="max-width:65px;" value="${e.priority}" onchange="updateLedgerEntry(${jsArg(e.profile_key)}, {priority: Number(this.value)})" title="Priority" />
+        </div>
+      `).join('') || 'No profiles found.';
+    }
+  } catch (err) {
+    if (listEl) listEl.textContent = 'Ledger fetch error: ' + err.message;
+  }
+}
+
+async function syncProfileLedger() {
+  await fetch('/api/jobs/ledger/sync', {method: 'POST'});
+  await loadProfileLedger();
+}
+
+async function updateLedgerEntry(profile_key, patch) {
+  await fetch('/api/jobs/ledger/update', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({profile_key, ...patch})
+  });
+  await loadSelectedJob();
+}
+
 </script>
 </body>
 </html>
