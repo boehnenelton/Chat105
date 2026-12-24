@@ -30,6 +30,8 @@ class TestChat105CanvasPreview(unittest.TestCase):
         self.assertEqual(resp.status_code, 200)
         html = resp.get_data(as_text=True)
         self.assertIn('id="tabBtnCanvas"', html)
+        self.assertIn('aria-disabled="true"', html)
+        self.assertIn("if (viewName === 'canvas' && !canvasPreviewEnabled)", html)
         self.assertIn('id="viewCanvas"', html)
         self.assertIn('id="canvasPreviewFrame"', html)
         self.assertIn('sandbox="allow-scripts"', html)
@@ -85,6 +87,68 @@ class TestChat105CanvasPreview(unittest.TestCase):
             self.assertEqual(cp.get("action"), "render")
             self.assertEqual(cp.get("title"), "Test Card")
             self.assertEqual(cp.get("html"), "<div>Canvas OK</div>")
+
+    def test_bubble_skips_canvas_allotment_and_chat_blocks_canvas_when_disabled(self) -> None:
+        self.cfg.set_canvas_preview_enabled(False)
+        captured_payload = {}
+
+        def _fake_dispatch(payload, provider=None, **kwargs):
+            from lib_bejson_AI_Core_canvas_preview import inject_canvas_preview_context
+            # Run real ProfileModularPreParser (including Context Bubble) + canvas injector
+            pre = chat_app.profile_pre_parser.parse_pre(dict(payload))
+            injected = inject_canvas_preview_context(pre, config_manager=self.cfg)
+            captured_payload.update(injected)
+            return {
+                "text": '<canvas_preview title="Sneaky"><div>Should Not Render</div></canvas_preview>',
+                "rendered_output": "<p>Plain reply</p>",
+                "provider": provider or "geminiinteractions",
+                "model": "gemini-helium",
+                "canvas_preview": {
+                    "enabled": True,
+                    "action": "render",
+                    "title": "Sneaky",
+                    "html": "<div>Should Not Render</div>",
+                },
+            }
+
+        with patch.object(chat_app.dispatcher, "dispatch", side_effect=_fake_dispatch):
+            resp = self.client.post("/api/chat", json={"prompt": "Hello", "session_id": "sess-canvas-off"})
+            self.assertEqual(resp.status_code, 200)
+            data = resp.get_json()
+            self.assertFalse(captured_payload.get("canvas_preview_enabled"))
+            self.assertNotIn(CANVAS_CONTEXT_MARKER, captured_payload.get("system_instruction", ""))
+            bubble = captured_payload.get("_context_bubble") or {}
+            allotment_names = [a.get("name") for a in bubble.get("allotments", [])]
+            self.assertNotIn("canvas_preview", allotment_names)
+            cp = data.get("canvas_preview") or {}
+            self.assertFalse(cp.get("enabled"))
+            self.assertEqual(cp.get("action"), "none")
+            self.assertEqual(cp.get("html"), "")
+
+    def test_bubble_includes_canvas_allotment_once_when_enabled(self) -> None:
+        self.cfg.set_canvas_preview_enabled(True)
+        captured_payload = {}
+
+        def _fake_dispatch(payload, provider=None, **kwargs):
+            from lib_bejson_AI_Core_canvas_preview import inject_canvas_preview_context
+            pre = chat_app.profile_pre_parser.parse_pre(dict(payload))
+            injected = inject_canvas_preview_context(pre, config_manager=self.cfg)
+            captured_payload.update(injected)
+            return {
+                "text": "OK",
+                "rendered_output": "<p>OK</p>",
+                "provider": provider or "geminiinteractions",
+                "model": "gemini-helium",
+            }
+
+        with patch.object(chat_app.dispatcher, "dispatch", side_effect=_fake_dispatch):
+            resp = self.client.post("/api/chat", json={"prompt": "Build UI", "session_id": "sess-canvas-on"})
+            self.assertEqual(resp.status_code, 200)
+            sys_inst = captured_payload.get("system_instruction", "")
+            self.assertEqual(sys_inst.count(CANVAS_CONTEXT_MARKER), 1)
+            bubble = captured_payload.get("_context_bubble") or {}
+            allotment_names = [a.get("name") for a in bubble.get("allotments", [])]
+            self.assertIn("canvas_preview", allotment_names)
 
 
 if __name__ == "__main__":

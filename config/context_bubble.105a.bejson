@@ -117,6 +117,17 @@
       "end",
       "Chat History",
       "SESSION HISTORY -- earlier turns of this conversation, oldest first, for continuity only. Do not repeat or summarise them unless asked."
+    ],
+    [
+      "4540daf7-e16a-499d-9f72-eaabff596bf0",
+      "canvas_preview",
+      7,
+      5.0,
+      true,
+      "turn",
+      "start",
+      "Canvas Preview",
+      "Web Preview Canvas live rendering instructions (active only when Canvas checkbox is enabled)."
     ]
   ]
 }

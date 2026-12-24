@@ -529,6 +529,40 @@ html, body {
 }
 .view-tab:hover { color: var(--red); }
 .view-tab.active { color: var(--red); background: var(--bg); border-bottom-color: var(--red); }
+.view-tab:disabled, .view-tab[aria-disabled="true"] {
+  opacity: 0.35; cursor: not-allowed; color: var(--text-dim);
+}
+.view-tab:disabled:hover, .view-tab[aria-disabled="true"]:hover { color: var(--text-dim); }
+.bubble-console {
+  border: 1px solid var(--border); border-radius: 0; background: #000000; color: #FFFFFF;
+  margin-bottom: 12px; display: flex; flex-direction: column;
+}
+.bubble-console-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--border); background: #000000;
+}
+.bubble-console-tabs {
+  display: flex; overflow-x: auto; gap: 0; border-bottom: 1px solid var(--border);
+  background: #000000; scrollbar-width: thin;
+}
+.bubble-console-tab {
+  flex-shrink: 0; padding: 7px 12px; border: none; border-right: 1px solid var(--border);
+  border-radius: 0; background: #000000; color: #FFFFFF; font-family: var(--mono);
+  font-size: .68rem; text-transform: uppercase; letter-spacing: .04em; cursor: pointer;
+}
+.bubble-console-tab:hover { background: #1a1a1a; }
+.bubble-console-tab.active { background: #DE2626; color: #FFFFFF; font-weight: 700; }
+.bubble-console-tab.skipped { opacity: 0.45; }
+.bubble-console-meta {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 6px 10px; border-bottom: 1px solid var(--border); font-family: var(--mono);
+  font-size: .68rem; color: #FFFFFF; background: #0d0d0d;
+}
+.bubble-console-pre {
+  margin: 0; padding: 12px; max-height: 360px; overflow: auto; white-space: pre-wrap;
+  overflow-wrap: anywhere; font-family: var(--mono); font-size: .72rem; line-height: 1.48;
+  background: #000000; color: #FFFFFF;
+}
 .view-chat { flex: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 
 .pulse-card {
@@ -624,7 +658,7 @@ html, body {
   font-family: var(--mono); font-size: .72rem;
 }
 
-.view-profiles, .view-tools, .view-history, .view-jobs, .view-pulse, .view-settings {
+.view-profiles, .view-tools, .view-history, .view-jobs, .view-settings {
   flex: 1; display: none; flex-direction: column; min-height: 0; overflow-y: auto;
   padding: 16px 20px 24px; gap: 14px; background: var(--bg); max-width: 100%;
   overflow-wrap: break-word; word-break: break-word;
@@ -812,12 +846,11 @@ html, body {
 
     <nav class="view-tabs" id="viewTabs" aria-label="Views">
       <button class="view-tab active" data-view="chat" onclick="showView('chat')">Chat</button>
-      <button class="view-tab" data-view="canvas" id="tabBtnCanvas" onclick="showView('canvas')">Canvas<span id="canvasTabBadge" class="canvas-tab-badge" style="display:none;">●</span></button>
+      <button class="view-tab" data-view="canvas" id="tabBtnCanvas" onclick="showView('canvas')" disabled aria-disabled="true" title="Canvas disabled — enable Web Preview Canvas (AI Context) in Tools tab">Canvas<span id="canvasTabBadge" class="canvas-tab-badge" style="display:none;">●</span></button>
       <button class="view-tab" data-view="profiles" onclick="showView('profiles')">Profiles</button>
       <button class="view-tab" data-view="tools" onclick="showView('tools')">Tools</button>
       <button class="view-tab" data-view="history" onclick="showView('history')">History</button>
       <button class="view-tab" data-view="jobs" onclick="showView('jobs')">Jobs</button>
-      <button class="view-tab" data-view="pulse" onclick="showView('pulse')">Pulse</button>
       <button class="view-tab" data-view="settings" onclick="showView('settings')">Settings</button>
     </nav>
 
@@ -985,6 +1018,9 @@ html, body {
             <span>URL Imports</span>
             <span class="attach-tab-count" id="tabCountUrl">0</span>
           </button>
+          <button class="attach-tab" id="tabBtnViewer" onclick="switchAttachTab('viewer')" role="tab" aria-selected="false">
+            <span>Bubble Viewer</span>
+          </button>
         </div>
 
         <div class="attach-modal-body">
@@ -1085,6 +1121,47 @@ html, body {
             </div>
             <div class="settings-message" id="urlDrawerStatus"></div>
           </div>
+
+          <!-- TAB 4: Context Bubble Simulator & Raw Output Viewer (Dry-Run, No Prompt Sent) -->
+          <div class="attach-tab-pane" id="paneViewer">
+            <div class="form-group">
+              <label class="form-label" for="bubbleSimPromptInput">Simulated Outgoing Prompt (Dry-Run — No API Call)</label>
+              <div class="url-input-row">
+                <input type="text" class="form-input" id="bubbleSimPromptInput" placeholder="Enter a mock prompt (or leave blank to use current chat draft)..." />
+                <button class="url-fetch-btn btn-primary" id="bubbleSimRunBtn" onclick="simulateContextBubble()">Simulate Bubble</button>
+              </div>
+            </div>
+
+            <div class="bubble-counter-bar" id="bubbleSimSummaryBar">
+              <div class="bubble-counter-stats">
+                <span class="bubble-stat-pill highlight" id="bubbleSimTokensPill">Tokens: —</span>
+                <span class="bubble-stat-pill" id="bubbleSimCanvasPill">Canvas: —</span>
+                <span class="bubble-stat-pill" id="bubbleSimSkippedPill">Skipped: —</span>
+                <span class="bubble-stat-pill" id="bubbleSimCharsPill">Chars: 0</span>
+              </div>
+              <div class="bubble-freq-control">
+                <button class="btn-secondary" style="padding:4px 10px;" onclick="copySimulatedBubble()">Copy Raw</button>
+                <button class="btn-secondary" style="padding:4px 10px;" onclick="downloadSimulatedBubble()">Download .txt</button>
+              </div>
+            </div>
+
+            <div class="table-container" style="margin-bottom:10px; overflow-x:auto;">
+              <table class="pulse-table" id="bubbleSimAllotmentsTable">
+                <thead>
+                  <tr><th>Allotment</th><th>Rank</th><th>Budget</th><th>Used</th><th>Status</th></tr>
+                </thead>
+                <tbody id="bubbleSimAllotmentsBody">
+                  <tr><td colspan="5">Click "Simulate Bubble" to inspect allotments and raw assembled output.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="bubbleSimRawOutput">Raw Assembled Context Bubble Output</label>
+              <textarea class="form-textarea" id="bubbleSimRawOutput" rows="12" readonly style="font-family:var(--mono); font-size:.72rem; line-height:1.45;" placeholder="Simulated raw assembled bubble output will appear here..."></textarea>
+            </div>
+            <div class="settings-message" id="bubbleViewerStatus"></div>
+          </div>
         </div>
 
         <div class="attach-modal-footer">
@@ -1174,10 +1251,69 @@ html, body {
           <select class="form-select" id="historySessionSelect" onchange="loadHistoryLogs()" style="flex: 1 1 160px; min-width: 0; max-width: 100%;" aria-label="Session Filter">
             <option value="">Latest Session</option>
           </select>
-          <button class="btn-new-profile" onclick="loadHistoryLogs()">Refresh</button>
+          <button class="btn-new-profile" onclick="loadHistoryLogs(); loadTelemetrySummary();">Refresh</button>
         </div>
         <div class="settings-note" id="historySummaryNote" style="margin-top: 8px;">Loading 105a session logs...</div>
       </div>
+
+      <details class="settings-card" id="telemetryCard" open>
+        <summary>
+          <span>AI Perception, Token Usage &amp; Error Telemetry (105a)</span>
+          <span class="profiles-count" id="telemetryTotalsBadge">0 turns</span>
+        </summary>
+        <div class="settings-card-body">
+          <div class="bubble-counter-bar" id="telemetryKpiBar">
+            <div class="bubble-counter-stats">
+              <span class="bubble-stat-pill highlight" id="telKpiTokens">Tokens: 0 in / 0 out / 0 thought</span>
+              <span class="bubble-stat-pill" id="telKpiErrors">Errors: 0</span>
+              <span class="bubble-stat-pill" id="telKpiLatency">Avg Latency: 0 ms</span>
+            </div>
+            <div class="bubble-freq-control">
+              <button class="btn-secondary" style="padding:4px 10px;" onclick="loadTelemetrySummary()">Refresh</button>
+              <button class="btn-secondary" style="padding:4px 10px;" onclick="clearTelemetryLedger()">Clear</button>
+            </div>
+          </div>
+
+          <div class="table-container" style="overflow-x:auto; margin-bottom:10px;">
+            <table class="pulse-table">
+              <thead>
+                <tr><th>Time (UTC)</th><th>Model / Profile</th><th>Status</th><th>Tokens (In/Out/Th)</th><th>Bubble</th><th>ms</th><th>Inspect</th></tr>
+              </thead>
+              <tbody id="telemetryTurnsBody">
+                <tr><td colspan="7">No recorded turns yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="bubble-console" id="telemetryConsolePanel">
+            <div class="bubble-console-bar">
+              <strong style="font-family:var(--mono); font-size:.72rem; text-transform:uppercase; letter-spacing:.05em;">Per-Allotment Bubble Console</strong>
+              <div style="display:flex; align-items:center; gap:6px; flex:1; justify-content:flex-end; min-width:200px;">
+                <select class="form-select" id="telemetrySnapshotSelect" onchange="onTelemetrySnapshotSelectChange()" style="max-width:340px; font-family:var(--mono); font-size:.7rem; border-radius:0;" aria-label="Select Bubble Snapshot">
+                  <option value="">Select a debug bubble snapshot...</option>
+                </select>
+                <button class="btn-secondary" style="padding:4px 10px; border-radius:0;" onclick="copyActiveConsoleTab()">Copy Tab</button>
+              </div>
+            </div>
+            <div class="bubble-console-tabs" id="telemetryConsoleTabs" role="tablist"></div>
+            <div class="bubble-console-meta" id="telemetryConsoleMeta">Enable Debug Logging in Settings to capture up to 40 keyed bubble snapshots, or click Inspect on a turn above.</div>
+            <pre class="bubble-console-pre" id="telemetryConsolePre">(No snapshot selected)</pre>
+          </div>
+
+          <div class="table-container" style="overflow-x:auto;">
+            <table class="pulse-table">
+              <thead>
+                <tr><th>Time (UTC)</th><th>Stage</th><th>Model</th><th>Error</th><th>Recovered</th><th>Message</th></tr>
+              </thead>
+              <tbody id="telemetryErrorsBody">
+                <tr><td colspan="6">No recorded errors.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="settings-message" id="telemetryStatusMsg"></div>
+        </div>
+      </details>
+
       <div id="historyList" style="display: flex; flex-direction: column; gap: 10px;"></div>
     </div>
 
@@ -1283,11 +1419,11 @@ html, body {
       <div class="pulse-card">
         <div class="pulse-row" style="justify-content:space-between;">
           <div>
-            <h3 class="pulse-card-title">Job Manager &amp; Profile Ledger Coordinator</h3>
+            <h3 class="pulse-card-title">JobConductor · Jobs &amp; Profile Ledger</h3>
             <div class="settings-note" id="jobsMetaLine">Loading Lib_PY/Job + Profile Ledger…</div>
           </div>
           <div class="pulse-row">
-            <span class="pulse-badge" id="jobsAutoBadge">AUTO-PULSE: IDLE</span>
+            <span class="pulse-badge" id="jobsAutoBadge">CONDUCTOR: IDLE</span>
             <button class="pulse-btn" onclick="loadJobsView()">Refresh</button>
           </div>
         </div>
@@ -1307,7 +1443,7 @@ html, body {
         </div>
 
         <div class="pulse-card">
-          <h3 class="pulse-card-title">Coordinator Auto-Pulse Runner</h3>
+          <h3 class="pulse-card-title">JobConductor Runner</h3>
           <div class="pulse-row" style="margin-bottom:8px;">
             <select class="pulse-select" id="jobActiveSelect" onchange="loadSelectedJob()" style="flex:1;"></select>
             <select class="pulse-select" id="jobRoutingMode">
@@ -1328,8 +1464,8 @@ html, body {
           </div>
           <div class="pulse-row">
             <button class="pulse-btn" onclick="stepSelectedJob()">Step Once</button>
-            <button class="pulse-btn primary" onclick="startJobAutoPulse()">Start Auto-Pulse</button>
-            <button class="pulse-btn" onclick="stopJobAutoPulse()">Stop</button>
+            <button class="pulse-btn primary" onclick="startJobConductor()">Start Conductor</button>
+            <button class="pulse-btn" onclick="stopJobConductor()">Stop</button>
           </div>
           <div class="settings-note" id="jobRunFeedback" style="margin-top:6px;"></div>
         </div>
@@ -1346,88 +1482,6 @@ html, body {
           <button class="pulse-btn" onclick="syncProfileLedger()">Sync from profiles/</button>
         </div>
         <div class="pulse-list" id="jobLedgerList">Loading Profile Ledger…</div>
-      </div>
-    </div>
-
-    <div class="view-pulse" id="viewPulse">
-      <div class="pulse-card">
-        <div class="pulse-row" style="justify-content:space-between;">
-          <div>
-            <h3 class="pulse-card-title">Pulsator 105SF · Control Plane</h3>
-            <div class="settings-note" id="pulseMetaLine">Loading 105SF bus…</div>
-          </div>
-          <div class="pulse-row">
-            <span class="pulse-badge" id="pulseKsBadge">KILLSWITCH: UNKNOWN</span>
-            <button class="pulse-btn" onclick="loadPulsatorStatus()">Refresh</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="pulse-grid">
-        <div class="pulse-card">
-          <h3 class="pulse-card-title">Killswitch (105a · Fail-Closed)</h3>
-          <div class="pulse-row">
-            <select class="pulse-select" id="pulseKsScope">
-              <option value="GLOBAL">GLOBAL</option>
-              <option value="ai_core">ai_core</option>
-              <option value="automation">automation</option>
-              <option value="chat105">chat105</option>
-            </select>
-            <input class="pulse-input" id="pulseKsReason" placeholder="Reason (optional)" />
-          </div>
-          <div class="pulse-row">
-            <button class="pulse-btn" onclick="setPulsatorKillswitch('RUN')">RUN</button>
-            <button class="pulse-btn" onclick="setPulsatorKillswitch('PAUSE')">PAUSE</button>
-            <button class="pulse-btn pulse-btn-danger" onclick="setPulsatorKillswitch('HALT')">EMERGENCY HALT</button>
-          </div>
-          <div class="settings-note" id="pulseKsFeedback"></div>
-        </div>
-
-        <div class="pulse-card">
-          <h3 class="pulse-card-title">Signal &amp; Task Dispatcher</h3>
-          <div class="pulse-row">
-            <select class="pulse-select" id="pulseTargetChannel">
-              <option value="ai_core">ai_core</option>
-              <option value="automation">automation</option>
-              <option value="chat105">chat105</option>
-            </select>
-            <input class="pulse-input" id="pulseSignalType" value="CHAT_SIGNAL" placeholder="Signal / Action" />
-          </div>
-          <div class="pulse-row">
-            <input class="pulse-input" id="pulseMessage" placeholder="Message or task summary" />
-          </div>
-          <div class="pulse-row">
-            <button class="pulse-btn" onclick="dispatchPulsatorSignal()">Send Signal</button>
-            <button class="pulse-btn" onclick="enqueuePulsatorTask()">Enqueue Task</button>
-            <button class="pulse-btn" onclick="triggerPulsatorTick()">Run 1 Tick</button>
-          </div>
-          <div class="settings-note" id="pulseDispatchFeedback"></div>
-        </div>
-      </div>
-
-      <div class="pulse-card">
-        <h3 class="pulse-card-title">Registered Channels</h3>
-        <table class="pulse-table">
-          <thead><tr><th>Channel</th><th>Domain</th><th>Interval</th><th>Status</th><th>Last Tick</th></tr></thead>
-          <tbody id="pulseChannelsBody"></tbody>
-        </table>
-      </div>
-
-      <div class="pulse-grid">
-        <div class="pulse-card">
-          <h3 class="pulse-card-title">Task Queue &amp; Paused Tasks</h3>
-          <table class="pulse-table">
-            <thead><tr><th>Key</th><th>Channel</th><th>Prio</th><th>Status</th><th>Action</th></tr></thead>
-            <tbody id="pulseTasksBody"></tbody>
-          </table>
-        </div>
-        <div class="pulse-card">
-          <h3 class="pulse-card-title">Recent Heartbeats</h3>
-          <table class="pulse-table">
-            <thead><tr><th>Channel</th><th>Outcome</th><th>ms</th><th>Summary</th></tr></thead>
-            <tbody id="pulseHeartbeatsBody"></tbody>
-          </table>
-        </div>
       </div>
     </div>
 
@@ -2086,7 +2140,8 @@ function switchAttachTab(tabName) {
   const tabs = {
     attachments: { btn: 'tabBtnAttachments', pane: 'paneAttachments' },
     context: { btn: 'tabBtnContext', pane: 'paneContext' },
-    url: { btn: 'tabBtnUrl', pane: 'paneUrl' }
+    url: { btn: 'tabBtnUrl', pane: 'paneUrl' },
+    viewer: { btn: 'tabBtnViewer', pane: 'paneViewer' }
   };
   Object.entries(tabs).forEach(([key, ids]) => {
     const btnEl = document.getElementById(ids.btn);
@@ -2502,6 +2557,331 @@ async function saveContextFrequency() {
   }
 }
 
+let lastSimulatedBubbleResult = null;
+
+async function simulateContextBubble() {
+  const inputEl = document.getElementById('bubbleSimPromptInput');
+  const rawEl = document.getElementById('bubbleSimRawOutput');
+  const bodyEl = document.getElementById('bubbleSimAllotmentsBody');
+  const runBtn = document.getElementById('bubbleSimRunBtn');
+  const chatDraft = (document.getElementById('chatInput')?.value || '').trim();
+  const mockPrompt = (inputEl?.value || '').trim() || chatDraft || 'Simulated outgoing prompt check.';
+
+  if (runBtn) runBtn.disabled = true;
+  setMessage('bubbleViewerStatus', 'Simulating Context Bubble (dry-run, no API call)...', false);
+  try {
+    const res = await fetch('/api/context_bubble/simulate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        prompt: mockPrompt,
+        profile_filename: activeProfileData ? activeProfileData._filename : null,
+        active_tool: activeToolName || null,
+        current_temper: activeTemper,
+        url_context: attachedUrlContext,
+        history: chatHistory.slice(-12),
+        canvas_preview_enabled: Boolean(canvasPreviewEnabled)
+      })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      setMessage('bubbleViewerStatus', data.error || 'Simulation failed.', true);
+      return;
+    }
+    lastSimulatedBubbleResult = data;
+    const b = data.bubble || {};
+    const usedTok = Number(b.used_tokens || 0);
+    const maxTok = Number(b.max_context_tokens || 16000);
+    const skipped = Array.isArray(data.skipped_allotments) && data.skipped_allotments.length
+      ? data.skipped_allotments.join(', ')
+      : 'none';
+
+    const tPill = document.getElementById('bubbleSimTokensPill');
+    const cPill = document.getElementById('bubbleSimCanvasPill');
+    const sPill = document.getElementById('bubbleSimSkippedPill');
+    const chPill = document.getElementById('bubbleSimCharsPill');
+    if (tPill) tPill.textContent = `Tokens: ${usedTok} / ${maxTok}`;
+    if (cPill) cPill.textContent = `Canvas: ${data.canvas_preview_enabled ? 'ON' : 'OFF'}`;
+    if (sPill) sPill.textContent = `Skipped: ${skipped}`;
+    if (chPill) chPill.textContent = `Chars: ${data.raw_assembled_chars || 0}`;
+
+    if (bodyEl) {
+      const allotments = Array.isArray(b.allotments) ? b.allotments : [];
+      bodyEl.innerHTML = allotments.length
+        ? allotments.map(a => {
+            const name = escapeHtml(a.label || a.name || '');
+            const rank = escapeHtml(String(a.rank ?? '—'));
+            const budget = escapeHtml(String(a.budget_tokens ?? a.budget ?? '—'));
+            const used = escapeHtml(String(a.used_tokens ?? a.tokens ?? 0));
+            const status = escapeHtml(String(a.truncated ? 'TRUNCATED' : (a.status || 'OK')));
+            return `<tr><td>${name}</td><td>${rank}</td><td>${budget}</td><td>${used}</td><td>${status}</td></tr>`;
+          }).join('')
+        : '<tr><td colspan="5">No allotments reported.</td></tr>';
+    }
+    if (rawEl) {
+      rawEl.value = data.raw_assembled_bubble || '';
+    }
+    setMessage(
+      'bubbleViewerStatus',
+      `Dry-run complete (${data.simulated_utc}) — Profile: ${data.profile?.name || 'Assistant'}, Tools: ${data.tools?.count || 0}. No prompt sent.`,
+      false
+    );
+  } catch (err) {
+    setMessage('bubbleViewerStatus', 'Simulation error: ' + err.message, true);
+  } finally {
+    if (runBtn) runBtn.disabled = false;
+  }
+}
+
+async function copySimulatedBubble() {
+  const raw = document.getElementById('bubbleSimRawOutput')?.value || '';
+  if (!raw) {
+    setMessage('bubbleViewerStatus', 'Run a simulation first to copy raw output.', true);
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(raw);
+    setMessage('bubbleViewerStatus', `Copied ${raw.length} chars of raw assembled bubble.`, false);
+  } catch (err) {
+    setMessage('bubbleViewerStatus', 'Clipboard copy failed: ' + err.message, true);
+  }
+}
+
+function downloadSimulatedBubble() {
+  const raw = document.getElementById('bubbleSimRawOutput')?.value || '';
+  if (!raw) {
+    setMessage('bubbleViewerStatus', 'Run a simulation first to download raw output.', true);
+    return;
+  }
+  const blob = new Blob([raw], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `context_bubble_sim_${Date.now()}.txt`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  setMessage('bubbleViewerStatus', 'Downloaded raw assembled bubble .txt.', false);
+}
+
+async function loadTelemetrySummary() {
+  try {
+    const res = await fetch('/api/telemetry/summary?limit=30');
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      setMessage('telemetryStatusMsg', data.error || 'Failed to load telemetry.', true);
+      return;
+    }
+    const tot = data.totals || {};
+    const badge = document.getElementById('telemetryTotalsBadge');
+    const tokEl = document.getElementById('telKpiTokens');
+    const errEl = document.getElementById('telKpiErrors');
+    const latEl = document.getElementById('telKpiLatency');
+    if (badge) badge.textContent = `${tot.turns || 0} turn(s)`;
+    if (tokEl) tokEl.textContent = `Tokens: ${tot.input_tokens || 0} in / ${tot.output_tokens || 0} out / ${tot.thought_tokens || 0} thought (${tot.total_tokens || 0} total)`;
+    if (errEl) errEl.textContent = `Errors: ${tot.error_events || 0} (${tot.fallback_turns || 0} fallback)`;
+    if (latEl) latEl.textContent = `Avg Latency: ${tot.avg_latency_ms || 0} ms`;
+
+    const tBody = document.getElementById('telemetryTurnsBody');
+    const snapSel = document.getElementById('telemetrySnapshotSelect');
+    const turns = Array.isArray(data.recent_turns) ? data.recent_turns : [];
+    if (snapSel) {
+      const prevSnap = snapSel.value;
+      const withSnaps = turns.filter(t => t.snapshot_file);
+      snapSel.innerHTML = withSnaps.length
+        ? '<option value="">Select a debug bubble snapshot (' + withSnaps.length + ')...</option>' +
+          withSnaps.map(t => {
+            const lbl = `${t.timestamp_utc || ''} · ${t.model || ''} · ${t.profile_name || ''} (${t.total_tokens || 0} tok)`;
+            return `<option value="${escapeHtml(t.snapshot_file)}">${escapeHtml(lbl)}</option>`;
+          }).join('')
+        : '<option value="">No debug bubble snapshots yet (enable Debug Logging)</option>';
+      if (prevSnap && withSnaps.some(t => t.snapshot_file === prevSnap)) {
+        snapSel.value = prevSnap;
+      }
+    }
+    if (tBody) {
+      tBody.innerHTML = turns.length
+        ? turns.map(t => {
+            const snapBtn = t.snapshot_file
+              ? `<button class="pulse-btn" onclick="inspectTelemetrySnapshot(${jsArg(t.snapshot_file)})">Inspect</button>`
+              : '—';
+            const tokStr = `${t.input_tokens || 0}/${t.output_tokens || 0}/${t.thought_tokens || 0}`;
+            const bubStr = `${t.bubble_used_tokens || 0}/${t.bubble_max_tokens || 0}`;
+            return `<tr><td>${escapeHtml(t.timestamp_utc || '')}</td><td>${escapeHtml(t.model || '')} · ${escapeHtml(t.profile_name || '')}</td><td>${escapeHtml(t.status || '')}</td><td>${tokStr}</td><td>${bubStr}</td><td>${t.latency_ms || 0}</td><td>${snapBtn}</td></tr>`;
+          }).join('')
+        : '<tr><td colspan="7">No recorded turns yet.</td></tr>';
+    }
+
+    const eBody = document.getElementById('telemetryErrorsBody');
+    if (eBody) {
+      const errs = Array.isArray(data.recent_errors) ? data.recent_errors : [];
+      eBody.innerHTML = errs.length
+        ? errs.map(e =>
+            `<tr><td>${escapeHtml(e.timestamp_utc || '')}</td><td>${escapeHtml(e.stage || '')}</td><td>${escapeHtml(e.model || '')}</td><td>${escapeHtml(e.error_type || '')}${e.error_code ? ' [' + escapeHtml(e.error_code) + ']' : ''}</td><td>${e.recovered ? 'YES' : 'NO'}</td><td>${escapeHtml(e.message_redacted || '')}</td></tr>`
+          ).join('')
+        : '<tr><td colspan="6">No recorded errors.</td></tr>';
+    }
+  } catch (err) {
+    setMessage('telemetryStatusMsg', 'Telemetry fetch error: ' + err.message, true);
+  }
+}
+
+let activeConsoleTabsData = [];
+let activeConsoleTabId = '';
+
+function onTelemetrySnapshotSelectChange() {
+  const sel = document.getElementById('telemetrySnapshotSelect');
+  if (sel && sel.value) {
+    inspectTelemetrySnapshot(sel.value);
+  }
+}
+
+function renderAllotmentConsole(tabsList, initialTabId) {
+  activeConsoleTabsData = Array.isArray(tabsList) ? tabsList : [];
+  const tabsBar = document.getElementById('telemetryConsoleTabs');
+  if (!tabsBar) return;
+  if (!activeConsoleTabsData.length) {
+    tabsBar.innerHTML = '';
+    const pre = document.getElementById('telemetryConsolePre');
+    if (pre) pre.textContent = '(No sections parsed)';
+    return;
+  }
+  const chosen = (initialTabId && activeConsoleTabsData.some(t => t.id === initialTabId))
+    ? initialTabId
+    : activeConsoleTabsData[0].id;
+  activeConsoleTabId = chosen;
+  tabsBar.innerHTML = activeConsoleTabsData.map(t => {
+    const isAct = t.id === chosen;
+    const isSkip = t.status === 'SKIPPED';
+    const tokTag = (t.used_tokens !== undefined && t.used_tokens !== null) ? ` (${t.used_tokens})` : '';
+    return `<button class="bubble-console-tab${isAct ? ' active' : ''}${isSkip ? ' skipped' : ''}" role="tab" aria-selected="${isAct}" onclick="selectConsoleAllotmentTab(${jsArg(t.id)})">${escapeHtml(t.label)}${tokTag}</button>`;
+  }).join('');
+  selectConsoleAllotmentTab(chosen);
+}
+
+function selectConsoleAllotmentTab(tabId) {
+  activeConsoleTabId = tabId;
+  const tab = activeConsoleTabsData.find(t => t.id === tabId);
+  const tabsBar = document.getElementById('telemetryConsoleTabs');
+  if (tabsBar) {
+    Array.from(tabsBar.querySelectorAll('.bubble-console-tab')).forEach((btn, idx) => {
+      const item = activeConsoleTabsData[idx];
+      const act = Boolean(item && item.id === tabId);
+      btn.classList.toggle('active', act);
+      btn.setAttribute('aria-selected', String(act));
+    });
+  }
+  const metaEl = document.getElementById('telemetryConsoleMeta');
+  const preEl = document.getElementById('telemetryConsolePre');
+  if (!tab) return;
+  if (metaEl) {
+    const budgetStr = tab.budget_tokens != null ? ` / budget ${tab.budget_tokens}` : '';
+    metaEl.textContent = `[${tab.label}] status=${tab.status || 'ACTIVE'} · tokens=${tab.used_tokens ?? 0}${budgetStr} · chars=${tab.chars ?? (tab.text || '').length}`;
+  }
+  if (preEl) {
+    preEl.textContent = tab.text || '(empty)';
+  }
+}
+
+async function copyActiveConsoleTab() {
+  const preEl = document.getElementById('telemetryConsolePre');
+  const text = preEl ? preEl.textContent : '';
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    setMessage('telemetryStatusMsg', `Copied ${text.length} chars from tab '${activeConsoleTabId}'.`, false);
+  } catch (err) {
+    setMessage('telemetryStatusMsg', 'Clipboard copy failed: ' + err.message, true);
+  }
+}
+
+async function inspectTelemetrySnapshot(snapshotName) {
+  const sel = document.getElementById('telemetrySnapshotSelect');
+  if (sel && sel.value !== snapshotName) sel.value = snapshotName;
+  try {
+    const res = await fetch('/api/telemetry/snapshot/' + encodeURIComponent(snapshotName));
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      setMessage('telemetryStatusMsg', data.error || 'Unable to load snapshot.', true);
+      return;
+    }
+    const s = data.snapshot || {};
+    const sections = Array.isArray(data.parsed_sections) ? data.parsed_sections : [];
+    const tabs = [
+      ...sections,
+      {
+        id: '_prompt',
+        label: 'Prompt',
+        status: 'INPUT',
+        used_tokens: Math.floor((s.perceived_prompt || '').length / 4),
+        chars: (s.perceived_prompt || '').length,
+        text: s.perceived_prompt || '(empty)',
+      },
+      {
+        id: '_response',
+        label: 'Response',
+        status: s.status || 'OK',
+        used_tokens: (s.usage && s.usage.output_tokens) || Math.floor((s.response_text || '').length / 4),
+        chars: (s.response_text || '').length,
+        text: s.response_text || (s.error_summary ? `[ERROR] ${s.error_summary}` : '(empty)'),
+      },
+      {
+        id: '_raw',
+        label: 'Raw Full',
+        status: 'RAW',
+        used_tokens: Math.floor((s.perceived_system_instruction || '').length / 4),
+        chars: (s.perceived_system_instruction || '').length,
+        text: s.perceived_system_instruction || '(empty)',
+      },
+      {
+        id: '_meta',
+        label: 'Metadata',
+        status: s.status || 'OK',
+        used_tokens: (s.usage && s.usage.total_tokens) || 0,
+        chars: 0,
+        text: JSON.stringify({
+          snapshot_file: snapshotName,
+          message_key: s.message_key,
+          timestamp_utc: s.timestamp_utc,
+          session_id: s.session_id,
+          profile_name: s.profile_name,
+          provider: s.provider,
+          model: s.model,
+          thinking_level: s.thinking_level,
+          latency_ms: s.latency_ms,
+          canvas_enabled: s.canvas_enabled,
+          canvas_action: s.canvas_action,
+          skipped_allotments: s.skipped_allotments,
+          tool_names: s.tool_names,
+          usage: s.usage,
+          system_sha256: s.system_sha256,
+        }, null, 2),
+      },
+    ];
+    renderAllotmentConsole(tabs);
+    setMessage('telemetryStatusMsg', `Loaded snapshot ${snapshotName} (${sections.length} allotment tab(s)).`, false);
+  } catch (err) {
+    setMessage('telemetryStatusMsg', 'Snapshot error: ' + err.message, true);
+  }
+}
+
+async function clearTelemetryLedger() {
+  try {
+    const res = await fetch('/api/telemetry/clear', { method: 'POST' });
+    const data = await res.json();
+    if (res.ok && data.ok) {
+      renderAllotmentConsole([]);
+      const metaEl = document.getElementById('telemetryConsoleMeta');
+      if (metaEl) metaEl.textContent = 'Telemetry ledgers and snapshots cleared.';
+      setMessage('telemetryStatusMsg', 'Telemetry ledgers and snapshots cleared.', false);
+      loadTelemetrySummary();
+    }
+  } catch (err) {
+    setMessage('telemetryStatusMsg', 'Clear failed: ' + err.message, true);
+  }
+}
+
 async function fetchUrlContext() {
   const url = document.getElementById('urlInput').value.trim();
   if (!url) return;
@@ -2614,7 +2994,8 @@ async function sendMessage() {
       profile_filename: activeProfileData ? activeProfileData._filename : null,
       current_temper: activeTemper,
       url_context: attachedUrlContext,
-      history: priorHistory
+      history: priorHistory,
+      canvas_preview_enabled: Boolean(canvasPreviewEnabled)
     };
     if (thinkingLevel) {
       chatPayload.thinking_level = thinkingLevel;
@@ -2840,6 +3221,9 @@ async function applyModifiedAttachment(btn) {
 }
 
 function showView(viewName) {
+  if (viewName === 'canvas' && !canvasPreviewEnabled) {
+    return;
+  }
   currentView = viewName;
   document.getElementById('viewChat').style.display = viewName === 'chat' ? 'flex' : 'none';
   const canvasEl = document.getElementById('viewCanvas');
@@ -2852,8 +3236,6 @@ function showView(viewName) {
   document.getElementById('viewSettings').style.display = viewName === 'settings' ? 'flex' : 'none';
   const jobsEl = document.getElementById('viewJobs');
   if (jobsEl) jobsEl.style.display = viewName === 'jobs' ? 'flex' : 'none';
-  const pulseEl = document.getElementById('viewPulse');
-  if (pulseEl) pulseEl.style.display = viewName === 'pulse' ? 'flex' : 'none';
   document.querySelectorAll('.view-tab').forEach(tab => tab.classList.toggle('active', tab.dataset.view === viewName));
   if (viewName === 'settings') {
     loadGlobalSystemInstruction();
@@ -2869,12 +3251,10 @@ function showView(viewName) {
   }
   if (viewName === 'history') {
     loadHistoryLogs();
+    loadTelemetrySummary();
   }
   if (viewName === 'jobs') {
     loadJobsView();
-  }
-  if (viewName === 'pulse') {
-    loadPulsatorStatus();
   }
   if (viewName === 'canvas') {
     const badge = document.getElementById('canvasTabBadge');
@@ -3339,6 +3719,21 @@ function updateCanvasDotUI(enabled) {
   canvasPreviewEnabled = Boolean(enabled);
   const dot = document.getElementById('canvasLiveDot');
   if (dot) dot.classList.toggle('live', canvasPreviewEnabled);
+  const tabBtn = document.getElementById('tabBtnCanvas');
+  if (tabBtn) {
+    tabBtn.disabled = !canvasPreviewEnabled;
+    tabBtn.setAttribute('aria-disabled', String(!canvasPreviewEnabled));
+    tabBtn.title = canvasPreviewEnabled
+      ? 'Open Web Preview Canvas'
+      : 'Canvas disabled — enable Web Preview Canvas (AI Context) in Tools tab';
+  }
+  if (!canvasPreviewEnabled) {
+    const tabBadge = document.getElementById('canvasTabBadge');
+    if (tabBadge) tabBadge.style.display = 'none';
+    if (currentView === 'canvas') {
+      showView('chat');
+    }
+  }
 }
 
 async function loadCanvasStatus() {
@@ -3380,6 +3775,7 @@ async function updateCanvasPreviewConfig(enabled) {
 }
 
 function renderToCanvas(html, title = '', autoSwitch = false) {
+  if (!canvasPreviewEnabled) return;
   currentCanvasHtml = String(html || '');
   currentCanvasTitle = String(title || '').trim();
   const editor = document.getElementById('canvasSourceText');
@@ -3505,112 +3901,6 @@ window.addEventListener('DOMContentLoaded', () => { init(); loadCanvasStatus(); 
   });
 })();
 
-async function loadPulsatorStatus() {
-  try {
-    const res = await fetch('/api/pulsator/status');
-    const data = await res.json();
-    const meta = document.getElementById('pulseMetaLine');
-    if (!data.ok) {
-      if (meta) meta.textContent = 'Error: ' + (data.error || 'unknown');
-      return;
-    }
-    const mode = data.killswitch_mode || 'HALT';
-    const badge = document.getElementById('pulseKsBadge');
-    if (badge) {
-      badge.textContent = 'KILLSWITCH: ' + mode;
-      badge.className = 'pulse-badge ' + (mode === 'HALT' ? 'halt' : mode === 'PAUSE' ? 'pause' : '');
-    }
-    if (meta) {
-      meta.textContent = `Format ${data.format_version} · Pending Signals: ${data.counts.signals_pending} · Pending Tasks: ${data.counts.tasks_pending} · Paused: ${data.counts.tasks_paused}`;
-    }
-    const chBody = document.getElementById('pulseChannelsBody');
-    if (chBody) {
-      chBody.innerHTML = (data.channels || []).map(c =>
-        `<tr><td>${escapeHtml(c.channel_key)}</td><td>${escapeHtml(c.domain)}</td><td>${c.interval_sec}s</td><td>${escapeHtml(c.status)}</td><td>${escapeHtml(c.last_tick_utc || '—')}</td></tr>`
-      ).join('') || '<tr><td colspan="5">No channels registered</td></tr>';
-    }
-    const pausedSet = new Set((data.paused_tasks || []).map(p => p.task_fk));
-    const tBody = document.getElementById('pulseTasksBody');
-    if (tBody) {
-      tBody.innerHTML = (data.tasks || []).map(t => {
-        const btn = pausedSet.has(t.record_uuid)
-          ? `<button class="pulse-btn" onclick="resumePulsatorTask(${jsArg(t.record_uuid)})">Resume</button>`
-          : '';
-        return `<tr><td>${escapeHtml(t.task_key)}</td><td>${escapeHtml(t.channel_key || '—')}</td><td>${t.priority}</td><td>${escapeHtml(t.status)}</td><td>${btn}</td></tr>`;
-      }).join('') || '<tr><td colspan="5">Queue empty</td></tr>';
-    }
-    const hbBody = document.getElementById('pulseHeartbeatsBody');
-    if (hbBody) {
-      hbBody.innerHTML = (data.heartbeats || []).slice().reverse().map(h =>
-        `<tr><td>${escapeHtml(h.channel_key || '—')}</td><td>${escapeHtml(h.outcome)}</td><td>${h.duration_ms}</td><td>${escapeHtml(h.summary || '')}</td></tr>`
-      ).join('') || '<tr><td colspan="4">No heartbeats yet</td></tr>';
-    }
-  } catch (err) {
-    const meta = document.getElementById('pulseMetaLine');
-    if (meta) meta.textContent = 'Pulsator fetch error: ' + err.message;
-  }
-}
-
-async function setPulsatorKillswitch(mode) {
-  const scope = document.getElementById('pulseKsScope').value;
-  const reason = document.getElementById('pulseKsReason').value;
-  const res = await fetch('/api/pulsator/killswitch', {
-    method: 'POST', headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({scope, mode, reason})
-  });
-  const data = await res.json();
-  document.getElementById('pulseKsFeedback').textContent = data.ok ? `${scope} -> ${mode}` : (data.error || 'Failed');
-  loadPulsatorStatus();
-}
-
-async function dispatchPulsatorSignal() {
-  const target_channel = document.getElementById('pulseTargetChannel').value;
-  const signal_type = document.getElementById('pulseSignalType').value;
-  const message = document.getElementById('pulseMessage').value;
-  const res = await fetch('/api/pulsator/signal', {
-    method: 'POST', headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({target_channel, signal_type, message})
-  });
-  const data = await res.json();
-  document.getElementById('pulseDispatchFeedback').textContent = data.ok ? `Dispatched ${data.signal_uuid}` : (data.error || 'Failed');
-  loadPulsatorStatus();
-}
-
-async function enqueuePulsatorTask() {
-  const channel_key = document.getElementById('pulseTargetChannel').value;
-  const action = document.getElementById('pulseSignalType').value || 'pulse_task';
-  const summary = document.getElementById('pulseMessage').value;
-  const res = await fetch('/api/pulsator/task', {
-    method: 'POST', headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({channel_key, action, summary, priority: 3})
-  });
-  const data = await res.json();
-  document.getElementById('pulseDispatchFeedback').textContent = data.ok ? `Enqueued ${data.task_uuid}` : (data.error || 'Failed');
-  loadPulsatorStatus();
-}
-
-async function triggerPulsatorTick() {
-  const channel_key = document.getElementById('pulseTargetChannel').value;
-  const res = await fetch('/api/pulsator/tick', {
-    method: 'POST', headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({channel_key})
-  });
-  const data = await res.json();
-  document.getElementById('pulseDispatchFeedback').textContent = data.ok
-    ? `Tick ${channel_key}: ${data.outcome} (${data.summary || ''})`
-    : (data.error || 'Failed');
-  loadPulsatorStatus();
-}
-
-async function resumePulsatorTask(task_uuid) {
-  await fetch('/api/pulsator/task/resume', {
-    method: 'POST', headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({task_uuid})
-  });
-  loadPulsatorStatus();
-}
-
-
 let jobsPollTimer = null;
 
 function syncJobsPollTimer(isRunning) {
@@ -3646,16 +3936,17 @@ async function loadJobsList() {
       if (meta) meta.textContent = 'Error: ' + (data.error || 'unknown');
       return;
     }
-    const ap = data.auto_pulse || {};
+    const ap = data.conductor || {};
     syncJobsPollTimer(Boolean(ap.running));
+    const runMode = data.run_mode || 'RUN';
     if (badge) {
       badge.textContent = ap.running
-        ? `AUTO-PULSE: ${ap.job_slug} (${ap.ticks_run}/${ap.max_ticks})`
-        : `AUTO-PULSE: ${ap.last_outcome || 'IDLE'}`;
-      badge.className = 'pulse-badge ' + (ap.running ? '' : (data.killswitch_mode === 'HALT' ? 'halt' : ''));
+        ? `CONDUCTOR: ${ap.job_slug} (${ap.ticks_run}/${ap.max_ticks})`
+        : `CONDUCTOR: ${ap.last_outcome || 'IDLE'}`;
+      badge.className = 'pulse-badge ' + (ap.running ? '' : (runMode === 'HALT' ? 'halt' : ''));
     }
     if (meta) {
-      meta.textContent = `${data.jobs.length} job(s) · Killswitch: ${data.killswitch_mode} · ${ap.last_message || 'Ready'}`;
+      meta.textContent = `${data.jobs.length} job(s) · Mode: ${runMode} · ${ap.last_message || 'Ready'}`;
     }
     const prev = sel ? sel.value : '';
     if (sel) {
@@ -3752,7 +4043,7 @@ async function stepSelectedJob() {
   await loadJobsList();
 }
 
-async function startJobAutoPulse() {
+async function startJobConductor() {
   const slug = document.getElementById('jobActiveSelect').value;
   const fb = document.getElementById('jobRunFeedback');
   if (!slug) return;
@@ -3767,15 +4058,15 @@ async function startJobAutoPulse() {
     })
   });
   const data = await res.json();
-  if (fb) fb.textContent = data.ok ? `Auto-pulse started for ${slug}` : (data.error || 'Failed to start');
+  if (fb) fb.textContent = data.ok ? `JobConductor started for ${slug}` : (data.error || 'Failed to start');
   await loadJobsList();
 }
 
-async function stopJobAutoPulse() {
+async function stopJobConductor() {
   const fb = document.getElementById('jobRunFeedback');
   const res = await fetch('/api/jobs/auto/stop', {method: 'POST'});
   const data = await res.json();
-  if (fb) fb.textContent = data.ok ? 'Auto-pulse stopped.' : (data.error || 'Failed');
+  if (fb) fb.textContent = data.ok ? 'JobConductor stopped.' : (data.error || 'Failed');
   await loadJobsList();
 }
 

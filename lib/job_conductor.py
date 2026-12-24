@@ -1,9 +1,9 @@
 """
-Library:         pulsator_job_coordinator.py
+Library:         job_conductor.py
 Family:          Chat105
-Module Purpose:  Coordinator bridging Lib_PY/Job (JobRunner), Lib_PY/Pulsator (105SF bus + 105a killswitch),
-                 a pure BEJSON 105a Profile Ledger, and Chat105's AI_Core dispatcher for auto-pulsed multi-step jobs.
-Version:         1.0.0
+Module Purpose:  JobConductor bridging Lib_PY/Job (JobRunner), a pure BEJSON 105a Profile Ledger,
+                 and Chat105's AI_Core dispatcher for multi-step specialist jobs.
+Version:         1.1.0
 Release_Version: 320
 Author:          Elton Boehnen · boehnenelton2024@gmail.com
 """
@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 _LIB_DIR = Path(__file__).resolve().parent
-for _fam in ("Core", "Pulsator", "Job", "AI_Core", "AI_Extensions"):
+for _fam in ("Core", "Job", "AI_Core", "AI_Extensions"):
     _fam_dir = _LIB_DIR / _fam
     if _fam_dir.is_dir() and str(_fam_dir) not in sys.path:
         sys.path.insert(0, str(_fam_dir))
@@ -37,7 +37,7 @@ import lib_bejson_Job_job_core as jc  # noqa: E402
 import lib_bejson_Job_job_runner as jr  # noqa: E402
 import lib_bejson_Job_job_validator as jv  # noqa: E402
 
-logger = logging.getLogger("pulsator_job_coordinator")
+logger = logging.getLogger("job_conductor")
 
 _SLUG_RE = re.compile(r"[^a-z0-9]+")
 _TOKEN_RE = re.compile(r"[a-z0-9_]+")
@@ -115,30 +115,28 @@ def _row_to_dict(doc: Dict[str, Any], row: List[Any]) -> Dict[str, Any]:
     return rec
 
 
-class PulsatorJobCoordinator:
+class JobConductor:
     """
-    Coordinates Lib_PY/Job multi-step execution with:
+    Conducts Lib_PY/Job multi-step execution with:
       - Pure BEJSON 105a Profile Ledger (auto-synced from Chat105/profiles/*.105.bejson)
-      - Lib_PY/Pulsator 105SF bus & 105a fail-closed killswitch
-      - Chat105 AI_Core dispatcher (isolated pulse:job:<slug>:<profile> sessions)
-      - Background auto-pulse loop until job_complete, max_ticks, gate pause, or HALT
+      - Native in-process run-mode guard (RUN / PAUSE / HALT)
+      - Chat105 AI_Core dispatcher (isolated job:<slug>:<profile> sessions)
+      - Background auto-run loop until job_complete, max_ticks, gate pause, or HALT
     """
+
+    VALID_RUN_MODES = ("RUN", "PAUSE", "HALT")
 
     def __init__(
         self,
         jobs_root: Path,
         profiles_dir: Path,
         ledger_path: Path,
-        pulsator_bus: Any,
-        pulsator_killswitch: Any,
         ai_executor_factory: Optional[Callable[[str, Dict[str, Any], str], jr.Executor]] = None,
     ) -> None:
         self.jobs_root = Path(jobs_root)
         self.jobs_dir = self.jobs_root / "jobs"
         self.profiles_dir = Path(profiles_dir)
         self.ledger_path = Path(ledger_path)
-        self.bus = pulsator_bus
-        self.killswitch = pulsator_killswitch
         self.ai_executor_factory = ai_executor_factory
 
         self.jobs_dir.mkdir(parents=True, exist_ok=True)
@@ -148,6 +146,8 @@ class PulsatorJobCoordinator:
         self._step_lock = threading.Lock()
         self._stop_event = threading.Event()
         self._auto_thread: Optional[threading.Thread] = None
+        self._run_mode: str = "RUN"
+        self._run_mode_reason: str = "Ready"
         self._auto_state: Dict[str, Any] = {
             "running": False,
             "job_slug": None,
@@ -165,6 +165,21 @@ class PulsatorJobCoordinator:
             "stopped_at": None,
         }
         self.ensure_ledger_initialized()
+
+    def get_run_mode(self) -> Tuple[str, str]:
+        with self._lock:
+            return self._run_mode, self._run_mode_reason
+
+    def set_run_mode(self, mode: str, reason: str = "") -> Tuple[str, str]:
+        clean = str(mode or "").strip().upper()
+        if clean not in self.VALID_RUN_MODES:
+            raise ValueError(f"Invalid run mode: {mode!r}; expected one of {self.VALID_RUN_MODES}")
+        with self._lock:
+            self._run_mode = clean
+            self._run_mode_reason = str(reason or f"Mode set to {clean}").strip()
+            if clean != "RUN":
+                self._stop_event.set()
+            return self._run_mode, self._run_mode_reason
 
     # ── Profile Ledger (Pure 105a) ───────────────────────────────────────────
 
@@ -460,7 +475,7 @@ class PulsatorJobCoordinator:
             "tasks": tasks_out,
         }
 
-    # ── Single Coordinator Step (Pulsator Killswitch + Ledger + JobRunner) ──
+    # ── Single Coordinator Step (Run-Mode Guard + Ledger + JobRunner) ───────
 
     def _load_profile_dict(self, profile_key: str) -> Dict[str, Any]:
         safe_key = _validate_profile_key(profile_key)
@@ -514,14 +529,14 @@ class PulsatorJobCoordinator:
         min_words: int = 1,
         executor_override: Optional[jr.Executor] = None,
     ) -> Dict[str, Any]:
-        # 1. Fail-closed 105a killswitch check
-        mode, reason = self.killswitch.check("ai_core")
+        # 1. Native run-mode guard check
+        mode, reason = self.get_run_mode()
         if mode != "RUN":
             return {
                 "ok": False,
-                "outcome": f"KILLSWITCH_{mode}",
-                "killswitch_mode": mode,
-                "error": f"Blocked by 105a killswitch ({mode}): {reason}",
+                "outcome": f"MODE_{mode}",
+                "run_mode": mode,
+                "error": f"Blocked by job run mode ({mode}): {reason}",
                 "job_complete": False,
             }
 
@@ -546,7 +561,7 @@ class PulsatorJobCoordinator:
             routing_mode=routing_mode,
             pinned_profile=pinned_profile,
         )
-        session_id = f"pulse:job:{path.stem}:{profile_key}"
+        session_id = f"job:{path.stem}:{profile_key}"
 
         if executor_override is not None:
             executor = executor_override
@@ -577,30 +592,6 @@ class PulsatorJobCoordinator:
                 "summary": f"Job '{path.stem}' has no pending tasks.",
             }
 
-        # Emit telemetry signal onto 105SF Pulsator bus
-        sig_type = "JOB_COMPLETE" if step_res.job_complete else ("JOB_STEP_DONE" if step_res.passed else "JOB_GATE_PAUSED")
-        try:
-            self.bus.dispatch_signal(
-                "ai_core",
-                sig_type,
-                {
-                    "job_slug": path.stem,
-                    "task_id": step_res.task_id,
-                    "task_name": step_res.task_name,
-                    "profile_key": profile_key,
-                    "match_reason": pick_reason,
-                    "session_id": session_id,
-                    "passed": step_res.passed,
-                    "reasons": step_res.reasons,
-                    "staged_path": step_res.staged_path,
-                    "job_complete": step_res.job_complete,
-                    "duration_ms": duration_ms,
-                },
-                target_channel_key="chat105",
-            )
-        except Exception as exc:
-            logger.warning("Pulsator bus signal emit failed: %s", exc)
-
         return {
             "ok": True,
             "outcome": "OK" if step_res.passed else "GATE_FAILED",
@@ -612,13 +603,13 @@ class PulsatorJobCoordinator:
             **step_res.as_dict(),
         }
 
-    # ── Background Auto-Pulse Until Goal Met ─────────────────────────────────
+    # ── Background JobConductor Loop Until Goal Met ──────────────────────────
 
-    def auto_pulse_status(self) -> Dict[str, Any]:
+    def conductor_status(self) -> Dict[str, Any]:
         with self._lock:
             return dict(self._auto_state)
 
-    def start_auto_pulse(
+    def start_conductor(
         self,
         slug: str,
         *,
@@ -632,7 +623,7 @@ class PulsatorJobCoordinator:
     ) -> Dict[str, Any]:
         with self._lock:
             if self._auto_thread and self._auto_thread.is_alive():
-                raise RuntimeError(f"Auto-pulse is already running for job '{self._auto_state.get('job_slug')}'")
+                raise RuntimeError(f"JobConductor is already running for job '{self._auto_state.get('job_slug')}'")
             path = self._job_path(slug)
             if not path.exists():
                 raise FileNotFoundError(f"Job '{slug}' not found")
@@ -650,7 +641,7 @@ class PulsatorJobCoordinator:
                 "last_outcome": "STARTING",
                 "last_profile": None,
                 "last_task_id": None,
-                "last_message": f"Auto-pulse started for '{path.stem}'",
+                "last_message": f"JobConductor started for '{path.stem}'",
                 "started_at": _utc_now(),
                 "stopped_at": None,
             })
@@ -701,11 +692,11 @@ class PulsatorJobCoordinator:
                         self._auto_state["running"] = False
                         self._auto_state["stopped_at"] = _utc_now()
 
-            self._auto_thread = threading.Thread(target=_loop, name=f"pulsator-job-{path.stem}", daemon=True)
+            self._auto_thread = threading.Thread(target=_loop, name=f"job-conductor-{path.stem}", daemon=True)
             self._auto_thread.start()
             return dict(self._auto_state)
 
-    def stop_auto_pulse(self) -> Dict[str, Any]:
+    def stop_conductor(self) -> Dict[str, Any]:
         self._stop_event.set()
         thread = self._auto_thread
         if thread and thread.is_alive():

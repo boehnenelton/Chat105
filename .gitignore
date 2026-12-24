@@ -9,6 +9,9 @@ dev/screenshots/
 *.log.*
 logs/
 debug.txt
-debug.txt.rotatelock
+debug.txt.*
 server.log
 history/
+data/telemetry/
+data/chat_logs/
+bubble_*.json

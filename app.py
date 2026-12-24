@@ -38,7 +38,7 @@ CONTEXT_DATA_DIR = SCRIPT_DIR / "data" / "context_bubble"
 CHAT_LOGS_DIR = SCRIPT_DIR / "history"
 HISTORY_DIR = CHAT_LOGS_DIR
 
-for module_path in (LIB_DIR, LIB_DIR / "Core", LIB_DIR / "Pulsator", LIB_DIR / "AI_Core", LIB_DIR / "AI_Extensions"):
+for module_path in (LIB_DIR, LIB_DIR / "Core", LIB_DIR / "Job", LIB_DIR / "AI_Core", LIB_DIR / "AI_Extensions"):
     if module_path.exists() and str(module_path) not in sys.path:
         sys.path.insert(0, str(module_path))
 
@@ -129,6 +129,8 @@ from lib_bejson_AI_Core_tooling_sandbox import (
     read_session_tool_output_logs,
 )
 from chat_profile_bridge import ProfileModularPreParser, ProfileModularRenderer
+from context_bubble_viewer import parse_bubble_sections, simulate_outgoing_bubble
+from telemetry_ledger import TelemetryLedger
 
 class _RedactingLogFilter(logging.Filter):
     """Scrub key/token-shaped text from every log record (server.log, werkzeug request lines, exceptions)."""
@@ -1174,6 +1176,87 @@ def api_context_bubble_config():
     })
 
 
+@app.route("/api/context_bubble/simulate", methods=["POST"])
+def api_context_bubble_simulate():
+    """Simulate an outgoing Context Bubble turn without calling any AI provider or mutating live state."""
+    data = request.get_json(silent=True) or {}
+    mock_prompt = str(data.get("prompt") or "").strip() or "Simulated outgoing prompt check."
+    profile_filename = str(data.get("profile_filename") or "").strip()
+    active_tool = str(data.get("active_tool") or "").strip() or None
+    url_context = data.get("url_context")
+    history = data.get("history") if isinstance(data.get("history"), list) else []
+    try:
+        current_temper = max(0, min(100, int(data.get("current_temper", 0))))
+    except (TypeError, ValueError):
+        return jsonify({"ok": False, "error": "current_temper must be an integer"}), 400
+
+    profile_dict: Optional[Dict[str, Any]] = None
+    effective_profile_filename = profile_filename or "default.105.bejson"
+    try:
+        target_path = safe_child_path(PROFILES_DIR, effective_profile_filename)
+    except ValueError:
+        return jsonify({"ok": False, "error": "Invalid profile filename"}), 400
+    if target_path.exists():
+        try:
+            p_doc = ai_profiles_load(target_path)
+            profile_dict = ai_profiles_row(p_doc, 0)
+        except Exception as exc:
+            logger.warning("Bubble simulation failed loading profile %s: %s", effective_profile_filename, exc)
+
+    if "canvas_preview_enabled" in data and data.get("canvas_preview_enabled") is not None:
+        canvas_enabled = bool(data.get("canvas_preview_enabled"))
+    else:
+        canvas_enabled = bool(dispatcher.tooling_registry.config_manager.is_canvas_preview_enabled())
+
+    knowledge_context = ""
+    tool_names: List[str] = []
+    if active_tool:
+        tool_entry = interactions_coordinator.get_tool(active_tool)
+        if tool_entry and tool_entry.get("system_instruction"):
+            knowledge_context = str(tool_entry["system_instruction"])
+        tool_names = [active_tool]
+    elif dispatcher.tooling_registry.is_enabled():
+        active_tooling_sys = dispatcher.tooling_registry.get_active_system()
+        if active_tooling_sys is not None:
+            discovered_dir_tools = {t["name"] for t in interactions_coordinator.list_tools()}
+            enabled_dir_tools = interactions_coordinator._enabled_tool_names
+            for decl in active_tooling_sys.build_provider_tools():
+                d_name = str(decl.get("name") or "")
+                if d_name in discovered_dir_tools and d_name not in enabled_dir_tools:
+                    continue
+                if d_name:
+                    tool_names.append(d_name)
+        manifest_block = build_compact_tool_manifest(dispatcher.tooling_registry)
+        if manifest_block:
+            knowledge_context = manifest_block
+
+    try:
+        result = simulate_outgoing_bubble(
+            mock_prompt,
+            context_dir=CONTEXT_DATA_DIR,
+            config_dir=CONFIG_DIR,
+            active_profile=profile_dict,
+            current_temper=current_temper,
+            url_context=url_context,
+            history=history,
+            knowledge_context=knowledge_context or None,
+            global_system_instruction_prefix=get_active_global_system_instruction_prefix(),
+            bubble_interval_override=get_context_injection_frequency(),
+            canvas_preview_enabled=canvas_enabled,
+            tool_names=tool_names,
+        )
+        write_debug_log("context_bubble_simulated", {
+            "chars": result["raw_assembled_chars"],
+            "used_tokens": (result.get("bubble") or {}).get("used_tokens", 0),
+            "canvas_preview_enabled": result["canvas_preview_enabled"],
+            "skipped_allotments": result["skipped_allotments"],
+        })
+        return jsonify(result)
+    except Exception as exc:
+        logger.warning("Context bubble simulation failed: %s", exc)
+        return jsonify({"ok": False, "error": "Unable to simulate Context Bubble"}), 500
+
+
 @app.route("/api/tools", methods=["GET"])
 def api_tools_list():
     """List available tools discovered in the Tools/ directory."""
@@ -1275,6 +1358,9 @@ def api_tooling_config():
     for b_key in boolean_keys:
         if b_key in data:
             cfg.update_setting(b_key, bool(data[b_key]))
+            if b_key == "canvas_preview_enabled":
+                app_config["canvas_preview_enabled"] = bool(cfg.is_canvas_preview_enabled())
+                _persist_app_config_dict()
 
     if "active_tooling_system" in data:
         requested_sys = str(data.get("active_tooling_system") or "").strip().lower()
@@ -1315,9 +1401,12 @@ def api_canvas_config():
         cfg.set_canvas_preview_enabled(bool(data["canvas_preview_enabled"]))
     elif "enabled" in data:
         cfg.set_canvas_preview_enabled(bool(data["enabled"]))
+    effective = bool(cfg.is_canvas_preview_enabled())
+    app_config["canvas_preview_enabled"] = effective
+    _persist_app_config_dict()
     return jsonify({
         "status": "success",
-        "canvas_preview_enabled": bool(cfg.is_canvas_preview_enabled()),
+        "canvas_preview_enabled": effective,
     })
 
 
@@ -1566,9 +1655,10 @@ def api_chat():
     if not profile_dict or not profile_dict.get("Max_Response_Tokens"):
         request_payload["max_output_tokens"] = get_default_max_response_tokens()
     if "canvas_preview_enabled" in data and data.get("canvas_preview_enabled") is not None:
-        request_payload["canvas_preview_enabled"] = bool(data.get("canvas_preview_enabled"))
-    elif app_config.get("canvas_preview_enabled") is not None:
-        request_payload["canvas_preview_enabled"] = bool(app_config.get("canvas_preview_enabled"))
+        canvas_enabled_effective = bool(data.get("canvas_preview_enabled"))
+    else:
+        canvas_enabled_effective = bool(dispatcher.tooling_registry.config_manager.is_canvas_preview_enabled())
+    request_payload["canvas_preview_enabled"] = canvas_enabled_effective
 
     per_profile = is_per_profile_sessions_enabled()
     coordinator_session_id = _coordinator_session_key(session_id, profile_filename)
@@ -1617,20 +1707,48 @@ def api_chat():
     })
 
     debug_errors_list: List[str] = []
+    used_fallback = False
+    profile_display_name = str((profile_dict or {}).get("Name") or "Assistant")
+    sent_tool_names = [
+        str(t.get("name") or "")
+        for t in (request_payload.get("tools") or [])
+        if isinstance(t, dict) and t.get("name")
+    ]
+    if active_tool and active_tool not in sent_tool_names:
+        sent_tool_names.append(active_tool)
     try:
         try:
             response_envelope = dispatcher.dispatch(request_payload, provider=target_provider)
         except Exception as primary_exc:
             debug_errors_list.append(redact_secrets(f"{type(primary_exc).__name__}: {primary_exc}"))
+            elapsed_primary_ms = int((time.time() - turn_t0) * 1000)
             write_debug_log("chat_primary_error", {
                 "provider": target_provider,
                 "model": canonical_model,
-                "elapsed_ms": int((time.time() - turn_t0) * 1000),
+                "elapsed_ms": elapsed_primary_ms,
                 "error_type": type(primary_exc).__name__,
                 "error": str(primary_exc),
             })
-            if target_provider == "geminiinteractions" and not explicit_provider:
+            will_fallback = bool(target_provider == "geminiinteractions" and not explicit_provider)
+            if will_fallback:
+                try:
+                    telemetry_ledger.record_error(
+                        session_id=session_id,
+                        profile_name=profile_display_name,
+                        provider=target_provider,
+                        model=canonical_model,
+                        stage="primary_dispatch",
+                        error_type=type(primary_exc).__name__,
+                        message=str(primary_exc),
+                        error_code=str(getattr(primary_exc, "code", "") or ""),
+                        http_status=int(getattr(primary_exc, "status_code", 0) or 0),
+                        recovered=True,
+                        latency_ms=elapsed_primary_ms,
+                    )
+                except Exception as tel_exc:
+                    logger.warning("Failed recording primary error telemetry: %s", tel_exc)
                 logger.warning(f"Gemini Interactions dispatch error ({primary_exc}); attempting geminirest fallback.")
+                used_fallback = True
                 fallback_payload = dict(request_payload)
                 fallback_payload.pop("previous_interaction_id", None)
                 fallback_payload.pop("inputs", None)
@@ -1731,6 +1849,50 @@ def api_chat():
             except Exception as tool_log_exc:
                 logger.warning(f"Failed to append per-session 105a tool output log: {tool_log_exc}")
 
+        effective_canvas_preview = (
+            response_envelope.get("canvas_preview")
+            if canvas_enabled_effective and isinstance(response_envelope.get("canvas_preview"), dict)
+            else {
+                "enabled": False,
+                "action": "none",
+                "html": "",
+                "title": "",
+                "bytes": 0,
+                "commands": [],
+                "code_blocks": [],
+            }
+        )
+        telemetry_snapshot_name = ""
+        try:
+            tel_rec = telemetry_ledger.record_turn(
+                session_id=session_id,
+                profile_name=str(telemetry.get("name") or profile_display_name),
+                provider=str(response_envelope.get("provider", target_provider)),
+                model=model_used,
+                status="FALLBACK_OK" if used_fallback else "OK",
+                latency_ms=int((time.time() - turn_t0) * 1000),
+                prompt=prompt,
+                system_instruction=str(getattr(profile_pre_parser, "last_system_instruction", "") or ""),
+                response_text=raw_text,
+                thought_text=thought_text,
+                usage=token_usage_data,
+                bubble=bubble_telemetry,
+                canvas_enabled=canvas_enabled_effective,
+                canvas_action=str(effective_canvas_preview.get("action") or "none"),
+                tool_names=sent_tool_names,
+                tool_calls=tool_calls_data,
+                thinking_level=requested_thinking_level,
+                previous_interaction_id=str(request_payload.get("previous_interaction_id") or ""),
+                interaction_id=interaction_id,
+                save_bubble_snapshot=debug_enabled_flag,
+                message_key=interaction_id or session_id,
+            )
+            telemetry_snapshot_name = str(tel_rec.get("snapshot_file") or "")
+            if debug_enabled_flag and isinstance(debug_log_payload, dict) and telemetry_snapshot_name:
+                debug_log_payload["bubble_snapshot_file"] = telemetry_snapshot_name
+        except Exception as tel_exc:
+            logger.warning("Failed recording turn telemetry: %s", tel_exc)
+
         try:
             append_session_chat_log(
                 CHAT_LOGS_DIR,
@@ -1756,6 +1918,7 @@ def api_chat():
             "provider": str(response_envelope.get("provider", target_provider)),
             "active_tool": active_tool,
             "telemetry": telemetry,
+            "telemetry_snapshot": telemetry_snapshot_name,
             "context_bubble": bubble_telemetry,
             "file_modifications": file_modifications,
             "unchecked_attachment_ids": unchecked_ids,
@@ -1763,27 +1926,55 @@ def api_chat():
             "model": str(response_envelope.get("model", canonical_model)),
             "token_usage": token_usage_data,
             "tool_calls": tool_calls_data,
-            "canvas_preview": response_envelope.get("canvas_preview") or {
-                "enabled": False,
-                "action": "none",
-                "html": "",
-                "title": "",
-                "bytes": 0,
-                "commands": [],
-                "code_blocks": [],
-            },
+            "canvas_preview": effective_canvas_preview,
         })
     except Exception as exc:
         logger.error(f"Chat dispatch exception: {exc}")
+        elapsed_err_ms = int((time.time() - turn_t0) * 1000)
         debug_errors_list.append(redact_secrets(f"{type(exc).__name__}: {exc}"))
         write_debug_log("chat_dispatch_exception", {
             "session_id": session_id,
             "provider": target_provider,
             "model": canonical_model,
-            "elapsed_ms": int((time.time() - turn_t0) * 1000),
+            "elapsed_ms": elapsed_err_ms,
             "error_type": type(exc).__name__,
             "error": str(exc),
         })
+        try:
+            telemetry_ledger.record_error(
+                session_id=session_id,
+                profile_name=profile_display_name,
+                provider=target_provider,
+                model=canonical_model,
+                stage="chat_dispatch",
+                error_type=type(exc).__name__,
+                message=str(exc),
+                error_code=str(getattr(exc, "code", "") or ""),
+                http_status=int(getattr(exc, "status_code", 502) or 502),
+                recovered=False,
+                latency_ms=elapsed_err_ms,
+            )
+            telemetry_ledger.record_turn(
+                session_id=session_id,
+                profile_name=profile_display_name,
+                provider=target_provider,
+                model=canonical_model,
+                status="ERROR",
+                latency_ms=elapsed_err_ms,
+                prompt=prompt,
+                system_instruction=str(getattr(profile_pre_parser, "last_system_instruction", "") or ""),
+                bubble=dict(getattr(profile_pre_parser, "last_bubble", {}) or {}),
+                canvas_enabled=canvas_enabled_effective,
+                tool_names=sent_tool_names,
+                thinking_level=requested_thinking_level,
+                previous_interaction_id=str(request_payload.get("previous_interaction_id") or ""),
+                error_code=str(getattr(exc, "code", "") or type(exc).__name__),
+                error_summary=str(exc),
+                save_bubble_snapshot=is_debug_logging_enabled(),
+                message_key=session_id,
+            )
+        except Exception as tel_exc:
+            logger.warning("Failed recording error turn telemetry: %s", tel_exc)
         debug_enabled_flag = is_debug_logging_enabled()
         error_debug_log_payload = (
             {
@@ -1820,159 +2011,90 @@ def api_chat():
         return jsonify(error_payload), 502
 
 
-# ─── Pulsator 105SF Control Plane & Killswitch API ───────────────────────────
-PULSATOR_DATA_DIR = SCRIPT_DIR / "data" / "pulsator"
-PULSATOR_BUS_PATH = PULSATOR_DATA_DIR / "pulsator_bus.105sf.bejson"
-PULSATOR_KILLSWITCH_PATH = PULSATOR_DATA_DIR / "pulsator_killswitch.105a.bejson"
-
-from lib_bejson_Pulsator_core import KillswitchGuard, PulsatorBus, PulseRunner
-from lib_bejson_Pulsator_errors import PulsatorError
-
-pulsator_bus = PulsatorBus(PULSATOR_BUS_PATH)
-pulsator_killswitch = KillswitchGuard(PULSATOR_KILLSWITCH_PATH)
-pulsator_bus.ensure_initialized()
-pulsator_killswitch.ensure_initialized(default_mode="RUN", updated_by="chat105_init")
-if pulsator_bus.get_channel("chat105") is None:
-    pulsator_bus.register_channel("chat105", "chat", interval_sec=10, status="ACTIVE")
-if pulsator_bus.get_channel("ai_core") is None:
-    pulsator_bus.register_channel("ai_core", "ai", interval_sec=15, status="IDLE")
-if pulsator_bus.get_channel("automation") is None:
-    pulsator_bus.register_channel("automation", "automation", interval_sec=15, status="IDLE")
+# ─── Turn Telemetry, AI Perception Snapshots & Error Ledger (105a) ───────────
+TELEMETRY_DATA_DIR = SCRIPT_DIR / "data" / "telemetry"
+telemetry_ledger = TelemetryLedger(TELEMETRY_DATA_DIR, max_snapshots=40, redactor=redact_secrets)
 
 
-@app.route("/api/pulsator/status", methods=["GET"])
-def api_pulsator_status():
+@app.route("/api/telemetry/summary", methods=["GET"])
+def api_telemetry_summary():
+    """Return aggregate token usage, latency, model/profile breakdowns, recent turns, and error ledger."""
     try:
-        return jsonify({"ok": True, **pulsator_bus.status_snapshot(pulsator_killswitch)})
+        limit = int(request.args.get("limit", 50))
+    except (TypeError, ValueError):
+        limit = 50
+    try:
+        return jsonify(telemetry_ledger.get_summary(limit=limit))
     except Exception as exc:
-        logger.warning("Pulsator status failed: %s", exc)
-        return jsonify({"ok": False, "error": "Unable to read Pulsator status"}), 500
+        logger.warning("Telemetry summary failed: %s", exc)
+        return jsonify({"ok": False, "error": "Unable to read telemetry summary"}), 500
 
 
-@app.route("/api/pulsator/killswitch", methods=["POST"])
-def api_pulsator_killswitch():
-    data = request.get_json(silent=True) or {}
-    scope = str(data.get("scope") or "GLOBAL").strip()
-    mode = str(data.get("mode") or "").strip().upper()
-    reason = str(data.get("reason") or f"Updated from Chat105 Pulse Tab ({mode})").strip()[:300]
-    updated_by = str(data.get("updated_by") or "chat105_user").strip()[:80]
+@app.route("/api/telemetry/snapshots", methods=["GET"])
+def api_telemetry_snapshots():
+    """Return available debug bubble snapshots (newest first) for the Snapshot Combo Box."""
     try:
-        rule = pulsator_killswitch.set_mode(scope, mode, reason, updated_by=updated_by)
-        scope_mode = pulsator_killswitch.check(scope)[0]
-        global_mode = pulsator_killswitch.check("GLOBAL")[0]
-        return jsonify({
-            "ok": True,
-            "rule": rule,
-            "killswitch_mode": scope_mode,
-            "scope_mode": scope_mode,
-            "global_mode": global_mode,
-        })
-    except PulsatorError as exc:
-        return jsonify({"ok": False, "error": str(exc), "error_code": exc.code}), 400
+        summary = telemetry_ledger.get_summary(limit=40)
+        snaps = []
+        for t in summary.get("recent_turns", []):
+            sf = str(t.get("snapshot_file") or "").strip()
+            if sf and (telemetry_ledger.snapshots_dir / sf).is_file():
+                snaps.append({
+                    "snapshot_file": sf,
+                    "timestamp_utc": t.get("timestamp_utc", ""),
+                    "session_id": t.get("session_id", ""),
+                    "profile_name": t.get("profile_name", ""),
+                    "model": t.get("model", ""),
+                    "status": t.get("status", ""),
+                    "total_tokens": t.get("total_tokens", 0),
+                    "latency_ms": t.get("latency_ms", 0),
+                })
+        return jsonify({"ok": True, "snapshots": snaps, "count": len(snaps)})
+    except Exception as exc:
+        logger.warning("Telemetry snapshots list failed: %s", exc)
+        return jsonify({"ok": False, "error": "Unable to list snapshots"}), 500
 
 
-@app.route("/api/pulsator/signal", methods=["POST"])
-def api_pulsator_signal():
-    data = request.get_json(silent=True) or {}
-    source = str(data.get("source_channel_key") or data.get("source_channel") or "chat105").strip()
-    target = str(data.get("target_channel_key") or data.get("target_channel") or "ai_core").strip()
-    sig_type = str(data.get("signal_type") or "CHAT_SIGNAL").strip()[:80]
-    payload = data.get("payload")
-    if payload is None:
-        payload = {"message": str(data.get("message") or "").strip()[:2000]}
-    elif not isinstance(payload, dict):
-        return jsonify({"ok": False, "error": "payload must be a JSON object"}), 400
+@app.route("/api/telemetry/snapshot/<snapshot_name>", methods=["GET"])
+def api_telemetry_snapshot(snapshot_name: str):
+    """Return the redacted raw perception snapshot + parsed per-allotment sections for a recorded turn."""
     try:
-        sig_uuid = pulsator_bus.dispatch_signal(source, sig_type, payload, target_channel_key=target)
-        return jsonify({"ok": True, "signal_uuid": sig_uuid})
-    except PulsatorError as exc:
-        return jsonify({"ok": False, "error": str(exc), "error_code": exc.code}), 400
-
-
-@app.route("/api/pulsator/task", methods=["POST"])
-def api_pulsator_task():
-    data = request.get_json(silent=True) or {}
-    channel = str(data.get("channel_key") or "ai_core").strip()
-    action = str(data.get("action") or "pulse_task").strip()[:80]
-    summary = str(data.get("summary") or "").strip()[:2000]
-    try:
-        priority = int(data.get("priority", 5))
-    except (ValueError, TypeError):
-        return jsonify({"ok": False, "error": "priority must be an integer"}), 400
-    priority = max(1, min(99, priority))
-    try:
-        task_uuid = pulsator_bus.enqueue_task(
-            {"action": action, "summary": summary, "origin": "chat105_pulse_tab"},
-            channel_key=channel,
-            priority=priority,
+        snap = telemetry_ledger.read_snapshot(snapshot_name)
+        parsed_sections = parse_bubble_sections(
+            str(snap.get("perceived_system_instruction") or ""),
+            snap.get("bubble") if isinstance(snap.get("bubble"), dict) else None,
+            skipped_allotments=snap.get("skipped_allotments") if isinstance(snap.get("skipped_allotments"), list) else None,
         )
-        return jsonify({"ok": True, "task_uuid": task_uuid})
-    except PulsatorError as exc:
-        return jsonify({"ok": False, "error": str(exc), "error_code": exc.code}), 400
+        return jsonify({"ok": True, "snapshot": snap, "parsed_sections": parsed_sections})
+    except ValueError as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+    except FileNotFoundError as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 404
+    except Exception as exc:
+        logger.warning("Telemetry snapshot read failed: %s", exc)
+        return jsonify({"ok": False, "error": "Unable to read snapshot"}), 500
 
 
-@app.route("/api/pulsator/task/resume", methods=["POST"])
-def api_pulsator_task_resume():
-    data = request.get_json(silent=True) or {}
-    target_uuid = str(data.get("task_uuid") or data.get("pause_uuid") or "").strip()
-    if not target_uuid:
-        return jsonify({"ok": False, "error": "task_uuid or pause_uuid is required"}), 400
+@app.route("/api/telemetry/clear", methods=["POST"])
+def api_telemetry_clear():
+    """Clear stored telemetry ledgers and perception snapshots."""
     try:
-        resumed = pulsator_bus.resume_task(target_uuid)
-        return jsonify({"ok": True, "task_uuid": resumed})
-    except PulsatorError as exc:
-        return jsonify({"ok": False, "error": str(exc), "error_code": exc.code}), 404
+        return jsonify(telemetry_ledger.clear())
+    except Exception as exc:
+        logger.warning("Telemetry clear failed: %s", exc)
+        return jsonify({"ok": False, "error": "Unable to clear telemetry"}), 500
 
 
-@app.route("/api/pulsator/tick", methods=["POST"])
-def api_pulsator_tick():
-    data = request.get_json(silent=True) or {}
-    channel = str(data.get("channel_key") or "ai_core").strip()
-    domain = "ai" if channel == "ai_core" else ("automation" if channel == "automation" else "generic")
-
-    def _safe_tick_handler(ctx):
-        sigs = ctx.get("signals", [])
-        task = ctx.get("task")
-        if task:
-            spec = task.get("task_spec") or {}
-            summary = f"{channel} executed {spec.get('action', 'task')} (isolated session pulse:{channel})"
-            ctx["bus"].dispatch_signal(
-                channel,
-                "TASK_RESULT",
-                {"task_key": task.get("task_key"), "summary": summary},
-                target_channel_key="chat105",
-            )
-            return {"summary": summary}
-        return {"summary": f"{channel} processed {len(sigs)} signal(s)"}
-
-    try:
-        runner = PulseRunner(pulsator_bus, pulsator_killswitch, channel, _safe_tick_handler, domain=domain)
-        res = runner.run_once()
-        return jsonify({
-            "ok": True,
-            "channel_key": res.channel_key,
-            "outcome": res.outcome,
-            "duration_ms": res.duration_ms,
-            "killswitch_mode": res.killswitch_mode,
-            "signals_processed": res.signals_processed,
-            "task_uuid": res.task_uuid,
-            "summary": res.summary,
-        })
-    except PulsatorError as exc:
-        logger.warning("Pulsator tick failed: %s", exc)
-        return jsonify({"ok": False, "error": str(exc), "error_code": exc.code}), 500
-
-
-# ─── Job Manager & Profile Ledger Coordinator (Lib_PY/Job + Pulsator) ────────
+# ─── JobConductor & Profile Ledger (Lib_PY/Job) ──────────────────────────────
 JOBS_DATA_DIR = SCRIPT_DIR / "data" / "jobs"
-PROFILE_LEDGER_PATH = PULSATOR_DATA_DIR / "profile_ledger.105a.bejson"
+PROFILE_LEDGER_PATH = JOBS_DATA_DIR / "profile_ledger.105a.bejson"
 
 import threading as _job_threading
-from pulsator_job_coordinator import (
+from job_conductor import (
     MAX_API_INTERVAL_SEC,
     MAX_AUTO_TICKS,
     MIN_API_INTERVAL_SEC,
-    PulsatorJobCoordinator,
+    JobConductor,
 )
 import lib_bejson_Job_job_runner as _job_runner_mod
 
@@ -1980,7 +2102,7 @@ _JOB_DISPATCH_LOCK = _job_threading.Lock()
 
 
 def _make_job_ai_executor(profile_key: str, profile_dict: Dict[str, Any], session_id: str):
-    """Build a Lib_PY/Job executor backed by Chat105's AI_Core dispatcher on an isolated pulse session."""
+    """Build a Lib_PY/Job executor backed by Chat105's AI_Core dispatcher on an isolated job session."""
     def _executor(package: Dict[str, Any]) -> str:
         prompt_text = _job_runner_mod.JobRunner.render_prompt(package)
         payload: Dict[str, Any] = {
@@ -2015,12 +2137,10 @@ def _make_job_ai_executor(profile_key: str, profile_dict: Dict[str, Any], sessio
     return _executor
 
 
-job_coordinator = PulsatorJobCoordinator(
+job_conductor = JobConductor(
     jobs_root=JOBS_DATA_DIR,
     profiles_dir=PROFILES_DIR,
     ledger_path=PROFILE_LEDGER_PATH,
-    pulsator_bus=pulsator_bus,
-    pulsator_killswitch=pulsator_killswitch,
     ai_executor_factory=_make_job_ai_executor,
 )
 
@@ -2030,9 +2150,9 @@ def api_jobs_list():
     try:
         return jsonify({
             "ok": True,
-            "jobs": job_coordinator.list_jobs(),
-            "auto_pulse": job_coordinator.auto_pulse_status(),
-            "killswitch_mode": pulsator_killswitch.check("ai_core")[0],
+            "jobs": job_conductor.list_jobs(),
+            "conductor": job_conductor.conductor_status(),
+            "run_mode": job_conductor.get_run_mode()[0],
         })
     except Exception as exc:
         logger.warning("Job list failed: %s", exc)
@@ -2047,7 +2167,7 @@ def api_jobs_create():
     tasks = data.get("tasks") or []
     overwrite = bool(data.get("overwrite", False))
     try:
-        job_info = job_coordinator.create_job(title, tasks, slug=slug, overwrite=overwrite)
+        job_info = job_conductor.create_job(title, tasks, slug=slug, overwrite=overwrite)
         return jsonify({"ok": True, "job": job_info})
     except FileExistsError as exc:
         return jsonify({"ok": False, "error": str(exc)}), 409
@@ -2061,7 +2181,7 @@ def api_jobs_create():
 @app.route("/api/jobs/ledger", methods=["GET"])
 def api_jobs_ledger():
     try:
-        entries = job_coordinator.list_profile_ledger()
+        entries = job_conductor.list_profile_ledger()
         return jsonify({"ok": True, "entries": entries, "count": len(entries)})
     except Exception as exc:
         logger.warning("Profile ledger read failed: %s", exc)
@@ -2071,8 +2191,8 @@ def api_jobs_ledger():
 @app.route("/api/jobs/ledger/sync", methods=["POST"])
 def api_jobs_ledger_sync():
     try:
-        job_coordinator.sync_profile_ledger()
-        entries = job_coordinator.list_profile_ledger()
+        job_conductor.sync_profile_ledger()
+        entries = job_conductor.list_profile_ledger()
         return jsonify({"ok": True, "entries": entries, "count": len(entries)})
     except Exception as exc:
         logger.warning("Profile ledger sync failed: %s", exc)
@@ -2089,7 +2209,7 @@ def api_jobs_ledger_update():
         priority_val = None
         if "priority" in data and data.get("priority") is not None:
             priority_val = int(data.get("priority"))
-        updated = job_coordinator.update_ledger_entry(
+        updated = job_conductor.update_ledger_entry(
             profile_key,
             enabled=data.get("enabled") if "enabled" in data else None,
             domain_tags=data.get("domain_tags") if "domain_tags" in data else None,
@@ -2105,7 +2225,7 @@ def api_jobs_ledger_update():
 
 @app.route("/api/jobs/auto/stop", methods=["POST"])
 def api_jobs_auto_stop():
-    return jsonify({"ok": True, "auto_pulse": job_coordinator.stop_auto_pulse()})
+    return jsonify({"ok": True, "conductor": job_conductor.stop_conductor()})
 
 
 @app.route("/api/jobs/<slug>", methods=["GET"])
@@ -2113,9 +2233,9 @@ def api_jobs_detail(slug: str):
     try:
         return jsonify({
             "ok": True,
-            "job": job_coordinator.inspect_job(slug),
-            "auto_pulse": job_coordinator.auto_pulse_status(),
-            "killswitch_mode": pulsator_killswitch.check("ai_core")[0],
+            "job": job_conductor.inspect_job(slug),
+            "conductor": job_conductor.conductor_status(),
+            "run_mode": job_conductor.get_run_mode()[0],
         })
     except FileNotFoundError as exc:
         return jsonify({"ok": False, "error": str(exc)}), 404
@@ -2131,7 +2251,7 @@ def api_jobs_step(slug: str):
     except (ValueError, TypeError):
         return jsonify({"ok": False, "error": "min_words must be an integer"}), 400
     try:
-        res = job_coordinator.step_job(
+        res = job_conductor.step_job(
             slug,
             routing_mode=str(data.get("routing_mode") or "auto-ledger"),
             pinned_profile=data.get("pinned_profile") or None,
@@ -2164,7 +2284,7 @@ def api_jobs_auto_start(slug: str):
         return jsonify({"ok": False, "error": f"max_ticks must be between 1 and {MAX_AUTO_TICKS}"}), 400
     min_words = max(1, min(5000, min_words))
     try:
-        state = job_coordinator.start_auto_pulse(
+        state = job_conductor.start_conductor(
             slug,
             interval_sec=interval_sec,
             max_ticks=max_ticks,
@@ -2173,7 +2293,7 @@ def api_jobs_auto_start(slug: str):
             gate_profile=str(data.get("gate_profile") or "standard"),
             min_words=min_words,
         )
-        return jsonify({"ok": True, "auto_pulse": state})
+        return jsonify({"ok": True, "conductor": state})
     except FileNotFoundError as exc:
         return jsonify({"ok": False, "error": str(exc)}), 404
     except (ValueError, TypeError, RuntimeError) as exc:

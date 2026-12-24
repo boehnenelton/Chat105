@@ -28,13 +28,38 @@ for p in (_CORE_DIR, _AI_CORE_DIR, _AI_EXT_DIR):
     if p.exists() and str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
-from lib_bejson_AI_Core_context_bubble import ai_bubble_prepare
+from lib_bejson_AI_Core_context_bubble import (
+    REFRESH_TURN,
+    ai_bubble_prepare,
+    ai_bubble_register_allotment,
+)
 from lib_bejson_AI_Core_parser_base import BaseModularParser
-from lib_bejson_AI_Core_canvas_preview import strip_canvas_directives
+from lib_bejson_AI_Core_canvas_preview import (
+    build_canvas_preview_context,
+    strip_canvas_directives,
+)
 from lib_bejson_AI_Core_renderer_base import BaseRenderer
 from lib_bejson_AI_Extensions_profile_compiler import ProfileCompiler2
 
 logger = logging.getLogger("chat_profile_bridge")
+
+
+def _build_canvas_preview_allotment(ctx: Any) -> str:
+    """Return Web Preview Canvas instructions only when explicitly enabled via checkbox."""
+    if not bool(getattr(ctx, "extras", {}).get("canvas_preview_enabled", False)):
+        return ""
+    return build_canvas_preview_context()
+
+
+ai_bubble_register_allotment(
+    "canvas_preview",
+    _build_canvas_preview_allotment,
+    label="Canvas Preview",
+    rank=7,
+    pct=5.0,
+    refresh=REFRESH_TURN,
+    directive="Web Preview Canvas live rendering instructions (active only when Canvas checkbox is enabled).",
+)
 
 
 class ProfileModularPreParser(BaseModularParser):
@@ -53,6 +78,7 @@ class ProfileModularPreParser(BaseModularParser):
         self.session_temper_cache: Dict[str, int] = {}
         self.last_telemetry: Dict[str, Any] = {}
         self.last_bubble: Dict[str, Any] = {}
+        self.last_system_instruction: str = ""
 
     def set_active_profile(self, profile_dict: Dict[str, Any]) -> None:
         self.active_profile_dict = profile_dict
@@ -146,18 +172,22 @@ class ProfileModularPreParser(BaseModularParser):
                 knowledge_context=knowledge_context if knowledge_context else None,
                 author_override=author_override if author_override else None,
             )
+            canvas_enabled_flag = bool(incoming_request_payload_dict.get("canvas_preview_enabled", False))
             bubble_extras = {
                 "profile_instruction": compiled_profile_instruction,
                 "url_context": url_context,
                 "attached_file_ids": incoming_request_payload_dict.get("attached_file_ids"),
                 "history": incoming_request_payload_dict.get("history") or [],
+                "canvas_preview_enabled": canvas_enabled_flag,
             }
             interval_override = incoming_request_payload_dict.get("bubble_interval_override")
+            bubble_skip = () if canvas_enabled_flag else ("canvas_preview",)
             bubble_result = ai_bubble_prepare(
                 context_dir=Path(bubble_ctx_dir),
                 config_dir=Path(bubble_cfg_dir),
                 user_msg=user_prompt,
                 extras=bubble_extras,
+                skip=bubble_skip,
                 interval_override=interval_override,
             )
             bubble_text = str(bubble_result.get("text") or "").strip()
@@ -199,6 +229,7 @@ class ProfileModularPreParser(BaseModularParser):
                 if assembled_sys_instruction
                 else global_system_prefix_text
             )
+        self.last_system_instruction = str(incoming_request_payload_dict.get("system_instruction") or "")
 
         # Parameter governance from Core v3 profile
         temperature = profile.get("Temperature")

@@ -35,11 +35,11 @@ Every profile in `profiles/*.105.bejson` MUST belong to one of two clear classif
    - **Required Characteristics:** Literal functional role, explicit operational scope, strict output/validation contracts, and zero roleplay or backstory fluff.
    - **AI_Core Configuration:** Explicit `Job_Type` + `Job_Instructions`, `Persona_Depth_Enabled: false`, `Tools_Enabled: true`, low-to-focused `Temperature` (`0.1–0.4`), and canonical domain reference material stored in `Contextual_Knowledge`.
 
-## Pulsator 105SF & Job Coordinator Rules (v2.2.2 / PKG 129)
-- Keep `data/pulsator/pulsator_bus.105sf.bejson` (6-entity `105SF`), `data/pulsator/pulsator_killswitch.105a.bejson` (`105a` fail-closed), and `data/pulsator/profile_ledger.105a.bejson` (`105a` primitive-only) strictly valid pure Integrity Era BEJSON.
-- Never share live chat `previous_interaction_id` chains with background Pulsator/Job ticks; always isolate sessions under `pulse:<channel>` or `pulse:job:<slug>:<profile>`.
-- Keep `lib/Core`, `lib/AI_Core`, `lib/AI_Extensions`, `lib/Job`, and `lib/Pulsator` byte-synced with `libraries_105/Lib_PY/`.
-- Validate all inline UI handlers with `jsArg(...)` and run `dev/test_hardening.py`, `dev/test_pulsator_integration.py`, and `dev/test_job_manager_coordinator.py` before packaging.
+## JobConductor & Profile Ledger Rules
+- Keep `data/jobs/profile_ledger.105a.bejson` (`105a` primitive-only) strictly valid pure Integrity Era BEJSON.
+- Never share live chat `previous_interaction_id` chains with background Job ticks; always isolate sessions under `job:<slug>:<profile>`.
+- Keep `lib/Core`, `lib/AI_Core`, `lib/AI_Extensions`, and `lib/Job` byte-synced with `libraries_105/Lib_PY/`.
+- Validate all inline UI handlers with `jsArg(...)` and run `dev/test_hardening.py` and `dev/test_job_manager_coordinator.py` before packaging.
 
 ### Canvas Live Preview (v2.3.0 / PKG 130)
 - **AI_Core Gate**: `canvas_preview_enabled` in `lib/AI_Core/config/ai_global_config.105a.bejson` (toggleable in the **Canvas** or **Tools** tab, or via `/api/canvas/config`).

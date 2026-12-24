@@ -10,5 +10,5 @@
   "debug_logging": true,
   "per_profile_sessions": true,
   "tooling_system_locked": true,
-  "canvas_preview_enabled": true
+  "canvas_preview_enabled": false
 }

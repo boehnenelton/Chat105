@@ -302,13 +302,11 @@ Verifies the `AI_Core` Interactions dispatch pipeline from the terminal:
 - **License**: **PolyForm Noncommercial License 1.0.0** (`PolyForm-Noncommercial-1.0.0`)
 - **Author**: Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 
-## Pulsator 105SF Control Plane, Jobs Tab & Profile Ledger (v2.2.2 / PKG 129)
+## Jobs Tab & JobConductor
 
-Chat105 includes a pure BEJSON 105 autonomous control plane and multi-step Job Coordinator:
-- **Pulse Tab (`/api/pulsator/*`)**: Manages the 6-entity `data/pulsator/pulsator_bus.105sf.bejson` bus, the fail-closed `data/pulsator/pulsator_killswitch.105a.bejson` (`RUN` / `PAUSE` / `HALT`), signal/task dispatch, manual ticks, and paused-task resumption.
-- **Jobs Tab (`/api/jobs/*`)**: Backed by `Lib_PY/Job` (`JobRunner` + declarative `GateConfig`) and `lib/pulsator_job_coordinator.py`. Runs multi-step jobs one task per pulse tick on isolated `pulse:job:<slug>:<profile>` sessions until `job_complete=True`, `max_ticks`, gate failure, or killswitch `PAUSE`/`HALT`.
-- **Profile Ledger (`data/pulsator/profile_ledger.105a.bejson`)**: Pure BEJSON `105a` registry auto-synced from `profiles/*.105.bejson` that routes tasks to enabled specialist profiles by domain tags, priority, or explicit `profile:<key>` pinning.
-- **Background Daemons (`pulsator_daemons/`)**: Run `python3 pulsator_daemons/AI_Core_Pulse.py --interval 15` (supports `job_step` delegation) and `Automation_Pulse.py --interval 15` alongside `app.py`.
+Chat105 includes a pure BEJSON 105 multi-step **JobConductor**:
+- **Jobs Tab (`/api/jobs/*`)**: Backed by `Lib_PY/Job` (`JobRunner` + declarative `GateConfig`) and `lib/job_conductor.py` (`JobConductor`). Runs multi-step jobs one task per step on isolated `job:<slug>:<profile>` sessions until `job_complete=True`, `max_ticks`, gate failure, or native `PAUSE`/`HALT`.
+- **Profile Ledger (`data/jobs/profile_ledger.105a.bejson`)**: Pure BEJSON `105a` registry auto-synced from `profiles/*.105.bejson` that routes tasks to enabled specialist profiles by domain tags, priority, or explicit `profile:<key>` pinning.
 
 ### Canvas Live Preview (v2.3.0 / PKG 130)
 - **AI_Core Gate**: `canvas_preview_enabled` in `lib/AI_Core/config/ai_global_config.105a.bejson` (toggleable in the **Canvas** or **Tools** tab, or via `/api/canvas/config`).
