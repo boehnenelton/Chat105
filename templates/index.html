@@ -261,9 +261,42 @@ html, body {
 .msg-row.assistant { align-items: flex-start; }
 
 .msg-header-bar {
-  display: flex; align-items: center; gap: 8px; font-family: var(--mono);
-  font-size: .62rem; color: var(--text-dim); padding: 0 4px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  width: 100%; font-family: var(--mono); font-size: .62rem; color: var(--text-dim);
+  padding: 2px 4px;
 }
+.msg-header-toggle {
+  display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0;
+  cursor: pointer; user-select: none; padding: 2px 0;
+}
+.msg-header-toggle:hover { color: var(--text); }
+.msg-row.user .msg-header-toggle { justify-content: flex-end; }
+.msg-chevron {
+  display: inline-block; font-size: .68rem; line-height: 1; color: var(--text-dim);
+  transition: transform .15s; flex-shrink: 0;
+}
+.msg-row.collapsed .msg-chevron { transform: rotate(-90deg); }
+.msg-row.collapsed .msg-bubble { display: none; }
+.msg-row.collapsed .msg-header-bar {
+  border-bottom: 1px solid var(--border); padding-bottom: 5px;
+}
+.msg-header-actions {
+  display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+}
+.msg-select-cb {
+  width: 13px; height: 13px; accent-color: var(--red); cursor: pointer; margin: 0;
+}
+.msg-raw-copy-btn {
+  display: none; background: var(--bg); border: 1px solid var(--border-hi); border-radius: 0;
+  color: var(--text); font-family: var(--mono); font-size: .6rem; padding: 1px 6px;
+  cursor: pointer; line-height: 1.4;
+}
+.msg-raw-copy-btn:hover { border-color: var(--red); background: var(--red); color: #ffffff; }
+.msg-row.selected .msg-raw-copy-btn { display: inline-flex; align-items: center; gap: 3px; }
+.toolbar-btn.copy-raw-btn {
+  border-radius: 0; border-color: var(--red); color: var(--red);
+}
+.toolbar-btn.copy-raw-btn:hover { background: var(--red); color: #ffffff; }
 .msg-bubble {
   padding: 14px 18px; border-radius: 10px; max-width: 100%;
   line-height: 1.65; word-break: break-word; font-size: .88rem;
@@ -870,6 +903,12 @@ html, body {
         <button class="toolbar-btn" id="attachBtn" onclick="toggleUrlDrawer()" title="Attach URL Context">
           <span class="toolbar-icon">📎</span>
           <span>Attach</span>
+        </button>
+        <button class="toolbar-btn copy-raw-btn" id="copySelectedRawBtn" onclick="copySelectedRawMessages(this)" title="Copy raw text of selected chat messages" style="display:none;">
+          <span>Copy Raw</span>
+        </button>
+        <button class="toolbar-btn" id="clearSelectedRawBtn" onclick="clearMessageSelection()" title="Clear selected messages" style="display:none; border-radius:0;">
+          <span>Clear Selection</span>
         </button>
         <div id="urlChipsContainer" class="toolbar-chips"></div>
       </div>
@@ -1596,7 +1635,9 @@ function persistCurrentClientScope(overrideScopeKey) {
 function renderMessagesFromTranscript() {
   const container = document.getElementById('messagesContainer');
   if (!container) return;
+  messageRawStore.clear();
   container.innerHTML = '';
+  updateSelectedRawToolbar();
   if (!chatTranscript.length) {
     container.innerHTML = `
       <div class="welcome-hero" id="welcomeHero">
@@ -2924,6 +2965,7 @@ function removeUrlContext() {
 function clearChat() {
   chatHistory = [];
   chatTranscript = [];
+  messageRawStore.clear();
   const prevSession = activeSessionId;
   activeSessionId = "session-" + Date.now();
   const profileFilename = activeProfileData ? activeProfileData._filename : null;
@@ -2941,6 +2983,7 @@ function clearChat() {
       <p class="welcome-desc">Conversation cleared. Pre-Parse & Render pipelines standing by.</p>
     </div>
   `;
+  updateSelectedRawToolbar();
 }
 
 function autoExpand(el) {
@@ -3059,37 +3102,174 @@ async function sendMessage() {
   }
 }
 
+let msgRowIdCounter = 0;
+const messageRawStore = new Map();
+
+function nextMsgRowId() {
+  msgRowIdCounter += 1;
+  return 'msg-' + Date.now() + '-' + msgRowIdCounter;
+}
+
+function setMessageCollapsed(row, collapsed) {
+  if (!row) return;
+  row.classList.toggle('collapsed', Boolean(collapsed));
+  const toggle = row.querySelector('.msg-header-toggle');
+  if (toggle) {
+    toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+  }
+}
+
+function collapseOlderMessages(latestRow) {
+  const container = document.getElementById('messagesContainer');
+  if (!container) return;
+  container.querySelectorAll('.msg-row').forEach(r => {
+    setMessageCollapsed(r, r !== latestRow);
+  });
+}
+
+function toggleMessageCollapse(toggleEl) {
+  const row = toggleEl && toggleEl.closest('.msg-row');
+  if (!row) return;
+  setMessageCollapsed(row, !row.classList.contains('collapsed'));
+}
+
+function handleMessageHeaderKey(e, toggleEl) {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    toggleMessageCollapse(toggleEl);
+  }
+}
+
+function toggleMessageSelect(cbEl) {
+  const row = cbEl && cbEl.closest('.msg-row');
+  if (!row) return;
+  row.classList.toggle('selected', Boolean(cbEl.checked));
+  updateSelectedRawToolbar();
+}
+
+function updateSelectedRawToolbar() {
+  const container = document.getElementById('messagesContainer');
+  const copyBtn = document.getElementById('copySelectedRawBtn');
+  const clearBtn = document.getElementById('clearSelectedRawBtn');
+  if (!copyBtn || !clearBtn) return;
+  const selectedCount = container ? container.querySelectorAll('.msg-select-cb:checked').length : 0;
+  if (selectedCount > 0) {
+    copyBtn.style.display = 'inline-flex';
+    copyBtn.innerHTML = `<span>Copy Raw (${selectedCount})</span>`;
+    clearBtn.style.display = 'inline-flex';
+  } else {
+    copyBtn.style.display = 'none';
+    clearBtn.style.display = 'none';
+  }
+}
+
+function clearMessageSelection() {
+  const container = document.getElementById('messagesContainer');
+  if (container) {
+    container.querySelectorAll('.msg-select-cb:checked').forEach(cb => {
+      cb.checked = false;
+      const row = cb.closest('.msg-row');
+      if (row) row.classList.remove('selected');
+    });
+  }
+  updateSelectedRawToolbar();
+}
+
+async function copySelectedRawMessages(triggerBtn) {
+  const container = document.getElementById('messagesContainer');
+  if (!container) return;
+  const selectedRows = Array.from(container.querySelectorAll('.msg-row')).filter(r => {
+    const cb = r.querySelector('.msg-select-cb');
+    return cb && cb.checked;
+  });
+  if (!selectedRows.length) return;
+  const parts = selectedRows.map(r => {
+    if (messageRawStore.has(r.id)) return messageRawStore.get(r.id);
+    const bubble = r.querySelector('.msg-bubble');
+    return bubble ? bubble.innerText : '';
+  });
+  const payload = parts.length === 1 ? parts[0] : parts.join('\n\n---\n\n');
+  let copied = false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(payload);
+      copied = true;
+    }
+  } catch (_clipErr) {
+    copied = false;
+  }
+  if (!copied) {
+    const ta = document.createElement('textarea');
+    ta.value = payload;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { copied = document.execCommand('copy'); } catch (_e) { copied = false; }
+    ta.remove();
+  }
+  if (copied && triggerBtn) {
+    const orig = triggerBtn.innerHTML;
+    triggerBtn.innerHTML = '✓ Copied';
+    setTimeout(() => {
+      if (triggerBtn.id === 'copySelectedRawBtn') {
+        updateSelectedRawToolbar();
+      } else {
+        triggerBtn.innerHTML = orig;
+      }
+    }, 1500);
+  }
+}
+
+function buildMessageHeaderHtml(metaHtml, selectable) {
+  const actionsHtml = selectable
+    ? `<div class="msg-header-actions" onclick="event.stopPropagation()">
+        <button type="button" class="msg-raw-copy-btn" onclick="copySelectedRawMessages(this)" title="Copy selected raw response">Copy Raw</button>
+        <input type="checkbox" class="msg-select-cb" onchange="toggleMessageSelect(this)" aria-label="Select message for raw copy" title="Select to copy raw response">
+      </div>`
+    : '';
+  return `
+    <div class="msg-header-bar">
+      <div class="msg-header-toggle" role="button" tabindex="0" aria-expanded="true" onclick="toggleMessageCollapse(this)" onkeydown="handleMessageHeaderKey(event, this)" title="Click to collapse or expand message">
+        <span class="msg-chevron" aria-hidden="true">▾</span>
+        <span>${metaHtml}</span>
+      </div>
+      ${actionsHtml}
+    </div>
+  `;
+}
+
 function appendUserMessage(text) {
   const container = document.getElementById('messagesContainer');
   const row = document.createElement('div');
+  row.id = nextMsgRowId();
   row.className = 'msg-row user';
+  messageRawStore.set(row.id, String(text || ''));
   const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
   row.innerHTML = `
-    <div class="msg-header-bar">
-      <span>You</span> · <span>${now}</span>
-    </div>
+    ${buildMessageHeaderHtml(`<span>You</span> · <span>${now}</span>`, true)}
     <div class="msg-bubble">${escapeHtml(text)}</div>
   `;
   container.appendChild(row);
+  collapseOlderMessages(row);
   container.scrollTop = container.scrollHeight;
 }
 
 function appendAssistantSkeleton() {
   const container = document.getElementById('messagesContainer');
   const row = document.createElement('div');
-  const msgId = 'msg-' + Date.now();
+  const msgId = nextMsgRowId();
   row.id = msgId;
   row.className = 'msg-row assistant';
   row.innerHTML = `
-    <div class="msg-header-bar">
-      <span>${escapeHtml(activeProfileData ? activeProfileData.Name : 'Assistant')}</span> · <span>Generating...</span>
-    </div>
+    ${buildMessageHeaderHtml(`<span>${escapeHtml(activeProfileData ? activeProfileData.Name : 'Assistant')}</span> · <span>Generating...</span>`, false)}
     <div class="msg-bubble" style="color:var(--text-dim); font-style:italic;">
       Thinking & compiling response...
     </div>
   `;
   container.appendChild(row);
+  collapseOlderMessages(row);
   container.scrollTop = container.scrollHeight;
   return msgId;
 }
@@ -3103,6 +3283,7 @@ function replaceAssistantMessage(msgId, data) {
   const bubbleInfo = data.context_bubble || {};
   const bubbleBadge = bubbleInfo.turn ? ` · <span>[Turn ${bubbleInfo.turn}${bubbleInfo.rebuilt ? ' · Bubble Rebuilt' : ''}]</span>` : '';
   const renderedHtml = data.rendered_output || `<p class="chat-p">${escapeHtml(data.text || '')}</p>`;
+  messageRawStore.set(msgId, String(data.text || ''));
   const toolCalls = Array.isArray(data.tool_calls) ? data.tool_calls : [];
   let toolTraceHtml = '';
   if (toolCalls.length) {
@@ -3139,19 +3320,16 @@ function replaceAssistantMessage(msgId, data) {
     }
   }
 
+  const headerMetaHtml = `<span>${escapeHtml(telemetry.name || (activeProfileData ? activeProfileData.Name : 'Assistant'))}</span> · <span>${now}</span>${telemetry.state_title ? ` · <span>[${escapeHtml(telemetry.state_title)}]</span>` : ''}${bubbleBadge}`;
   row.innerHTML = `
-    <div class="msg-header-bar">
-      <span>${escapeHtml(telemetry.name || (activeProfileData ? activeProfileData.Name : 'Assistant'))}</span>
-      · <span>${now}</span>
-      ${telemetry.state_title ? ` · <span>[${escapeHtml(telemetry.state_title)}]</span>` : ''}
-      ${bubbleBadge}
-    </div>
+    ${buildMessageHeaderHtml(headerMetaHtml, true)}
     <div class="msg-bubble">
       ${toolTraceHtml}
       <div class="rendered-content">${renderedHtml}</div>
       ${canvasCardHtml}
     </div>
   `;
+  collapseOlderMessages(row);
   const container = document.getElementById('messagesContainer');
   container.scrollTop = container.scrollHeight;
 }
@@ -3159,12 +3337,14 @@ function replaceAssistantMessage(msgId, data) {
 function replaceAssistantError(msgId, err) {
   const row = document.getElementById(msgId);
   if (!row) return;
+  messageRawStore.set(msgId, String(err || ''));
   row.innerHTML = `
-    <div class="msg-header-bar"><span style="color:var(--red);">Error</span></div>
+    ${buildMessageHeaderHtml('<span style="color:var(--red);">Error</span>', true)}
     <div class="msg-bubble" style="border-color:var(--red); background:var(--red-dim); color:var(--red);">
       ${escapeHtml(err)}
     </div>
   `;
+  collapseOlderMessages(row);
 }
 
 function copyCode(btn) {
