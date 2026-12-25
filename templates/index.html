@@ -626,9 +626,19 @@ html, body {
 }
 .pulse-badge.halt { border-color: var(--red); color: var(--red); background: var(--red-dim); }
 .pulse-badge.pause { color: var(--muted, #a1a1aa); }
-.pulse-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-.pulse-table th, .pulse-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+.table-container {
+  width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+}
+.pulse-table { width: 100%; min-width: max-content; border-collapse: collapse; font-size: 12px; }
+.pulse-table th, .pulse-table td {
+  text-align: left; padding: 6px 12px; border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
 .pulse-table th { font-size: 11px; text-transform: uppercase; opacity: .7; }
+.pulse-table td.cell-wrap {
+  white-space: normal; min-width: 260px; max-width: 420px; word-break: break-word;
+}
+.pulse-table td[colspan] { white-space: normal; }
 
 
 /* ── Web Preview Canvas Tab (BECSS Tri-Color) ─────────────────────────────── */
@@ -1184,7 +1194,7 @@ html, body {
               </div>
             </div>
 
-            <div class="table-container" style="margin-bottom:10px; overflow-x:auto;">
+            <div class="table-container" style="margin-bottom:10px;">
               <table class="pulse-table" id="bubbleSimAllotmentsTable">
                 <thead>
                   <tr><th>Allotment</th><th>Rank</th><th>Budget</th><th>Used</th><th>Status</th></tr>
@@ -1313,7 +1323,7 @@ html, body {
             </div>
           </div>
 
-          <div class="table-container" style="overflow-x:auto; margin-bottom:10px;">
+          <div class="table-container" style="margin-bottom:10px;">
             <table class="pulse-table">
               <thead>
                 <tr><th>Time (UTC)</th><th>Model / Profile</th><th>Status</th><th>Tokens (In/Out/Th)</th><th>Bubble</th><th>ms</th><th>Inspect</th></tr>
@@ -1339,7 +1349,7 @@ html, body {
             <pre class="bubble-console-pre" id="telemetryConsolePre">(No snapshot selected)</pre>
           </div>
 
-          <div class="table-container" style="overflow-x:auto;">
+          <div class="table-container">
             <table class="pulse-table">
               <thead>
                 <tr><th>Time (UTC)</th><th>Stage</th><th>Model</th><th>Error</th><th>Recovered</th><th>Message</th></tr>
@@ -2759,7 +2769,7 @@ async function loadTelemetrySummary() {
       const errs = Array.isArray(data.recent_errors) ? data.recent_errors : [];
       eBody.innerHTML = errs.length
         ? errs.map(e =>
-            `<tr><td>${escapeHtml(e.timestamp_utc || '')}</td><td>${escapeHtml(e.stage || '')}</td><td>${escapeHtml(e.model || '')}</td><td>${escapeHtml(e.error_type || '')}${e.error_code ? ' [' + escapeHtml(e.error_code) + ']' : ''}</td><td>${e.recovered ? 'YES' : 'NO'}</td><td>${escapeHtml(e.message_redacted || '')}</td></tr>`
+            `<tr><td>${escapeHtml(e.timestamp_utc || '')}</td><td>${escapeHtml(e.stage || '')}</td><td>${escapeHtml(e.model || '')}</td><td>${escapeHtml(e.error_type || '')}${e.error_code ? ' [' + escapeHtml(e.error_code) + ']' : ''}</td><td>${e.recovered ? 'YES' : 'NO'}</td><td class="cell-wrap">${escapeHtml(e.message_redacted || '')}</td></tr>`
           ).join('')
         : '<tr><td colspan="6">No recorded errors.</td></tr>';
     }
