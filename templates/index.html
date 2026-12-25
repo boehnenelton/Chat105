@@ -566,35 +566,96 @@ html, body {
   opacity: 0.35; cursor: not-allowed; color: var(--text-dim);
 }
 .view-tab:disabled:hover, .view-tab[aria-disabled="true"]:hover { color: var(--text-dim); }
+/* ── Unified Telemetry & Per-Allotment Bubble Console ── */
+#telemetryCard > summary { padding: 10px 12px; }
+#telemetryCard .settings-card-body { padding: 4px 8px 10px; gap: 8px; }
+.telemetry-unified {
+  border: 1px solid var(--border); border-radius: 0; background: var(--bg);
+  display: flex; flex-direction: column; min-width: 0; max-width: 100%; overflow: hidden;
+}
+.telemetry-section-label {
+  padding: 4px 10px; background: var(--bg2); border-bottom: 1px solid var(--border);
+  font-family: var(--mono); font-size: .64rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .05em; color: var(--text-mid);
+}
+.telemetry-table-scroll {
+  overflow-y: auto; -webkit-overflow-scrolling: touch; min-width: 0; max-width: 100%;
+  background: var(--bg);
+}
+.telemetry-turns-scroll { max-height: 220px; }
+.telemetry-errors-scroll { max-height: 180px; }
+.telemetry-table-scroll .pulse-table th {
+  position: sticky; top: 0; z-index: 1; background: var(--bg2); opacity: 1;
+  border-bottom: 1px solid var(--border);
+}
+.telemetry-table-scroll .pulse-table th,
+.telemetry-table-scroll .pulse-table td { padding: 5px 12px; }
+.telemetry-table-scroll .pulse-table tbody tr:last-child td { border-bottom: none; }
+
 .bubble-console {
-  border: 1px solid var(--border); border-radius: 0; background: #000000; color: #FFFFFF;
-  margin-bottom: 12px; display: flex; flex-direction: column;
+  border: none; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  border-radius: 0; background: var(--bg); color: var(--text);
+  margin: 0; display: flex; flex-direction: column; min-width: 0; max-width: 100%;
 }
 .bubble-console-bar {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--border); background: #000000;
+  display: flex; flex-direction: column; align-items: stretch; gap: 6px;
+  padding: 8px 10px; border-bottom: 1px solid var(--border); background: var(--bg2);
+  min-width: 0; max-width: 100%;
+}
+.bubble-console-title {
+  font-family: var(--mono); font-size: .7rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .05em; color: var(--text);
+  white-space: nowrap; flex-shrink: 0;
+}
+.bubble-console-controls {
+  display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0; max-width: 100%;
+}
+.bubble-console-select {
+  flex: 1 1 0; min-width: 0; width: 0; max-width: 100%;
+  padding: 5px 8px; border: 1px solid var(--border); border-radius: 0;
+  background: var(--bg); color: var(--text); font-family: var(--mono); font-size: .68rem;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.bubble-console-select:focus { border-color: var(--red); outline: none; }
+.bubble-console-copy-btn {
+  flex: 0 0 auto; white-space: nowrap; padding: 5px 10px;
+  border: 1px solid var(--border); border-radius: 0;
+  background: var(--bg); color: var(--text); font-family: var(--mono); font-size: .68rem;
+  cursor: pointer;
+}
+.bubble-console-copy-btn:hover { border-color: var(--red); background: var(--red-dim); color: var(--red); }
+@media (min-width: 640px) {
+  .bubble-console-bar { flex-direction: row; align-items: center; justify-content: space-between; }
+  .bubble-console-controls { flex: 1 1 auto; width: auto; max-width: 440px; }
 }
 .bubble-console-tabs {
-  display: flex; overflow-x: auto; gap: 0; border-bottom: 1px solid var(--border);
-  background: #000000; scrollbar-width: thin;
+  display: flex; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
+  gap: 0; border-bottom: 1px solid var(--border); background: var(--bg2);
+  scrollbar-width: thin; min-width: 0; max-width: 100%;
 }
 .bubble-console-tab {
-  flex-shrink: 0; padding: 7px 12px; border: none; border-right: 1px solid var(--border);
-  border-radius: 0; background: #000000; color: #FFFFFF; font-family: var(--mono);
+  flex: 0 0 auto; white-space: nowrap; padding: 6px 10px; border: none;
+  border-right: 1px solid var(--border); border-radius: 0;
+  background: var(--bg2); color: var(--text); font-family: var(--mono);
   font-size: .68rem; text-transform: uppercase; letter-spacing: .04em; cursor: pointer;
 }
-.bubble-console-tab:hover { background: #1a1a1a; }
-.bubble-console-tab.active { background: #DE2626; color: #FFFFFF; font-weight: 700; }
+.bubble-console-tab:hover { background: var(--bg3); color: var(--red); }
+.bubble-console-tab.active { background: var(--red); color: #FFFFFF; font-weight: 700; }
 .bubble-console-tab.skipped { opacity: 0.45; }
 .bubble-console-meta {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 6px 10px; border-bottom: 1px solid var(--border); font-family: var(--mono);
-  font-size: .68rem; color: #FFFFFF; background: #0d0d0d;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 5px 10px; border-bottom: 1px solid var(--border); font-family: var(--mono);
+  font-size: .66rem; color: var(--text-mid); background: var(--bg2); overflow-wrap: anywhere;
 }
 .bubble-console-pre {
-  margin: 0; padding: 12px; max-height: 360px; overflow: auto; white-space: pre-wrap;
-  overflow-wrap: anywhere; font-family: var(--mono); font-size: .72rem; line-height: 1.48;
-  background: #000000; color: #FFFFFF;
+  margin: 0; padding: 10px; max-height: 320px; overflow: auto; white-space: pre-wrap;
+  overflow-wrap: anywhere; font-family: var(--mono); font-size: .7rem; line-height: 1.45;
+  background: var(--bg); color: var(--text);
+}
+@media (max-width: 768px) {
+  .view-history { padding: 10px 8px 20px; gap: 10px; }
+  #telemetryCard > summary { padding: 10px 10px; }
+  #telemetryCard .settings-card-body { padding: 2px 6px 8px; }
 }
 .view-chat { flex: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 
@@ -759,6 +820,29 @@ html, body {
 .profiles-grid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px;
   padding: 8px 16px 16px;
+}
+.profile-folder-bar {
+  display: flex; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
+  gap: 6px; padding: 0 16px 10px; scrollbar-width: thin;
+}
+.profile-folder-tab {
+  flex: 0 0 auto; white-space: nowrap; padding: 4px 10px;
+  border: 1px solid var(--border); border-radius: 0;
+  background: var(--bg); color: var(--text); font-family: var(--mono);
+  font-size: .68rem; text-transform: uppercase; letter-spacing: .04em; cursor: pointer;
+}
+.profile-folder-tab:hover { border-color: var(--red); background: var(--red-dim); color: var(--red); }
+.profile-folder-tab.active { border-color: var(--red); background: var(--red); color: #FFFFFF; font-weight: 700; }
+.p-folder-badge {
+  font-family: var(--mono); font-size: .58rem; padding: 1px 5px;
+  border: 1px solid var(--border); border-radius: 0;
+  background: var(--bg); color: var(--text-mid); text-transform: uppercase;
+  flex-shrink: 0;
+}
+.profiles-empty-folder {
+  grid-column: 1 / -1; padding: 18px 12px; border: 1px solid var(--border);
+  background: var(--bg); color: var(--text-mid); font-family: var(--mono);
+  font-size: .72rem; text-align: center;
 }
 @media (max-width: 768px) {
   .profiles-grid { grid-template-columns: 1fr; }
@@ -953,6 +1037,7 @@ html, body {
             <button class="btn-new-profile" onclick="openProfileEditorModal(null)">+ New Profile</button>
           </div>
         </div>
+        <div class="profile-folder-bar" id="profileFolderBar" role="tablist" aria-label="Filter profiles by subfolder"></div>
         <div class="settings-message" id="profilesListStatus" style="padding:0 16px 6px;"></div>
         <div class="profiles-grid" id="profileList"></div>
       </div>
@@ -1323,41 +1408,45 @@ html, body {
             </div>
           </div>
 
-          <div class="table-container" style="margin-bottom:10px;">
-            <table class="pulse-table">
-              <thead>
-                <tr><th>Time (UTC)</th><th>Model / Profile</th><th>Status</th><th>Tokens (In/Out/Th)</th><th>Bubble</th><th>ms</th><th>Inspect</th></tr>
-              </thead>
-              <tbody id="telemetryTurnsBody">
-                <tr><td colspan="7">No recorded turns yet.</td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="bubble-console" id="telemetryConsolePanel">
-            <div class="bubble-console-bar">
-              <strong style="font-family:var(--mono); font-size:.72rem; text-transform:uppercase; letter-spacing:.05em;">Per-Allotment Bubble Console</strong>
-              <div style="display:flex; align-items:center; gap:6px; flex:1; justify-content:flex-end; min-width:200px;">
-                <select class="form-select" id="telemetrySnapshotSelect" onchange="onTelemetrySnapshotSelectChange()" style="max-width:340px; font-family:var(--mono); font-size:.7rem; border-radius:0;" aria-label="Select Bubble Snapshot">
-                  <option value="">Select a debug bubble snapshot...</option>
-                </select>
-                <button class="btn-secondary" style="padding:4px 10px; border-radius:0;" onclick="copyActiveConsoleTab()">Copy Tab</button>
-              </div>
+          <div class="telemetry-unified">
+            <div class="telemetry-section-label">Recent Turns</div>
+            <div class="table-container telemetry-table-scroll telemetry-turns-scroll">
+              <table class="pulse-table">
+                <thead>
+                  <tr><th>Time (UTC)</th><th>Model / Profile</th><th>Status</th><th>Tokens (In/Out/Th)</th><th>Bubble</th><th>ms</th><th>Inspect</th></tr>
+                </thead>
+                <tbody id="telemetryTurnsBody">
+                  <tr><td colspan="7">No recorded turns yet.</td></tr>
+                </tbody>
+              </table>
             </div>
-            <div class="bubble-console-tabs" id="telemetryConsoleTabs" role="tablist"></div>
-            <div class="bubble-console-meta" id="telemetryConsoleMeta">Enable Debug Logging in Settings to capture up to 40 keyed bubble snapshots, or click Inspect on a turn above.</div>
-            <pre class="bubble-console-pre" id="telemetryConsolePre">(No snapshot selected)</pre>
-          </div>
 
-          <div class="table-container">
-            <table class="pulse-table">
-              <thead>
-                <tr><th>Time (UTC)</th><th>Stage</th><th>Model</th><th>Error</th><th>Recovered</th><th>Message</th></tr>
-              </thead>
-              <tbody id="telemetryErrorsBody">
-                <tr><td colspan="6">No recorded errors.</td></tr>
-              </tbody>
-            </table>
+            <div class="bubble-console" id="telemetryConsolePanel">
+              <div class="bubble-console-bar">
+                <strong class="bubble-console-title">Per-Allotment Bubble Console</strong>
+                <div class="bubble-console-controls">
+                  <select class="bubble-console-select" id="telemetrySnapshotSelect" onchange="onTelemetrySnapshotSelectChange()" aria-label="Select Bubble Snapshot">
+                    <option value="">Select a debug bubble snapshot...</option>
+                  </select>
+                  <button class="bubble-console-copy-btn" onclick="copyActiveConsoleTab()">Copy Tab</button>
+                </div>
+              </div>
+              <div class="bubble-console-tabs" id="telemetryConsoleTabs" role="tablist"></div>
+              <div class="bubble-console-meta" id="telemetryConsoleMeta">Enable Debug Logging in Settings to capture up to 40 keyed bubble snapshots, or click Inspect on a turn above.</div>
+              <pre class="bubble-console-pre" id="telemetryConsolePre">(No snapshot selected)</pre>
+            </div>
+
+            <div class="telemetry-section-label">Recent Errors</div>
+            <div class="table-container telemetry-table-scroll telemetry-errors-scroll">
+              <table class="pulse-table">
+                <thead>
+                  <tr><th>Time (UTC)</th><th>Stage</th><th>Model</th><th>Error</th><th>Recovered</th><th>Message</th></tr>
+                </thead>
+                <tbody id="telemetryErrorsBody">
+                  <tr><td colspan="6">No recorded errors.</td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
           <div class="settings-message" id="telemetryStatusMsg"></div>
         </div>
@@ -2065,12 +2154,50 @@ async function loadModels() {
   }
 }
 
+let profileFoldersCatalog = [];
+let activeProfileFolder = 'all';
+
+function encodeProfilePath(filename) {
+  return String(filename || '').split('/').map(encodeURIComponent).join('/');
+}
+
+function setProfileFolderFilter(folder) {
+  activeProfileFolder = folder || 'all';
+  renderProfileFolderTabs();
+  renderProfileCards();
+}
+
+function renderProfileFolderTabs() {
+  const bar = document.getElementById('profileFolderBar');
+  if (!bar) return;
+  const counts = {};
+  let rootCount = 0;
+  profilesCatalog.forEach(p => {
+    const f = p.folder || '';
+    if (!f) rootCount++;
+    else counts[f] = (counts[f] || 0) + 1;
+  });
+  const folderNames = Array.from(new Set([...profileFoldersCatalog, ...Object.keys(counts)])).sort();
+  const tabs = [{ key: 'all', label: `All (${profilesCatalog.length})` }];
+  folderNames.forEach(name => {
+    tabs.push({ key: name, label: `${name} (${counts[name] || 0})` });
+  });
+  if (rootCount > 0) {
+    tabs.push({ key: 'root', label: `root (${rootCount})` });
+  }
+  bar.innerHTML = tabs.map(t => {
+    const act = activeProfileFolder === t.key;
+    return `<button class="profile-folder-tab${act ? ' active' : ''}" role="tab" aria-selected="${act}" onclick="setProfileFolderFilter(${jsArg(t.key)})">${escapeHtml(t.label)}</button>`;
+  }).join('');
+}
+
 async function loadProfiles() {
   try {
     const res = await fetch('/api/profiles');
     const data = await res.json();
     profilesCatalog = data.profiles || [];
-    document.getElementById('profilesCount').textContent = profilesCatalog.length;
+    profileFoldersCatalog = Array.isArray(data.folders) ? data.folders : [];
+    renderProfileFolderTabs();
     renderProfileCards();
     if (profilesCatalog.length > 0 && !activeProfileData) {
       const storeObj = loadClientStateStore();
@@ -2088,15 +2215,39 @@ async function loadProfiles() {
 function renderProfileCards() {
   const container = document.getElementById('profileList');
   container.innerHTML = '';
-  profilesCatalog.forEach(p => {
+  const filtered = profilesCatalog.filter(p => {
+    if (activeProfileFolder === 'all') return true;
+    if (activeProfileFolder === 'root') return !(p.folder || '');
+    return (p.folder || '') === activeProfileFolder;
+  });
+  const countEl = document.getElementById('profilesCount');
+  if (countEl) {
+    countEl.textContent = activeProfileFolder === 'all'
+      ? String(profilesCatalog.length)
+      : `${filtered.length}/${profilesCatalog.length}`;
+  }
+  if (!filtered.length) {
+    const emptyEl = document.createElement('div');
+    emptyEl.className = 'profiles-empty-folder';
+    emptyEl.textContent = activeProfileFolder === 'all'
+      ? 'No profiles found.'
+      : `No profiles in profiles/${activeProfileFolder}/`;
+    container.appendChild(emptyEl);
+    return;
+  }
+  filtered.forEach(p => {
     const card = document.createElement('div');
     card.className = 'profile-card' + (activeProfileData && activeProfileData._filename === p.filename ? ' active' : '');
     card.onclick = () => selectProfile(p.filename);
+    const folderTag = (activeProfileFolder === 'all' && p.folder)
+      ? `<span class="p-folder-badge">${escapeHtml(p.folder)}</span>`
+      : '';
     card.innerHTML = `
       <div class="p-avatar">${escapeHtml(p.avatar || '🤖')}</div>
       <div class="p-info">
         <div class="p-name-row">
           <div class="p-name">${escapeHtml(p.name)}</div>
+          ${folderTag}
           <span class="p-job-badge">${escapeHtml(p.temperature != null ? 'T:' + p.temperature : 'v3')}</span>
         </div>
         <div class="p-arch">${escapeHtml(p.archetype || '')}</div>
@@ -2125,7 +2276,7 @@ async function selectProfile(filename) {
     if (hadPreviousProfile) {
       persistCurrentClientScope();
     }
-    const res = await fetch(`/api/profile/${encodeURIComponent(filename)}`);
+    const res = await fetch(`/api/profile/${encodeProfilePath(filename)}`);
     const doc = await res.json();
     activeProfileData = doc;
     if (!activeProfileData._filename) activeProfileData._filename = filename;
@@ -3673,7 +3824,7 @@ async function openProfileEditorModal(filename) {
     document.getElementById('editorTitle').textContent = `Edit Profile · ${filename}`;
     if (delBtn) delBtn.style.display = 'inline-flex';
     try {
-      const res = await fetch(`/api/profile/${encodeURIComponent(filename)}`);
+      const res = await fetch(`/api/profile/${encodeProfilePath(filename)}`);
       const doc = await res.json();
       fillProfileEditor(doc);
     } catch(e) {

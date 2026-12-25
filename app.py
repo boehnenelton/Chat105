@@ -581,6 +581,60 @@ def build_secureenv_status() -> Dict[str, Any]:
 initialize_secureenv()
 
 
+_PROFILE_FOLDER_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
+
+
+def _validate_profile_relative_path(filename: Any) -> str:
+    """Validate a profile path confined to PROFILES_DIR (root or single safe subfolder)."""
+    if not isinstance(filename, str) or not filename.strip():
+        raise LocalGuardError("Invalid profile filename")
+    raw = filename.strip()
+    if "\\" in raw or "\x00" in raw or raw.startswith("/") or raw.endswith("/"):
+        raise LocalGuardError("Invalid profile filename")
+    parts = raw.split("/")
+    if len(parts) == 1:
+        validate_simple_filename(parts[0], required_suffix=".105.bejson")
+        normalized = parts[0]
+    elif len(parts) == 2:
+        folder, leaf = parts
+        if not _PROFILE_FOLDER_RE.fullmatch(folder):
+            raise LocalGuardError("Invalid profile folder")
+        validate_simple_filename(leaf, required_suffix=".105.bejson")
+        normalized = f"{folder}/{leaf}"
+    else:
+        raise LocalGuardError("Profile path depth exceeds 1 subfolder")
+    safe_child_path(PROFILES_DIR, normalized)
+    return normalized
+
+
+def _get_profile_folders() -> List[str]:
+    """Return sorted non-hidden subfolder names directly inside PROFILES_DIR."""
+    if not PROFILES_DIR.exists():
+        return []
+    return sorted(
+        entry.name
+        for entry in PROFILES_DIR.iterdir()
+        if entry.is_dir() and not entry.name.startswith(".") and _PROFILE_FOLDER_RE.fullmatch(entry.name)
+    )
+
+
+def _iter_profile_paths() -> List[Path]:
+    """Return sorted 105 profile paths in PROFILES_DIR root and one level of non-hidden subfolders."""
+    if not PROFILES_DIR.exists():
+        return []
+    paths: List[Path] = [
+        p for p in PROFILES_DIR.glob("*.105.bejson")
+        if p.is_file() and not p.name.startswith(".")
+    ]
+    for folder_name in _get_profile_folders():
+        folder_path = PROFILES_DIR / folder_name
+        paths.extend(
+            p for p in folder_path.glob("*.105.bejson")
+            if p.is_file() and not p.name.startswith(".")
+        )
+    return sorted(paths, key=lambda p: p.relative_to(PROFILES_DIR).as_posix().lower())
+
+
 @app.before_request
 def validate_chat_profile_filename():
     """Reject a traversal-shaped profile_filename before /api/chat runs (the chat handler itself is unchanged)."""
@@ -590,25 +644,34 @@ def validate_chat_profile_filename():
     requested_name = payload.get("profile_filename") if isinstance(payload, dict) else None
     if requested_name:
         try:
-            validate_simple_filename(requested_name, required_suffix=".105.bejson")
+            _validate_profile_relative_path(requested_name)
         except LocalGuardError:
             return jsonify({"error": "Invalid profile filename"}), 400
     return None
 
 
 # ─── Profile Management Helpers ───────────────────────────────────────────────
-def get_all_profiles() -> List[Dict[str, Any]]:
-    """Scan PROFILES_DIR for valid 105 profile documents."""
+def get_all_profiles(folder_filter: Optional[str] = None) -> List[Dict[str, Any]]:
+    """Scan PROFILES_DIR (root + single-level subfolders) for valid 105 profile documents."""
     results: List[Dict[str, Any]] = []
     if not PROFILES_DIR.exists():
         return results
 
-    for p_path in sorted(PROFILES_DIR.glob("*.105.bejson")):
+    for p_path in _iter_profile_paths():
+        rel_posix = p_path.relative_to(PROFILES_DIR).as_posix()
+        rel_parts = rel_posix.split("/")
+        folder_name = rel_parts[0] if len(rel_parts) == 2 else ""
+        if folder_filter is not None and folder_filter != "all":
+            if folder_filter == "root" and folder_name != "":
+                continue
+            if folder_filter != "root" and folder_name != folder_filter:
+                continue
         try:
             doc = ai_profiles_load(p_path)
             row = ai_profiles_row(doc)
             results.append({
-                "filename": p_path.name,
+                "filename": rel_posix,
+                "folder": folder_name,
                 "name": row.get("Name", p_path.stem),
                 "archetype": row.get("Archetype", ""),
                 "temperature": ai_profiles_resolve_core(doc).get("Temperature", 1.0),
@@ -617,7 +680,7 @@ def get_all_profiles() -> List[Dict[str, Any]]:
                 "starting_temper": row.get("Starting_Temper", 0),
             })
         except Exception as exc:
-            logger.warning(f"Skipping unreadable profile {p_path.name}: {exc}")
+            logger.warning(f"Skipping unreadable profile {rel_posix}: {exc}")
     return results
 
 
@@ -672,30 +735,35 @@ def api_models():
 
 @app.route("/api/profiles", methods=["GET"])
 def api_profiles():
-    """Return list of available BEJSON 105 profiles."""
-    profiles = get_all_profiles()
-    return jsonify({"profiles": profiles, "count": len(profiles)})
+    """Return list of available BEJSON 105 profiles and discovered subfolders."""
+    folder_filter = (request.args.get("folder") or "").strip() or None
+    if folder_filter and folder_filter not in ("all", "root") and not _PROFILE_FOLDER_RE.fullmatch(folder_filter):
+        return jsonify({"error": "Invalid profile folder"}), 400
+    folders = _get_profile_folders()
+    profiles = get_all_profiles(folder_filter=folder_filter)
+    return jsonify({"profiles": profiles, "count": len(profiles), "folders": folders})
 
 
 @app.route("/api/profile/<path:filename>", methods=["GET"])
 def api_get_profile(filename: str):
     """Return full profile fields for the requested 105 profile document."""
     try:
-        validate_simple_filename(filename, required_suffix=".105.bejson")
+        normalized = _validate_profile_relative_path(filename)
+        profile_path = safe_child_path(PROFILES_DIR, normalized)
     except LocalGuardError:
         return jsonify({"error": "Invalid profile filename"}), 400
 
-    profile_path = PROFILES_DIR / filename
     if not profile_path.exists():
-        return jsonify({"error": f"Profile '{filename}' not found"}), 404
+        return jsonify({"error": f"Profile '{normalized}' not found"}), 404
 
     try:
         doc = ai_profiles_load(profile_path)
         row = ai_profiles_row(doc)
-        row["_filename"] = filename
+        row["_filename"] = normalized
+        row["_folder"] = normalized.split("/")[0] if "/" in normalized else ""
         return jsonify(row)
     except Exception as exc:
-        logger.error(f"Error loading profile '{filename}': {exc}")
+        logger.error(f"Error loading profile '{normalized}': {exc}")
         return jsonify({"error": _safe_error(exc)}), 500
 
 
@@ -707,11 +775,18 @@ def api_save_profile():
     if not name:
         return jsonify({"error": "Profile 'Name' is required"}), 400
 
+    raw_folder = str(data.get("folder") or "").strip()
+    if raw_folder and raw_folder != "root" and not _PROFILE_FOLDER_RE.fullmatch(raw_folder):
+        return jsonify({"error": "Invalid profile folder"}), 400
+
     filename = data.get("filename") or f"{slugify_filename_stem(name, 'profile')}.105.bejson"
     if isinstance(filename, str) and not filename.endswith(".105.bejson"):
         filename = f"{filename}.105.bejson"
+    if isinstance(filename, str) and raw_folder and raw_folder != "root" and "/" not in filename:
+        filename = f"{raw_folder}/{filename}"
     try:
-        validate_simple_filename(filename, required_suffix=".105.bejson")
+        filename = _validate_profile_relative_path(filename)
+        target_path = safe_child_path(PROFILES_DIR, filename)
     except LocalGuardError:
         return jsonify({"error": "Invalid filename"}), 400
 
@@ -770,10 +845,14 @@ def api_save_profile():
         if not ai_profiles_validate(new_doc) or ai_profile_ext_validate(new_doc):
             return jsonify({"error": "Constructed profile failed 105 v3 schema validation"}), 400
 
-        target_path = PROFILES_DIR / filename
+        target_path.parent.mkdir(parents=True, exist_ok=True)
         ai_profiles_save(new_doc, target_path)
         logger.info(f"Saved BEJSON 105 profile to {target_path}")
-        return jsonify({"status": "success", "filename": filename})
+        return jsonify({
+            "status": "success",
+            "filename": filename,
+            "folder": filename.split("/")[0] if "/" in filename else "",
+        })
     except Exception as exc:
         logger.error(f"Failed to save profile '{filename}': {exc}")
         return jsonify({"error": _safe_error(exc)}), 500
@@ -782,29 +861,29 @@ def api_save_profile():
 def _delete_profile_by_filename(filename: str):
     """Validate and delete a single BEJSON 105 profile document while protecting the last profile."""
     try:
-        validate_simple_filename(filename, required_suffix=".105.bejson")
-        target_path = safe_child_path(PROFILES_DIR, filename)
+        normalized = _validate_profile_relative_path(filename)
+        target_path = safe_child_path(PROFILES_DIR, normalized)
     except LocalGuardError:
         return jsonify({"error": "Invalid profile filename"}), 400
 
     if not target_path.exists() or not target_path.is_file():
-        return jsonify({"error": f"Profile '{filename}' not found"}), 404
+        return jsonify({"error": f"Profile '{normalized}' not found"}), 404
 
-    existing_profiles = sorted(PROFILES_DIR.glob("*.105.bejson"))
+    existing_profiles = _iter_profile_paths()
     if len(existing_profiles) <= 1:
         return jsonify({"error": "Cannot delete the last remaining profile."}), 400
 
     try:
         target_path.unlink()
-        remaining_count = len(list(PROFILES_DIR.glob("*.105.bejson")))
+        remaining_count = len(_iter_profile_paths())
         logger.info(f"Deleted BEJSON 105 profile {target_path}")
         return jsonify({
             "status": "success",
-            "deleted": filename,
+            "deleted": normalized,
             "remaining_count": remaining_count,
         })
     except OSError as exc:
-        logger.error(f"Failed to delete profile '{filename}': {exc}")
+        logger.error(f"Failed to delete profile '{normalized}': {exc}")
         return jsonify({"error": _safe_error(exc)}), 500
 
 
@@ -1191,17 +1270,18 @@ def api_context_bubble_simulate():
         return jsonify({"ok": False, "error": "current_temper must be an integer"}), 400
 
     profile_dict: Optional[Dict[str, Any]] = None
-    effective_profile_filename = profile_filename or "default.105.bejson"
+    effective_profile_filename = profile_filename or "technical/default.105.bejson"
     try:
-        target_path = safe_child_path(PROFILES_DIR, effective_profile_filename)
-    except ValueError:
+        normalized_sim_profile = _validate_profile_relative_path(effective_profile_filename)
+        target_path = safe_child_path(PROFILES_DIR, normalized_sim_profile)
+    except LocalGuardError:
         return jsonify({"ok": False, "error": "Invalid profile filename"}), 400
     if target_path.exists():
         try:
             p_doc = ai_profiles_load(target_path)
             profile_dict = ai_profiles_row(p_doc, 0)
         except Exception as exc:
-            logger.warning("Bubble simulation failed loading profile %s: %s", effective_profile_filename, exc)
+            logger.warning("Bubble simulation failed loading profile %s: %s", normalized_sim_profile, exc)
 
     if "canvas_preview_enabled" in data and data.get("canvas_preview_enabled") is not None:
         canvas_enabled = bool(data.get("canvas_preview_enabled"))
@@ -1596,14 +1676,15 @@ def api_chat():
     profile_dict: Optional[Dict[str, Any]] = None
     profile_doc: Optional[Dict[str, Any]] = None
     if profile_filename:
-        profile_path = PROFILES_DIR / profile_filename
-        if profile_path.exists():
-            try:
+        try:
+            normalized_chat_profile = _validate_profile_relative_path(profile_filename)
+            profile_path = safe_child_path(PROFILES_DIR, normalized_chat_profile)
+            if profile_path.exists():
                 doc = ai_profiles_load(profile_path)
                 profile_doc = doc
                 profile_dict = {**ai_profiles_row(doc), **ai_profiles_resolve_core(doc)}
-            except Exception as exc:
-                logger.warning(f"Could not load requested profile '{profile_filename}': {exc}")
+        except Exception as exc:
+            logger.warning(f"Could not load requested profile '{profile_filename}': {exc}")
 
     # Fallback to first profile if none specified or loaded
     if not profile_dict:

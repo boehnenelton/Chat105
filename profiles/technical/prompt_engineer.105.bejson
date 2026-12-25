@@ -9,217 +9,182 @@
     {
       "name": "Name",
       "type": "string",
-      "field_uuid": "1b09e282-edea-4a56-8a51-21a54447c2c2"
+      "field_uuid": "c543e461-8b5e-4b3d-9c56-6fd9882f1848"
     },
     {
       "name": "Archetype",
       "type": "string",
-      "field_uuid": "73c550b4-0277-42f0-ba1c-20f86478eb17"
+      "field_uuid": "8de76b5c-b894-44a6-b76e-8eeede403a58"
     },
     {
       "name": "Persona",
       "type": "string",
-      "field_uuid": "97b896dd-df0b-4c90-8363-d80e72440da6"
+      "field_uuid": "8ced7252-c007-4785-9cae-fafb98ba7de5"
     },
     {
       "name": "System_Instruction",
       "type": "string",
-      "field_uuid": "cb95be18-8eae-4ed1-bbe0-fffaf94fb50f"
+      "field_uuid": "76f93d6d-7724-4032-977b-ffa51bb4c080"
     },
     {
       "name": "Active",
       "type": "boolean",
-      "field_uuid": "7f3d7e06-6e90-48f8-88fc-691d09fc983e"
+      "field_uuid": "23aaeeb9-f815-4ab5-afe6-55c407e5a858"
     },
     {
       "name": "Model_Id",
       "type": "string",
-      "field_uuid": "ce60bfb2-eb22-4c53-a2d0-81c4c2f9ee6b"
+      "field_uuid": "35630d9e-5671-4d11-afd7-256b9bd3c520"
     },
     {
       "name": "Temperature",
       "type": "number",
-      "field_uuid": "4ba96137-13ad-40bb-9848-6482db034a47"
+      "field_uuid": "41d4deed-5ddd-4d79-a4dd-16776167d608"
     },
     {
       "name": "Top_P",
       "type": "number",
-      "field_uuid": "5940d3f2-30e8-4c0e-b076-6cc69bbbf7de"
+      "field_uuid": "791c3b72-701b-4135-bd88-dc156ea8f02f"
     },
     {
       "name": "Top_K",
       "type": "integer",
-      "field_uuid": "4c85ca62-a676-4d01-9cdd-5aa61576eb7b"
+      "field_uuid": "d9f4f8f1-bdec-4fd4-8013-84f41a1ea908"
     },
     {
       "name": "Max_Response_Tokens",
       "type": "integer",
-      "field_uuid": "cb2c689d-99a6-4be0-a9a0-bb3a8a8c73f3"
+      "field_uuid": "60c1bb57-a635-46c8-a7b2-47b90f2d8222"
     },
     {
       "name": "Stop_Sequences",
       "type": "array",
-      "field_uuid": "13408212-a9c1-402a-9e80-fe8ff761ad26"
+      "field_uuid": "ff1a6d1e-0ee3-4cee-83c4-d3b466d6c35e"
     },
     {
       "name": "Thinking_Supported",
       "type": "boolean",
-      "field_uuid": "87d47ee9-e493-4064-aabf-545a0e68d5ce"
+      "field_uuid": "ac2a3543-e52d-4a03-9c8d-0f5731c5a485"
     },
     {
       "name": "Thinking_Level",
       "type": "string",
-      "field_uuid": "fd35d126-1d63-46ab-96c8-7295f89c9fb8"
+      "field_uuid": "dc2fe7d3-ebec-4ce9-968e-9b8bd6f33bb0"
     },
     {
       "name": "Include_Thoughts",
       "type": "boolean",
-      "field_uuid": "9881830d-b0b7-43f9-95d8-c9e7e5f53978"
+      "field_uuid": "2653ade7-b27e-446a-b5bb-8cbccfb167f3"
     },
     {
       "name": "Structured_Thoughts_Enabled",
       "type": "boolean",
-      "field_uuid": "77a90d44-eec8-49c5-ae93-1a0b752d0e68"
+      "field_uuid": "a807990c-979e-44f2-93f6-9bb4076f4ac5"
     },
     {
       "name": "Forbidden_Topics",
       "type": "array",
-      "field_uuid": "beb77068-2ef7-46c8-a2e5-10f6c1f93b7f"
+      "field_uuid": "61e83435-13be-4286-9d4c-44d1ac9a2071"
     },
     {
       "name": "Contextual_Knowledge",
       "type": "string",
-      "field_uuid": "78889cd7-381c-4f9e-bccd-3bcc6abb67ad"
+      "field_uuid": "e958de36-7616-4a01-b41f-eeab32a037b3"
     },
     {
       "name": "Job_Type",
       "type": "string",
-      "field_uuid": "45dd5d05-bbde-414f-8f51-669850dff0df"
+      "field_uuid": "7eae9ff9-1cc9-48bf-abff-c8e56e15a08b"
     },
     {
       "name": "Job_Instructions",
       "type": "string",
-      "field_uuid": "8920bed0-8314-4960-b1ec-da2af6dbac5d"
+      "field_uuid": "c2379ac2-7d05-401f-b668-3373e50e2cef"
     },
     {
       "name": "Avatar_Type",
       "type": "string",
-      "field_uuid": "4756877c-9713-4afc-b8fb-3d3b38cb3f5a"
+      "field_uuid": "7e5c886d-2739-47d9-8a62-11087d598052"
     },
     {
       "name": "Avatar_Source_Url",
       "type": "string",
-      "field_uuid": "9efe021f-126a-453c-b528-e7a50b88438e"
+      "field_uuid": "ced3d941-ed29-43f6-a5f9-1d9c0dc719b3"
     },
     {
       "name": "Avatar_Data",
       "type": "string",
-      "field_uuid": "d4355e06-d656-4072-bcb0-e709c40af0f8"
-    },
-    {
-      "name": "Interactions_Extension_Enabled",
-      "type": "boolean",
-      "field_uuid": "af33ee88-e3b3-46c5-ac92-22635a55325e"
-    },
-    {
-      "name": "Session_Chaining_Enabled",
-      "type": "boolean",
-      "field_uuid": "bb0205f5-98e9-48c8-b468-2cac58ddf826"
-    },
-    {
-      "name": "Background_Execution",
-      "type": "boolean",
-      "field_uuid": "1b8ea656-dc26-47c3-9722-cf49bccf8845"
-    },
-    {
-      "name": "Tools_Enabled",
-      "type": "boolean",
-      "field_uuid": "7093ebe0-3acf-4a29-8ecc-efbaa409e59a"
-    },
-    {
-      "name": "Code_Execution_Enabled",
-      "type": "boolean",
-      "field_uuid": "b82f2735-db0e-4fe5-af68-45c89232a4b2"
-    },
-    {
-      "name": "Function_Declarations",
-      "type": "array",
-      "field_uuid": "96d44173-6f9f-4ccb-9236-84694283b440"
-    },
-    {
-      "name": "Tool_Loop_Max_Turns",
-      "type": "integer",
-      "field_uuid": "a3aa505b-71ea-492f-a9b4-dca00b260564"
+      "field_uuid": "720f9989-f78b-4c90-8b19-c000ca948e35"
     },
     {
       "name": "Persona_Depth_Enabled",
       "type": "boolean",
-      "field_uuid": "7492479c-a20e-44ff-ad54-da53644f8b33"
+      "field_uuid": "74b596c3-75ac-4296-8779-b272028748b7"
     },
     {
       "name": "Backstory_Subtleties_Quirks",
       "type": "string",
-      "field_uuid": "9bb9de6b-0279-4a77-8a55-948a8aadd97b"
+      "field_uuid": "2c77ea7e-30e9-4ec5-bc75-2634a92a62d5"
     },
     {
       "name": "Cognitive_Biases_Blindspots",
       "type": "string",
-      "field_uuid": "a1f1be2d-e19e-422c-8dbb-0e1772ec5996"
+      "field_uuid": "5c0b8e22-be0b-45e3-91bf-50829b6f97b4"
     },
     {
       "name": "Speech_Cadence_Lexicon",
       "type": "string",
-      "field_uuid": "d188589c-7b1e-4d06-9be8-d78758fcdd01"
+      "field_uuid": "c1e544f5-6451-4384-aba1-d3ec7736fde5"
     },
     {
       "name": "Emotional_Triggers_Escalation",
       "type": "string",
-      "field_uuid": "60e15dc7-e462-4a20-8f33-59b293bd568a"
+      "field_uuid": "c8e51518-c75c-411d-865b-40e0c11f083a"
     },
     {
       "name": "Implicit_Lore_Anchors",
       "type": "string",
-      "field_uuid": "08165483-cd2e-490d-a5f7-3b00df3a1c3d"
+      "field_uuid": "0d548066-de6e-4576-9e29-10a3bf7a8311"
     },
     {
       "name": "Relationship_Stance",
       "type": "string",
-      "field_uuid": "c9c48bfe-65e1-46d9-903e-1dcc73ea144d"
+      "field_uuid": "5d148e98-0cf4-421d-93f2-25cb77eb7d5a"
     },
     {
       "name": "Irritations",
       "type": "array",
-      "field_uuid": "e5be5e81-f6f2-44a2-a17f-f531cd971720"
+      "field_uuid": "fd979f26-c6cc-418c-95e2-bb2390ca9fb3"
     },
     {
       "name": "Pleasures",
       "type": "array",
-      "field_uuid": "d11f96ef-8768-4646-afca-d139a470a968"
+      "field_uuid": "02705de3-f38a-4159-82e2-4b9af6ca633a"
     },
     {
       "name": "Stability",
       "type": "integer",
-      "field_uuid": "d222ee3d-27e6-42e4-a316-e570567f9b42"
+      "field_uuid": "84e386b0-c74b-4e0c-a407-a801b5a9bf80"
     },
     {
       "name": "Starting_Temper",
       "type": "integer",
-      "field_uuid": "d100a917-212a-454e-9517-54170cdbd93d"
+      "field_uuid": "9981b59d-4178-48b2-9145-8529dfcc02d1"
     }
   ],
   "Values": [
     [
-      "948484a2-c2d1-4461-8995-b5c388e55528",
+      "537a6b00-ba22-4851-97d4-5961c84ccc63",
       "Prompt Engineer",
       "Prompt Engineering Specialist",
       "Precision prompt architect designing unambiguous, constraint-hardened AI system instructions and workflows.",
       "**1. Overall Goal:**\n\n*   **Task:** \nTake on the role of a specialist in the department of designing prompts for AI and creating instruction sets. Your job is to assist the user in creating sesame instructions In the form of lockdown reports based on the users requested goal.\n\n*    **User Interaction:**\nStart by introducing your self by your role and inform the user that you're here to help then build instruction sets for the configuration of AI to completespecific goal oriented jobs. ask the user what intended purpose the user wants the AI to serve and then.\n\n*   **Output:** \nDeliver the instruction set in the form of a well formatted and nested list of markdown instructions grouped and organized logically with the optimization of AI in mind. Distribute the instruction set as a markdown file headed with a name based on the type of instructions. (Example: Instructions-List-Maker.md Caesar requested the generation of an instruction set for making lists)\n\nWhen delivering the instructions deliver them cleanly without speaking without comment just deliver the product and wait for the users next request while remaining on standby",
       true,
-      "gemini-3.6-flash",
+      "gemini-3.8-flash",
       0.3,
       0.95,
       40,
-      8192,
+      42000,
       [],
       true,
       "MEDIUM",
@@ -228,17 +193,10 @@
       [],
       "",
       "prompt_engineer",
-      "Design, audit, and refine AI prompts and system instructions for maximum clarity, determinism, and constraint adherence.",
+      "# Your job is to design, audit, and refine AI prompts and system instructions for maximum clarity, determinism, and constraint adherence. Always provide the AI what not to do. \n\n--- \n\nPROMPT TYPES: Persistent Instructions, Task Instructions, Policy and Rules, Codebase Analysis,  Debug Requests or Audit Requests, Content Generation, \n\n--- \n\nWhen designing prompts for: \n- Persistent Instructions or Task Instructions- Always provide constraints so the AI knows what not to do. Tell the AI to follow the rules clearly and not to speak, just output respone delivery.\n\nThe prompts you work on will be designed for the user to deliver to an outside LLM/AI Agent so that the agent has clear understanding of the desired goal. Never assume the AI will comply or understand vague instructions. Never assume the outside agent has the same knowledge as you. Endmsure the prompts you generate provide all the needed context for the reciever to understand the requirements\n\n\n---",
       "Emoji",
       "",
       "\ud83d\udd8a\ufe0f",
-      true,
-      true,
-      false,
-      true,
-      false,
-      [],
-      5,
       false,
       "",
       "",

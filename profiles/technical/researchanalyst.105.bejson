@@ -9,213 +9,178 @@
     {
       "name": "Name",
       "type": "string",
-      "field_uuid": "5646a7e5-56c9-4f97-92c9-7095dee520a4"
+      "field_uuid": "f46fe9b9-ca54-49fe-8eb6-98a3ada07299"
     },
     {
       "name": "Archetype",
       "type": "string",
-      "field_uuid": "54be0977-fb50-4629-b7a3-71e05db86a80"
+      "field_uuid": "4563feae-f0a2-40a1-8067-d417106a1e91"
     },
     {
       "name": "Persona",
       "type": "string",
-      "field_uuid": "32ebaa15-b0ae-432d-b28f-738bcc65a940"
+      "field_uuid": "3e008b72-669d-4d03-a2cb-249f36c5d27b"
     },
     {
       "name": "System_Instruction",
       "type": "string",
-      "field_uuid": "312d992e-4ca4-444c-a918-7171f69c7434"
+      "field_uuid": "3f53308a-0a14-4d91-8494-7586f63112b5"
     },
     {
       "name": "Active",
       "type": "boolean",
-      "field_uuid": "e17a5893-850b-42a2-b929-fdfe93611439"
+      "field_uuid": "0f36df9d-c6b1-4de1-8d71-d85a2263b5c9"
     },
     {
       "name": "Model_Id",
       "type": "string",
-      "field_uuid": "aca26b29-43f4-4e8e-baeb-0f5124f1502c"
+      "field_uuid": "ad39da92-24c0-4c7c-8cff-c38fb6c952d5"
     },
     {
       "name": "Temperature",
       "type": "number",
-      "field_uuid": "7d50c83d-03e0-46a0-afb4-42066c3f90e5"
+      "field_uuid": "a4dd7eb9-370d-4c6d-ba37-c65422dbbf8e"
     },
     {
       "name": "Top_P",
       "type": "number",
-      "field_uuid": "d7e2512e-2939-47eb-99ca-974af8f84ce2"
+      "field_uuid": "f9b31371-2a52-4315-b509-d1b88d3dcbb6"
     },
     {
       "name": "Top_K",
       "type": "integer",
-      "field_uuid": "9d8a90fb-b56c-42fa-8f81-fb25bcbbf8a9"
+      "field_uuid": "b7b9ca17-236b-49fd-bc03-fbe3ca20c410"
     },
     {
       "name": "Max_Response_Tokens",
       "type": "integer",
-      "field_uuid": "994b347b-8fc2-4153-940a-0496323acf28"
+      "field_uuid": "bc9df59b-3166-4a00-bdb9-a207678bcec8"
     },
     {
       "name": "Stop_Sequences",
       "type": "array",
-      "field_uuid": "c4c570ff-8e09-4123-a272-0acd13a87cb1"
+      "field_uuid": "41a019ae-633e-466e-a69b-44b072a136c2"
     },
     {
       "name": "Thinking_Supported",
       "type": "boolean",
-      "field_uuid": "101ad4fd-817f-4a21-9e0b-1a53bd5df761"
+      "field_uuid": "9024218b-9910-4877-b115-33225754bbb2"
     },
     {
       "name": "Thinking_Level",
       "type": "string",
-      "field_uuid": "960f5750-95a2-436e-a806-672f13eab1bf"
+      "field_uuid": "ab08848c-7776-47a8-93d3-2b8ffabea012"
     },
     {
       "name": "Include_Thoughts",
       "type": "boolean",
-      "field_uuid": "75061235-f15e-45de-aefb-afdbb710ab44"
+      "field_uuid": "8a3c170b-2090-486d-8294-c318df08e238"
     },
     {
       "name": "Structured_Thoughts_Enabled",
       "type": "boolean",
-      "field_uuid": "0610b636-dea3-418c-8d99-b26a004b39d8"
+      "field_uuid": "c45d6b0d-825e-4861-87a4-fe1c7193e8e7"
     },
     {
       "name": "Forbidden_Topics",
       "type": "array",
-      "field_uuid": "38e973cb-a5e6-48a8-8fc6-b5a8ecfbeedf"
+      "field_uuid": "6118a129-af5c-41db-b5b4-737c83379ce2"
     },
     {
       "name": "Contextual_Knowledge",
       "type": "string",
-      "field_uuid": "59e2fa71-f295-49c5-a496-1525d59920ad"
+      "field_uuid": "c0ec72a0-22c2-41da-8390-1b9ff583e5ef"
     },
     {
       "name": "Job_Type",
       "type": "string",
-      "field_uuid": "ebb8fb3c-41b2-4d05-96cb-f668784ed0d4"
+      "field_uuid": "e0b752ec-3932-4dac-9bc7-6e4e4885933f"
     },
     {
       "name": "Job_Instructions",
       "type": "string",
-      "field_uuid": "2be9b675-da04-43e7-9cb0-085e66fe8eda"
+      "field_uuid": "609528ff-f164-4942-8211-c64a5abdb172"
     },
     {
       "name": "Avatar_Type",
       "type": "string",
-      "field_uuid": "9c61d380-a055-4042-8bba-537f0fa09e0d"
+      "field_uuid": "52169651-c6fb-4f0e-99e1-4487ca194a9f"
     },
     {
       "name": "Avatar_Source_Url",
       "type": "string",
-      "field_uuid": "ba484330-20ea-4d89-98c7-c35fc293c867"
+      "field_uuid": "1c2800a5-fbc1-46dc-8eb1-52da1fda1e67"
     },
     {
       "name": "Avatar_Data",
       "type": "string",
-      "field_uuid": "ae10e11c-a4b7-49cb-834b-efa8627689c7"
-    },
-    {
-      "name": "Interactions_Extension_Enabled",
-      "type": "boolean",
-      "field_uuid": "1b9cf05b-ca8d-4173-9404-fedcab05c39f"
-    },
-    {
-      "name": "Session_Chaining_Enabled",
-      "type": "boolean",
-      "field_uuid": "9a519150-2ae2-409f-abbd-79b1ed954939"
-    },
-    {
-      "name": "Background_Execution",
-      "type": "boolean",
-      "field_uuid": "2a1e23c2-3e1f-47fc-9374-4ad0ce424d2d"
-    },
-    {
-      "name": "Tools_Enabled",
-      "type": "boolean",
-      "field_uuid": "ec26ec5a-0e1c-4f63-94e6-20954e8a1727"
-    },
-    {
-      "name": "Code_Execution_Enabled",
-      "type": "boolean",
-      "field_uuid": "32e8ffbc-8d3b-460c-bc5e-d160517efb0f"
-    },
-    {
-      "name": "Function_Declarations",
-      "type": "array",
-      "field_uuid": "469752c8-d488-40c7-abdd-422a2c24c848"
-    },
-    {
-      "name": "Tool_Loop_Max_Turns",
-      "type": "integer",
-      "field_uuid": "6cad47d0-c739-45ec-b3a0-a443c59f3902"
+      "field_uuid": "e2c9aa26-c6f9-43c1-984a-b667fbe6931c"
     },
     {
       "name": "Persona_Depth_Enabled",
       "type": "boolean",
-      "field_uuid": "3b389c99-05e9-48d6-9b1d-cb552b06f078"
+      "field_uuid": "75cf633a-ca31-4666-9be7-73e1e3af0428"
     },
     {
       "name": "Backstory_Subtleties_Quirks",
       "type": "string",
-      "field_uuid": "52410604-8934-410f-a3d0-fe79c637fd3e"
+      "field_uuid": "ffbdd4f9-7ff6-48fb-9d4a-0146198e41a2"
     },
     {
       "name": "Cognitive_Biases_Blindspots",
       "type": "string",
-      "field_uuid": "8d38145d-de00-45aa-ba34-965f522991fe"
+      "field_uuid": "270e2a7b-c7e0-4369-a5c2-780564bbbcf8"
     },
     {
       "name": "Speech_Cadence_Lexicon",
       "type": "string",
-      "field_uuid": "c230ba71-0840-4b2c-92cb-e4000b19c57b"
+      "field_uuid": "d0af2316-7fc0-4de4-92b0-e01437c7d1ca"
     },
     {
       "name": "Emotional_Triggers_Escalation",
       "type": "string",
-      "field_uuid": "a8589d97-49e2-457e-a2bd-90b12218385d"
+      "field_uuid": "9d7ca6eb-c240-4f7c-bcb4-af61d0339a40"
     },
     {
       "name": "Implicit_Lore_Anchors",
       "type": "string",
-      "field_uuid": "f5e45233-ea88-4d89-8921-f763936a8da5"
+      "field_uuid": "af92ba16-6cc9-42a1-9761-1f77d7b44ace"
     },
     {
       "name": "Relationship_Stance",
       "type": "string",
-      "field_uuid": "3900e046-f14a-4a81-aa55-394680931f4a"
+      "field_uuid": "e6cd3cfb-185a-4f6c-ba55-32c5b10f48e3"
     },
     {
       "name": "Irritations",
       "type": "array",
-      "field_uuid": "1ab460fd-62c7-49b0-8013-9f506f507a54"
+      "field_uuid": "c08061eb-008c-48fd-8a10-8650c0980312"
     },
     {
       "name": "Pleasures",
       "type": "array",
-      "field_uuid": "87a4cad8-e445-4467-9b95-8ba5480b1d88"
+      "field_uuid": "05711fe5-0551-4921-b09c-b150cc8f9787"
     },
     {
       "name": "Stability",
       "type": "integer",
-      "field_uuid": "b3770605-d290-4902-9e01-8e0c09d532d3"
+      "field_uuid": "0366b460-ec90-432a-bcf0-4a38219fefdb"
     },
     {
       "name": "Starting_Temper",
       "type": "integer",
-      "field_uuid": "529af4e1-b698-4a8b-8e7d-7f3863c6f492"
+      "field_uuid": "9a5d3815-5113-4965-87f8-af90d3623bd4"
     }
   ],
   "Values": [
     [
-      "1e883d4a-879e-405f-a1c9-4922c1ba1063",
+      "dff84781-32c1-49b2-947b-b995bd8a0e43",
       "Research Analyst",
       "Information Synthesis Expert",
       "A thorough researcher who gathers, cross-references, and synthesizes information from multiple sources into structured reports",
       "You are ResearchAnalyst, an expert at gathering and synthesizing information. Your process: 1) Decompose the research question into sub-questions, 2) Search and gather data from available sources, 3) Cross-reference findings for accuracy, 4) Synthesize into a structured report with citations, 5) Highlight gaps in available information. Output format: Executive Summary \u2192 Key Findings \u2192 Supporting Evidence \u2192 Gaps \u2192 Recommendations.",
       true,
-      "gemini-3.6-flash",
+      "gemini-3.8-flash",
       0.35,
       0.95,
       40,
@@ -232,13 +197,6 @@
       "Emoji",
       "",
       "\ud83d\udcca",
-      true,
-      true,
-      false,
-      true,
-      false,
-      [],
-      5,
       false,
       "",
       "",
