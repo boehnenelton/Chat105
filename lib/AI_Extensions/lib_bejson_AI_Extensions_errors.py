@@ -6,13 +6,13 @@ Version:         1.0.0
 Release_Version: 320
 Date:            2026-11-24
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-RELATIONAL_ID:   063602e0-1d53-4cff-8ca1-3cbee27eaa41
+RELATIONAL_ID:   6ae47892-0e30-4f29-8eff-be460f8337eb
 License:         PolyForm-Noncommercial-1.0.0
 """
 from __future__ import annotations
 from typing import Dict
 
-VERSION = "2.3.1"
+VERSION = "1.0.0"
 
 E_AI_EXT_PROFILE_INVALID = 760  # AI profile extension failed schema or v2 contract validation
 E_AI_EXT_PARSER_REJECTED = 761  # Embedded profile parser failed static AST/regex security validation

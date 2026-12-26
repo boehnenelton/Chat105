@@ -8,7 +8,7 @@ Release_Version: 320
 Date:            2026-11-14
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   063602e0-1d53-4cff-8ca1-3cbee27eaa41
+RELATIONAL_ID:   31266078-09db-4586-9c34-a647d89554d2
 """
 from __future__ import annotations
 
@@ -61,7 +61,7 @@ from lib_bejson_Job_job_core import (
 )
 
 logger = logging.getLogger("bejson_job")
-VERSION = "2.3.1"
+VERSION = "1.0.0"
 
 _ALLOWED_TOP_LEVEL = set(MANDATORY_KEYS) | set(JOB_HEADER_KEYS)
 _BOOK_TYPE, _BOOK_SUBTYPE = "writing", "book"

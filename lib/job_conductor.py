@@ -211,7 +211,10 @@ class JobConductor:
             doc = _new_profile_ledger_doc()
             now = _utc_now()
             if self.profiles_dir.exists():
-                for p_path in sorted(self.profiles_dir.glob("*.105.bejson")):
+                for p_path in sorted(
+                    p for p in self.profiles_dir.rglob("*.105.bejson")
+                    if p.is_file() and not any(part.startswith(".") for part in p.relative_to(self.profiles_dir).parts)
+                ):
                     profile_key = p_path.name.replace(".105.bejson", "")
                     try:
                         p_doc = ai_profiles_load(p_path)
@@ -484,7 +487,22 @@ class JobConductor:
         if not candidate.is_relative_to(profiles_root):
             raise ValueError(f"Profile path escapes profiles directory: {profile_key!r}")
         if not candidate.exists():
-            candidate = (profiles_root / "default.105.bejson").resolve()
+            nested = next(
+                (p.resolve() for p in sorted(profiles_root.rglob(f"{safe_key}.105.bejson")) if p.is_file()),
+                None,
+            )
+            if nested is not None and nested.is_relative_to(profiles_root):
+                candidate = nested
+        if not candidate.exists():
+            fallback = (profiles_root / "default.105.bejson").resolve()
+            if not fallback.exists():
+                nested_def = next(
+                    (p.resolve() for p in sorted(profiles_root.rglob("default.105.bejson")) if p.is_file()),
+                    None,
+                )
+                if nested_def is not None and nested_def.is_relative_to(profiles_root):
+                    fallback = nested_def
+            candidate = fallback
         if candidate.exists() and candidate.is_relative_to(profiles_root):
             doc = ai_profiles_load(candidate)
             return ai_profiles_row(doc)

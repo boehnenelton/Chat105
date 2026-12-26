@@ -171,7 +171,11 @@ class TestContextBubbleChatApp(unittest.TestCase):
                 # Turn 1
                 res1 = self.client.post(
                     "/api/chat",
-                    json={"prompt": "Hello turn 1", "session_id": "sess-test-105"},
+                    json={
+                        "prompt": "Hello turn 1",
+                        "session_id": "sess-test-105",
+                        "provider": "geminiinteractions",
+                    },
                 )
                 self.assertEqual(res1.status_code, 200)
                 d1 = res1.get_json()
@@ -183,7 +187,11 @@ class TestContextBubbleChatApp(unittest.TestCase):
                 # Turn 2 (chained via previous_interaction_id)
                 res2 = self.client.post(
                     "/api/chat",
-                    json={"prompt": "Hello turn 2", "session_id": "sess-test-105"},
+                    json={
+                        "prompt": "Hello turn 2",
+                        "session_id": "sess-test-105",
+                        "provider": "geminiinteractions",
+                    },
                 )
                 self.assertEqual(res2.status_code, 200)
                 d2 = res2.get_json()

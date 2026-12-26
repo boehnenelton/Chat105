@@ -8,7 +8,7 @@ Release_Version: 320
 Date:            2026-11-14
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   063602e0-1d53-4cff-8ca1-3cbee27eaa41
+RELATIONAL_ID:   97edf146-0aee-422c-b34c-155fd1ebb115
 """
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ from lib_bejson_Job_bejson_errors import (  # noqa: E402  (sibling module, same 
 )
 
 logger = logging.getLogger("bejson_job")
-VERSION = "2.3.1"
+VERSION = "1.0.0"
 
 # ---------------------------------------------------------------------------
 # Core bootstrap: Job is a consumer of Core only (never of another family). Core is located relative to this file

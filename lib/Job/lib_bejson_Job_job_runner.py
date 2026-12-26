@@ -8,7 +8,7 @@ Release_Version: 320
 Date:            2026-11-14
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   063602e0-1d53-4cff-8ca1-3cbee27eaa41
+RELATIONAL_ID:   c076bd27-de3c-4472-92db-f81eeefb8490
 """
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ import lib_bejson_Job_job_core as jc
 from lib_bejson_Job_job_validator import bejson_job_validator_get_report, bejson_job_validator_validate_file
 
 logger = logging.getLogger("bejson_job")
-VERSION = "2.3.1"
+VERSION = "1.0.0"
 CREDIT = "Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton"
 
 # ---------------------------------------------------------------------------

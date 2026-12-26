@@ -138,6 +138,11 @@ class TestPure105Ecosystem(unittest.TestCase):
             self.assertTrue(validate_mfdb_database(os.path.join(out_dir, "105a.mfdb.bejson"), strict_fk=True).valid)
 
     def test_repo_master_mfdb_and_project_file(self):
+        if not (
+            (REPO_ROOT / "Lib_PY" / "Core").is_dir()
+            and (REPO_ROOT / "BEJSON" / "105a.mfdb.bejson").is_file()
+        ):
+            self.skipTest("Central libraries_105 master MFDB check; skipped in vendored consumer tree")
         self.assertTrue(validate_bejson(str(REPO_ROOT / "bejson_project.json"), is_file=True).valid)
         self.assertTrue(validate_mfdb_database(str(REPO_ROOT / "BEJSON/105a.mfdb.bejson"), strict_fk=True).valid)
 

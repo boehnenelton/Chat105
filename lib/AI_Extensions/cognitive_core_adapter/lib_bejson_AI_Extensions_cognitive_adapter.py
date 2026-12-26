@@ -8,7 +8,7 @@ Release_Version: 320
 Date:            2026-11-30
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   063602e0-1d53-4cff-8ca1-3cbee27eaa41
+RELATIONAL_ID:   7a1b4c2d-9e3f-4a12-8b56-1c2d3e4f5a02
 """
 from __future__ import annotations
 
@@ -44,7 +44,7 @@ from lib_bejson_Core_mfdb_core import (  # noqa: E402
     mfdb_core_update_entity_record_105,
 )
 
-VERSION = "2.3.1"
+VERSION = "2.1.0"
 _LOGGER = logging.getLogger("lib_bejson_AI_Extensions_cognitive_adapter")
 _INJECTION_TAG_RE = re.compile(r"</?(?:cognitive_[a-z_]+|file_modification)\b[^>]*>", re.IGNORECASE)
 _SECRET_RE = re.compile(r"AIza[0-9A-Za-z_\-]{20,}")

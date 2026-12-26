@@ -42,13 +42,13 @@ def test_flask_endpoints():
     assert len(data_profiles["profiles"]) >= 4
     print(f"✓ GET /api/profiles returned {len(data_profiles['profiles'])} seed profiles.")
 
-    # 4. Test GET /api/profile/default.105.bejson
-    res_def_profile = client.get("/api/profile/default.105.bejson")
+    # 4. Test GET /api/profile/technical/default.105.bejson
+    res_def_profile = client.get("/api/profile/technical/default.105.bejson")
     assert res_def_profile.status_code == 200
     data_def_profile = res_def_profile.get_json()
     assert data_def_profile.get("Name") == "Senior Collaborator"
     assert data_def_profile.get("Archetype") == "Architect & Peer"
-    print("✓ GET /api/profile/default.105.bejson returned valid profile data.")
+    print("✓ GET /api/profile/technical/default.105.bejson returned valid profile data.")
 
     # 5. Test POST /api/profile/save (create new test profile)
     new_profile_payload = {
@@ -106,14 +106,14 @@ def test_flask_endpoints():
     chat_payload = {
         "prompt": "I love framework bloat and slow loops!",
         "model": "gemini-flash-latest",
-        "profile_filename": "leethaxor69.105.bejson",
+        "profile_filename": "persona/leethaxor69.105.bejson",
         "current_temper": 0,
     }
     mock_request_payload = {
         "provider": "geminirest",
         "model": "gemini-flash-latest",
         "prompt": chat_payload["prompt"],
-        "active_profile": client.get("/api/profile/leethaxor69.105.bejson").get_json(),
+        "active_profile": client.get("/api/profile/persona/leethaxor69.105.bejson").get_json(),
         "current_temper": 0,
     }
     envelope = dispatcher.dispatch(mock_request_payload, provider="geminirest", explicit_keys=["mock-key"])

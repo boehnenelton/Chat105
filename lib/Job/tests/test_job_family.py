@@ -4,7 +4,7 @@ Rel. Path : Lib_PY/Job/tests/test_job_family.py
 Purpose   : Tests for the Job family (errors, core, validator, runner, CLI) against the unmodified libraries_105 Core.
 VERSION   : 1.0.0
 Author    : Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-RELATIONAL_ID : 063602e0-1d53-4cff-8ca1-3cbee27eaa41
+RELATIONAL_ID : 702fee68-d30d-4331-b233-37a7764bff95
 Run       : python3 Lib_PY/Job/tests/test_job_family.py   (Job beside Core in libraries_105/Lib_PY), or set ADMIN_LIBRARIES_105 to the libraries_105 root
 """
 import copy

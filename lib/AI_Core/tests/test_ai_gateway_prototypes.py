@@ -6,17 +6,19 @@ Version:         1.6.0
 Release_Version: 320
 Date:            2026-11-14
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-RELATIONAL_ID:   063602e0-1d53-4cff-8ca1-3cbee27eaa41
+RELATIONAL_ID:   7d5293df-655c-485a-994b-48b81c497ab7
 """
 from __future__ import annotations
 
 import io
 import json
+import os
 import sys
 import tempfile
 import unittest
 import urllib.error
 from pathlib import Path
+from unittest import mock
 
 _AI_DIR = Path(__file__).resolve().parent.parent
 if str(_AI_DIR) not in sys.path:
@@ -131,7 +133,11 @@ class TestAIGatewayPrototypes(unittest.TestCase):
         self.assertEqual(captured["body"]["contents"][0]["parts"][0]["text"], "Check gateway health.")
 
     def test_definitions_json_resolves_secureenv_and_rotates_numbered_keys(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
+        clean_env = {
+            k: v for k, v in os.environ.items()
+            if not k.startswith("GEMINI_") and k not in ("SECUREENV_FILE", "ADMIN_LIBRARIES_105")
+        }
+        with mock.patch.dict(os.environ, clean_env, clear=True), tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
             sec_path = tmp_path / "secureenv_file.json"
             def_path = tmp_path / "definitions.json"

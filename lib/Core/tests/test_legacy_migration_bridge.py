@@ -16,15 +16,29 @@ import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(REPO_ROOT / "Lib_PY" / "Core"))
-sys.path.insert(0, str(REPO_ROOT / "tools"))
+_LOCAL_CORE_DIR = Path(__file__).resolve().parent.parent
+for _p in (REPO_ROOT / "Lib_PY" / "Core", _LOCAL_CORE_DIR, REPO_ROOT / "tools"):
+    if _p.is_dir() and str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
+_IS_CENTRAL_REPO = (
+    (REPO_ROOT / "Lib_PY" / "Core").is_dir()
+    and (REPO_ROOT / "tools" / "migrate_legacy.py").is_file()
+)
 
 import lib_bejson_Core_bejson_validator as bval
 import lib_bejson_Core_legacy_core as lcore
 import lib_bejson_Core_mfdb_validator as mval
-import migrate_legacy as mig
+try:
+    import migrate_legacy as mig
+except ImportError:
+    mig = None
 
 
+@unittest.skipUnless(
+    _IS_CENTRAL_REPO and mig is not None,
+    "Central libraries_105 migration suite; skipped in vendored consumer tree",
+)
 class TestAuditRoadmapGates(unittest.TestCase):
     def test_g01_zero_exec_eval_in_automation_runtime(self):
         auto_core = (REPO_ROOT / "Lib_PY" / "Automation" / "lib_bejson_Automation_automation_core.py").read_text(encoding="utf-8")

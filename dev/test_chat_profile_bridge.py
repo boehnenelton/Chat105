@@ -17,7 +17,7 @@ from lib_bejson_AI_Core_profiles import ai_profiles_load, ai_profiles_row
 
 
 def test_bridge_pre_parser():
-    profile_doc = ai_profiles_load(REPO_ROOT / "profiles" / "leethaxor69.105.bejson")
+    profile_doc = ai_profiles_load(REPO_ROOT / "profiles" / "persona" / "leethaxor69.105.bejson")
     profile_dict = ai_profiles_row(profile_doc)
 
     pre_parser = ProfileModularPreParser()

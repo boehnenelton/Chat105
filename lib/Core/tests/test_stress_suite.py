@@ -300,18 +300,22 @@ class TestLockStress(unittest.TestCase):
         self._assert_clean()
 
     def test_unwritable_meta_does_not_leak_lock(self):
+        import builtins
         lk = C.ResilientPIDLock(self.target, timeout_seconds=1)
-        real = lk.meta_file.__class__.write_text
+        real_open = builtins.open
+        lock_dir_str = str(lk.lock_dir)
 
-        def boom(self_, *a, **k):
-            raise OSError("injected")
+        def boom_open(file, *a, **k):
+            if str(file).startswith(lock_dir_str):
+                raise OSError("injected")
+            return real_open(file, *a, **k)
 
-        lk.meta_file.__class__.write_text = boom
+        builtins.open = boom_open
         try:
             with self.assertRaises(OSError):
                 lk.acquire()
         finally:
-            lk.meta_file.__class__.write_text = real
+            builtins.open = real_open
         self._assert_clean()
         self.assertTrue(C.ResilientPIDLock(self.target, timeout_seconds=1).acquire())
 

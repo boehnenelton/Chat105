@@ -22,8 +22,16 @@ import unittest
 from pathlib import Path
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent.parent.parent
+_IS_CENTRAL_REPO = (
+    (_REPO_ROOT / "Lib_PY" / "Core").is_dir()
+    and (_REPO_ROOT / "BEJSON" / "data" / "metadata.bejson").is_file()
+)
 
 
+@unittest.skipUnless(
+    _IS_CENTRAL_REPO,
+    "Central libraries_105 dist-bundle parity suite; skipped in vendored consumer tree",
+)
 class DistBundleParityTests(unittest.TestCase):
     def test_all_four_dist_bundles_present(self) -> None:
         for name in (

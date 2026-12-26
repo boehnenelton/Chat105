@@ -20,9 +20,16 @@ import unittest
 from pathlib import Path
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent.parent.parent
+_LOCAL_CORE_DIR = Path(__file__).resolve().parent.parent
 _CORE_DIR = _REPO_ROOT / "Lib_PY" / "Core"
-if str(_CORE_DIR) not in sys.path:
-    sys.path.insert(0, str(_CORE_DIR))
+for _p in (_CORE_DIR, _LOCAL_CORE_DIR):
+    if _p.is_dir() and str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
+_IS_CENTRAL_REPO = (
+    _CORE_DIR.is_dir()
+    and (_REPO_ROOT / "BEJSON" / "105a.mfdb.bejson").is_file()
+)
 
 from lib_bejson_Core_bejson_core import bejson_core_get_field_map  # noqa: E402
 from lib_bejson_Core_mfdb_validator import validate_mfdb_database  # noqa: E402
@@ -44,6 +51,10 @@ def _extract_source_error_constants(file_path: Path) -> list[tuple[int, str]]:
     return sorted(items, key=lambda pair: pair[0])
 
 
+@unittest.skipUnless(
+    _IS_CENTRAL_REPO,
+    "Central libraries_105 ledger governance suite; skipped in vendored consumer tree",
+)
 class ErrorGovernanceAndLedgerParityTests(unittest.TestCase):
     def test_mfdb_ledger_valid_and_format_105(self) -> None:
         manifest_path = _REPO_ROOT / "BEJSON" / "105a.mfdb.bejson"

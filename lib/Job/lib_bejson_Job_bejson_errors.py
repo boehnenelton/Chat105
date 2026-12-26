@@ -8,7 +8,7 @@ Release_Version: 320
 Date:            2026-11-14
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   063602e0-1d53-4cff-8ca1-3cbee27eaa41
+RELATIONAL_ID:   2b713dbf-77f7-4081-a265-f91d8bb452bb
 
 Range claim: 390-419. Free per Libraries_105 Agent Directive section 9 (free = 190-199, 236-249, 390-419, 520+).
 Owned elsewhere: Core 1-99, Nesting 130-159, Extension 160-189, AI 200-235, Standards 250-269, Cognition 270-289,
@@ -19,7 +19,7 @@ from __future__ import annotations
 
 from typing import List, Optional
 
-VERSION = "2.3.1"
+VERSION = "1.0.0"
 
 # ---------------------------------------------------------------------------
 # Job family (390-419)

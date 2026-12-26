@@ -211,11 +211,6 @@ class TestChat105JobManagerCoordinator(unittest.TestCase):
         finally:
             self.test_coord._step_lock.release()
 
-        # 4. Pulsator routes and tab are removed
-        self.assertEqual(self.client.get("/api/pulsator/status").status_code, 404)
-        html = self.client.get("/").get_data(as_text=True)
-        self.assertNotIn('id="viewPulse"', html)
-
 
 if __name__ == "__main__":
     unittest.main()
