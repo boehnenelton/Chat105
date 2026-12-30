@@ -7,7 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%23DE2626'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
   --bg:        #ffffff;
@@ -72,10 +72,11 @@ input::placeholder, textarea::placeholder { color: #000000; opacity: 1; }
 html, body {
   height: 100%; width: 100%; max-width: 100%; overflow: hidden;
   font-family: var(--serif);
+  font-weight: 500;
   background: var(--bg);
   color: var(--text);
   font-size: 14px;
-  -webkit-font-smoothing: antialiased;
+  -webkit-font-smoothing: auto;
 }
 .app { display: flex; width: 100%; max-width: 100%; height: 100vh; height: 100dvh; overflow: hidden; position: relative; }
 
@@ -142,7 +143,7 @@ html, body {
 .profile-list::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
 
 .profile-card {
-  display: flex; align-items: center; gap: 10px;
+  display: flex; align-items: center; gap: 10px; min-width: 0;
   padding: 10px 10px; border-radius: var(--r); cursor: pointer;
   margin-bottom: 4px; border: 1px solid transparent;
   transition: background .12s, border-color .12s; position: relative;
@@ -163,7 +164,7 @@ html, body {
 .p-info { flex: 1; min-width: 0; }
 .p-name-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
 .p-name { font-size: .84rem; font-weight: 600; font-family: var(--serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
-.p-job-badge { font-family: var(--mono); font-size: .52rem; padding: 1px 4px; border-radius: 3px; background: var(--bg3); color: var(--text-mid); border: 1px solid var(--border); }
+.p-job-badge { white-space: nowrap; flex-shrink: 0; font-family: var(--mono); font-size: .52rem; padding: 1px 4px; border-radius: 3px; background: var(--bg3); color: var(--text-mid); border: 1px solid var(--border); }
 .p-arch { font-family: var(--mono); font-size: .62rem; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
 .btn-card-edit {
   background: transparent; border: 1px solid var(--border); border-radius: var(--r);
@@ -286,12 +287,16 @@ html, body {
 .msg-select-cb {
   width: 13px; height: 13px; accent-color: var(--red); cursor: pointer; margin: 0;
 }
+.msg-ai-name {
+  color: var(--red); font-weight: 600;
+}
 .msg-raw-copy-btn {
   display: none; background: var(--bg); border: 1px solid var(--border-hi); border-radius: 0;
   color: var(--text); font-family: var(--mono); font-size: .6rem; padding: 1px 6px;
-  cursor: pointer; line-height: 1.4;
+  cursor: pointer; line-height: 1.4; white-space: nowrap;
 }
 .msg-raw-copy-btn:hover { border-color: var(--red); background: var(--red); color: #ffffff; }
+.msg-debug-copy-btn { border-color: var(--red); color: var(--red); }
 .msg-row.selected .msg-raw-copy-btn { display: inline-flex; align-items: center; gap: 3px; }
 .toolbar-btn.copy-raw-btn {
   border-radius: 0; border-color: var(--red); color: var(--red);
@@ -531,10 +536,10 @@ html, body {
 }
 .inline-composer-box.open { display: flex; }
 .form-group { display: flex; flex-direction: column; gap: 4px; }
-.form-label { font-family: var(--mono); font-size: .62rem; color: var(--text-mid); text-transform: uppercase; font-weight: 500; }
+.form-label { font-family: var(--mono); font-size: .62rem; color: var(--red); text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
 .form-input, .form-textarea, .form-select {
   padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px;
-  font-family: var(--mono); font-size: .75rem; background: var(--bg2);
+  font-family: var(--mono); font-size: .75rem; font-weight: 500; background: var(--bg2);
   outline: none; color: var(--text);
 }
 .form-input:focus, .form-textarea:focus, .form-select:focus { border-color: var(--red); background: var(--bg); }
@@ -574,9 +579,117 @@ html, body {
   display: flex; flex-direction: column; min-width: 0; max-width: 100%; overflow: hidden;
 }
 .telemetry-section-label {
-  padding: 4px 10px; background: var(--bg2); border-bottom: 1px solid var(--border);
-  font-family: var(--mono); font-size: .64rem; font-weight: 600;
-  text-transform: uppercase; letter-spacing: .05em; color: var(--text-mid);
+  padding: 5px 10px; background: var(--bg2); border-bottom: 1px solid var(--border);
+  font-family: var(--mono); font-size: .62rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .07em; color: var(--red);
+}
+/* ── Tooling System 3x3 Row-Labeled Grid ── */
+.tooling-rows {
+  display: flex; flex-direction: column; gap: 0;
+  border: 1px solid var(--border); background: var(--bg);
+}
+.tooling-row-group {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 8px 10px; border-top: 1px solid var(--border);
+}
+.tooling-row-group:first-child { border-top: none; }
+.tooling-row-label {
+  font-family: var(--mono); font-size: .6rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .08em; color: var(--red);
+  line-height: 1.2;
+}
+.tooling-grid-3 {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px; align-items: stretch; width: 100%;
+}
+.tooling-check-item {
+  display: flex; align-items: flex-start; gap: 6px;
+  padding: 7px 8px; border: 1px solid var(--border); background: var(--bg2);
+  min-width: 0; cursor: pointer; transition: border-color .15s, background .15s;
+}
+.tooling-check-item:hover { border-color: var(--red); }
+.tooling-check-item .file-check-input { margin-top: 1px; }
+.tooling-check-text {
+  font-family: var(--mono); font-size: .68rem; font-weight: 600;
+  line-height: 1.28; color: var(--text);
+  white-space: normal; word-break: normal; overflow-wrap: break-word; min-width: 0;
+}
+.tooling-control-cell {
+  display: flex; flex-direction: column; justify-content: center; gap: 4px;
+  padding: 6px 8px; border: 1px solid var(--border); background: var(--bg2); min-width: 0;
+}
+.tooling-control-caption {
+  font-family: var(--mono); font-size: .58rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .06em; color: var(--red); line-height: 1.1;
+}
+.tooling-control-cell .form-select,
+.tooling-control-cell input[type="number"] {
+  width: 100%; min-width: 0; padding: 4px 6px; font-size: .7rem; font-weight: 600;
+  border: 1px solid var(--border); border-radius: 0; background: var(--bg);
+  color: var(--text); font-family: var(--mono);
+}
+@media (max-width: 420px) {
+  .tooling-row-group { padding: 7px 6px; gap: 5px; }
+  .tooling-grid-3 { gap: 5px; }
+  .tooling-check-item { padding: 5px 5px; gap: 5px; }
+  .tooling-check-text { font-size: .62rem; line-height: 1.24; }
+  .tooling-control-cell { padding: 5px 5px; }
+}
+/* ── Context Allotment Viewer Launcher & Full-Screen Overlay ── */
+.allotment-launcher-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px; padding: 9px 10px; background: var(--bg2);
+  border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+}
+.allotment-launcher-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 180px; }
+.allotment-kicker {
+  font-family: var(--mono); font-size: .6rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .08em; color: var(--red);
+}
+.allotment-launcher-summary {
+  font-family: var(--mono); font-size: .7rem; font-weight: 600; color: var(--text);
+  overflow-wrap: anywhere;
+}
+.allotment-overlay {
+  display: none; position: fixed; inset: 0; z-index: var(--z-modal);
+  background: rgba(0,0,0,.74); align-items: stretch; justify-content: stretch;
+  padding: 0;
+}
+.allotment-overlay-panel {
+  width: 100%; height: 100%; height: 100dvh;
+  background: var(--bg); color: var(--text);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.allotment-overlay-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 14px; background: var(--bg2); border-bottom: 2px solid var(--red);
+  flex-shrink: 0;
+}
+.allotment-overlay-title-group { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.allotment-overlay-title {
+  font-family: var(--serif); font-size: 1rem; font-weight: 700; color: var(--text);
+  line-height: 1.2;
+}
+.allotment-overlay-close {
+  flex-shrink: 0; width: 34px; height: 34px; border: 1px solid var(--border-hi);
+  border-radius: 0; background: var(--bg); color: var(--text);
+  font-family: var(--mono); font-size: 1.05rem; font-weight: 700;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.allotment-overlay-close:hover { background: var(--red); border-color: var(--red); color: #ffffff; }
+.allotment-overlay-body {
+  flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden;
+}
+.allotment-overlay-body .bubble-console {
+  flex: 1; min-height: 0; border: none;
+}
+.allotment-overlay-body .bubble-console-pre {
+  flex: 1; min-height: 0; max-height: none; font-size: .74rem; font-weight: 500;
+}
+.allotment-overlay-footer {
+  padding: 6px 12px; background: var(--bg2); border-top: 1px solid var(--border);
+  font-family: var(--mono); font-size: .66rem; font-weight: 600; color: var(--text);
+  flex-shrink: 0; min-height: 28px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
 }
 .telemetry-table-scroll {
   overflow-y: auto; -webkit-overflow-scrolling: touch; min-width: 0; max-width: 100%;
@@ -644,12 +757,12 @@ html, body {
 .bubble-console-tab.skipped { opacity: 0.45; }
 .bubble-console-meta {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
-  padding: 5px 10px; border-bottom: 1px solid var(--border); font-family: var(--mono);
-  font-size: .66rem; color: var(--text-mid); background: var(--bg2); overflow-wrap: anywhere;
+  padding: 6px 10px; border-bottom: 1px solid var(--border); font-family: var(--mono);
+  font-size: .66rem; font-weight: 600; color: var(--text); background: var(--bg2); overflow-wrap: anywhere;
 }
 .bubble-console-pre {
-  margin: 0; padding: 10px; max-height: 320px; overflow: auto; white-space: pre-wrap;
-  overflow-wrap: anywhere; font-family: var(--mono); font-size: .7rem; line-height: 1.45;
+  margin: 0; padding: 12px; max-height: 320px; overflow: auto; white-space: pre-wrap;
+  overflow-wrap: anywhere; font-family: var(--mono); font-size: .72rem; font-weight: 500; line-height: 1.48;
   background: var(--bg); color: var(--text);
 }
 @media (max-width: 768px) {
@@ -693,9 +806,9 @@ html, body {
 .pulse-table { width: 100%; min-width: max-content; border-collapse: collapse; font-size: 12px; }
 .pulse-table th, .pulse-table td {
   text-align: left; padding: 6px 12px; border-bottom: 1px solid var(--border);
-  white-space: nowrap;
+  white-space: nowrap; color: var(--text); font-weight: 500;
 }
-.pulse-table th { font-size: 11px; text-transform: uppercase; opacity: .7; }
+.pulse-table th { font-family: var(--mono); font-size: .63rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--red); opacity: 1; }
 .pulse-table td.cell-wrap {
   white-space: normal; min-width: 260px; max-width: 420px; word-break: break-word;
 }
@@ -845,7 +958,10 @@ html, body {
   font-size: .72rem; text-align: center;
 }
 @media (max-width: 768px) {
-  .profiles-grid { grid-template-columns: 1fr; }
+  .profiles-grid { grid-template-columns: minmax(0, 1fr); }
+  .profiles-grid .profile-card { min-width: 0; max-width: 100%; }
+  .profiles-grid .p-name-row { flex-wrap: wrap; justify-content: flex-start; row-gap: 3px; }
+  .profiles-grid .p-name { flex: 1 1 100%; }
 }
 .settings-card { background: var(--bg2); border: 1px solid transparent; border-radius: var(--r); max-width: 760px; width: 100%; margin: 0 auto; flex-shrink: 0; }
 .settings-card > summary {
@@ -1057,6 +1173,15 @@ html, body {
           <div class="form-group">
             <label class="form-label">Profile Name</label>
             <input type="text" class="form-input" id="profName" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Subfolder</label>
+            <select class="form-select" id="profFolder">
+              <option value="technical">technical</option>
+              <option value="persona">persona</option>
+              <option value="testing">testing</option>
+              <option value="root">(root)</option>
+            </select>
           </div>
           <div class="form-group">
             <label class="form-label">Archetype</label>
@@ -1314,52 +1439,76 @@ html, body {
           <span class="status-badge ok" id="toolingMasterBadge">Active</span>
         </summary>
         <div class="settings-card-body" style="display:flex; flex-direction:column; gap:10px;">
-          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; min-width:0; max-width:100%;">
-            <label class="file-check-label" style="font-family:var(--mono); font-size:.74rem;">
-              <input type="checkbox" class="file-check-input" id="gateToolingEnabled" onchange="updateToolingConfig({tooling_enabled: this.checked})" />
-              <span>Master Tooling</span>
-            </label>
-            <select class="form-select" id="toolingSystemSelect" onchange="updateToolingConfig({active_tooling_system: this.value})" style="flex:1 1 180px; min-width:0; max-width:100%;" aria-label="Active Tooling System"></select>
-            <label style="display:flex; align-items:center; gap:6px; font-family:var(--mono); font-size:.72rem;">
-              <span>Max Turns</span>
-              <input type="number" min="1" max="10" value="5" id="toolingMaxTurnsInput" onchange="updateToolingConfig({max_tool_roundtrips: Number(this.value)})" style="width:58px; padding:4px 6px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-family:var(--mono);" />
-            </label>
+          <div class="tooling-rows">
+            <div class="tooling-row-group">
+              <div class="tooling-row-label">Core &amp; Dispatch</div>
+              <div class="tooling-grid-3">
+                <label class="tooling-check-item">
+                  <input type="checkbox" class="file-check-input" id="gateToolingEnabled" onchange="updateToolingConfig({tooling_enabled: this.checked})" />
+                  <span class="tooling-check-text">Master Tooling</span>
+                </label>
+                <div class="tooling-control-cell">
+                  <span class="tooling-control-caption">Tooling System</span>
+                  <select class="form-select" id="toolingSystemSelect" onchange="updateToolingConfig({active_tooling_system: this.value})" aria-label="Active Tooling System"></select>
+                </div>
+                <div class="tooling-control-cell">
+                  <label class="tooling-control-caption" for="toolingMaxTurnsInput">Max Turns</label>
+                  <input type="number" min="1" max="10" value="5" id="toolingMaxTurnsInput" onchange="updateToolingConfig({max_tool_roundtrips: Number(this.value)})" />
+                </div>
+              </div>
+            </div>
+
+            <div class="tooling-row-group">
+              <div class="tooling-row-label">Loop &amp; Logging</div>
+              <div class="tooling-grid-3">
+                <label class="tooling-check-item">
+                  <input type="checkbox" class="file-check-input" id="gateToolLoopAuto" onchange="updateToolingConfig({tool_loop_auto_enabled: this.checked})" />
+                  <span class="tooling-check-text">Auto Multi-Turn Loop</span>
+                </label>
+                <label class="tooling-check-item">
+                  <input type="checkbox" class="file-check-input" id="gateToolTrace" onchange="updateToolingConfig({tool_trace_enabled: this.checked})" />
+                  <span class="tooling-check-text">Tool Trace</span>
+                </label>
+                <label class="tooling-check-item">
+                  <input type="checkbox" class="file-check-input" id="gateToolSessionLog" onchange="updateToolingConfig({tool_session_logging_enabled: this.checked})" />
+                  <span class="tooling-check-text">Per-Session Tool Log</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="tooling-row-group">
+              <div class="tooling-row-label">Sandbox &amp; Context</div>
+              <div class="tooling-grid-3">
+                <label class="tooling-check-item">
+                  <input type="checkbox" class="file-check-input" id="gateSandboxTooling" onchange="updateToolingConfig({sandbox_tooling_enabled: this.checked})" />
+                  <span class="tooling-check-text">Sandbox Tools</span>
+                </label>
+                <label class="tooling-check-item">
+                  <input type="checkbox" class="file-check-input" id="gateSandboxExec" onchange="updateToolingConfig({sandbox_exec_enabled: this.checked})" />
+                  <span class="tooling-check-text">Sandbox Python Exec</span>
+                </label>
+                <label class="tooling-check-item">
+                  <input type="checkbox" class="file-check-input" id="gateContextMeta" onchange="updateToolingConfig({context_meta_tooling_enabled: this.checked})" />
+                  <span class="tooling-check-text">Context &amp; Meta Tools</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="tooling-row-group">
+              <div class="tooling-row-label">Injection &amp; Canvas</div>
+              <div class="tooling-grid-3">
+                <label class="tooling-check-item">
+                  <input type="checkbox" class="file-check-input" id="gateToolManifest" onchange="updateToolingConfig({tool_manifest_injection_enabled: this.checked})" />
+                  <span class="tooling-check-text">Tool Manifest Injection</span>
+                </label>
+                <label class="tooling-check-item">
+                  <input type="checkbox" class="file-check-input" id="gateCanvasPreviewEnabled" onchange="updateCanvasPreviewConfig(this.checked)" />
+                  <span class="tooling-check-text">Web Preview Canvas (AI Context)</span>
+                </label>
+              </div>
+            </div>
           </div>
-          <div style="display:flex; flex-wrap:wrap; gap:10px; min-width:0; max-width:100%;">
-            <label class="file-check-label" style="font-family:var(--mono); font-size:.7rem;">
-              <input type="checkbox" class="file-check-input" id="gateToolLoopAuto" onchange="updateToolingConfig({tool_loop_auto_enabled: this.checked})" />
-              <span>Auto Multi-Turn Loop</span>
-            </label>
-            <label class="file-check-label" style="font-family:var(--mono); font-size:.7rem;">
-              <input type="checkbox" class="file-check-input" id="gateToolTrace" onchange="updateToolingConfig({tool_trace_enabled: this.checked})" />
-              <span>Tool Trace</span>
-            </label>
-            <label class="file-check-label" style="font-family:var(--mono); font-size:.7rem;">
-              <input type="checkbox" class="file-check-input" id="gateToolSessionLog" onchange="updateToolingConfig({tool_session_logging_enabled: this.checked})" />
-              <span>Per-Session Tool Log</span>
-            </label>
-            <label class="file-check-label" style="font-family:var(--mono); font-size:.7rem;">
-              <input type="checkbox" class="file-check-input" id="gateSandboxTooling" onchange="updateToolingConfig({sandbox_tooling_enabled: this.checked})" />
-              <span>Sandbox Tools</span>
-            </label>
-            <label class="file-check-label" style="font-family:var(--mono); font-size:.7rem;">
-              <input type="checkbox" class="file-check-input" id="gateSandboxExec" onchange="updateToolingConfig({sandbox_exec_enabled: this.checked})" />
-              <span>Sandbox Python Exec</span>
-            </label>
-            <label class="file-check-label" style="font-family:var(--mono); font-size:.7rem;">
-              <input type="checkbox" class="file-check-input" id="gateContextMeta" onchange="updateToolingConfig({context_meta_tooling_enabled: this.checked})" />
-              <span>Context &amp; Meta Tools</span>
-            </label>
-            <label class="file-check-label" style="font-family:var(--mono); font-size:.7rem;">
-              <input type="checkbox" class="file-check-input" id="gateToolManifest" onchange="updateToolingConfig({tool_manifest_injection_enabled: this.checked})" />
-              <span>Tool Manifest Injection</span>
-            </label>
-            <label class="file-check-label" style="font-family:var(--mono); font-size:.7rem;">
-              <input type="checkbox" class="file-check-input" id="gateCanvasPreviewEnabled" onchange="updateCanvasPreviewConfig(this.checked)" />
-              <span>Web Preview Canvas (AI Context)</span>
-            </label>
-          </div>
-          <div class="settings-note" id="toolingStatusNote" style="font-family:var(--mono); font-size:.68rem;">Loading tooling status...</div>
+          <div class="settings-note" id="toolingStatusNote" style="font-family:var(--mono); font-size:.68rem; font-weight:600; color:var(--text);">Loading tooling status...</div>
         </div>
       </details>
 
@@ -1421,19 +1570,12 @@ html, body {
               </table>
             </div>
 
-            <div class="bubble-console" id="telemetryConsolePanel">
-              <div class="bubble-console-bar">
-                <strong class="bubble-console-title">Per-Allotment Bubble Console</strong>
-                <div class="bubble-console-controls">
-                  <select class="bubble-console-select" id="telemetrySnapshotSelect" onchange="onTelemetrySnapshotSelectChange()" aria-label="Select Bubble Snapshot">
-                    <option value="">Select a debug bubble snapshot...</option>
-                  </select>
-                  <button class="bubble-console-copy-btn" onclick="copyActiveConsoleTab()">Copy Tab</button>
-                </div>
+            <div class="allotment-launcher-bar" id="allotmentLauncherBar">
+              <div class="allotment-launcher-info">
+                <span class="allotment-kicker">Context Allotment Viewer</span>
+                <span class="allotment-launcher-summary" id="allotmentLauncherSummary">Inspect any turn above or open the full-screen allotment viewer.</span>
               </div>
-              <div class="bubble-console-tabs" id="telemetryConsoleTabs" role="tablist"></div>
-              <div class="bubble-console-meta" id="telemetryConsoleMeta">Enable Debug Logging in Settings to capture up to 40 keyed bubble snapshots, or click Inspect on a turn above.</div>
-              <pre class="bubble-console-pre" id="telemetryConsolePre">(No snapshot selected)</pre>
+              <button type="button" class="btn-primary" style="border-radius:0; padding:6px 12px; font-weight:700;" onclick="openAllotmentOverlay()">Open Allotment Viewer</button>
             </div>
 
             <div class="telemetry-section-label">Recent Errors</div>
@@ -1453,6 +1595,39 @@ html, body {
       </details>
 
       <div id="historyList" style="display: flex; flex-direction: column; gap: 10px;"></div>
+    </div>
+
+    <!-- Full-Screen Context Allotment Viewer Overlay (X-to-Close) -->
+    <div class="allotment-overlay" id="allotmentViewerOverlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="allotmentOverlayTitle" onclick="if (event.target === this) closeAllotmentOverlay();">
+      <div class="allotment-overlay-panel">
+        <div class="allotment-overlay-header">
+          <div class="allotment-overlay-title-group">
+            <span class="allotment-kicker">Context Allotment Viewer</span>
+            <strong class="allotment-overlay-title" id="allotmentOverlayTitle">Per-Allotment Bubble Console</strong>
+          </div>
+          <button type="button" class="allotment-overlay-close" id="allotmentOverlayCloseBtn" onclick="closeAllotmentOverlay()" title="Close (Esc)" aria-label="Close Context Allotment Viewer">✕</button>
+        </div>
+        <div class="allotment-overlay-body">
+          <div class="bubble-console" id="telemetryConsolePanel">
+            <div class="bubble-console-bar">
+              <strong class="bubble-console-title" style="color:var(--red);">Snapshot &amp; Allotments</strong>
+              <div class="bubble-console-controls">
+                <select class="bubble-console-select" id="telemetrySnapshotSelect" onchange="onTelemetrySnapshotSelectChange()" aria-label="Select Bubble Snapshot">
+                  <option value="">Select a debug bubble snapshot...</option>
+                </select>
+                <button type="button" class="bubble-console-copy-btn" onclick="copyActiveConsoleTab()">Copy Tab</button>
+              </div>
+            </div>
+            <div class="bubble-console-tabs" id="telemetryConsoleTabs" role="tablist"></div>
+            <div class="bubble-console-meta" id="telemetryConsoleMeta">Enable Debug Logging in Settings to capture up to 40 keyed bubble snapshots, or click Inspect on a turn.</div>
+            <pre class="bubble-console-pre" id="telemetryConsolePre">(No snapshot selected)</pre>
+          </div>
+        </div>
+        <div class="allotment-overlay-footer">
+          <span id="allotmentOverlayStatus">Ready</span>
+          <button type="button" class="bubble-console-copy-btn" onclick="closeAllotmentOverlay()">Close</button>
+        </div>
+      </div>
     </div>
 
     <!-- Settings View (Secure Environment & Model) -->
@@ -1735,6 +1910,7 @@ function renderMessagesFromTranscript() {
   const container = document.getElementById('messagesContainer');
   if (!container) return;
   messageRawStore.clear();
+  messageDebugStore.clear();
   container.innerHTML = '';
   updateSelectedRawToolbar();
   if (!chatTranscript.length) {
@@ -2155,7 +2331,9 @@ async function loadModels() {
 }
 
 let profileFoldersCatalog = [];
-let activeProfileFolder = 'all';
+let activeProfileFolder = (function() {
+  try { return localStorage.getItem('chat105_profile_folder') || 'all'; } catch (_) { return 'all'; }
+})();
 
 function encodeProfilePath(filename) {
   return String(filename || '').split('/').map(encodeURIComponent).join('/');
@@ -2163,6 +2341,7 @@ function encodeProfilePath(filename) {
 
 function setProfileFolderFilter(folder) {
   activeProfileFolder = folder || 'all';
+  try { localStorage.setItem('chat105_profile_folder', activeProfileFolder); } catch (_) {}
   renderProfileFolderTabs();
   renderProfileCards();
 }
@@ -2178,6 +2357,9 @@ function renderProfileFolderTabs() {
     else counts[f] = (counts[f] || 0) + 1;
   });
   const folderNames = Array.from(new Set([...profileFoldersCatalog, ...Object.keys(counts)])).sort();
+  if (activeProfileFolder !== 'all' && activeProfileFolder !== 'root' && !folderNames.includes(activeProfileFolder)) {
+    activeProfileFolder = 'all';
+  }
   const tabs = [{ key: 'all', label: `All (${profilesCatalog.length})` }];
   folderNames.forEach(name => {
     tabs.push({ key: name, label: `${name} (${counts[name] || 0})` });
@@ -2901,6 +3083,12 @@ async function loadTelemetrySummary() {
       if (prevSnap && withSnaps.some(t => t.snapshot_file === prevSnap)) {
         snapSel.value = prevSnap;
       }
+      const launcherSummary = document.getElementById('allotmentLauncherSummary');
+      if (launcherSummary) {
+        launcherSummary.textContent = withSnaps.length
+          ? `${withSnaps.length} debug bubble snapshot(s) ready — click Inspect or open full viewer.`
+          : 'No debug bubble snapshots yet (enable Debug Logging in Settings).';
+      }
     }
     if (tBody) {
       tBody.innerHTML = turns.length
@@ -2931,6 +3119,24 @@ async function loadTelemetrySummary() {
 
 let activeConsoleTabsData = [];
 let activeConsoleTabId = '';
+
+function openAllotmentOverlay() {
+  const ov = document.getElementById('allotmentViewerOverlay');
+  if (!ov) return;
+  ov.style.display = 'flex';
+  const closeBtn = document.getElementById('allotmentOverlayCloseBtn');
+  if (closeBtn && closeBtn.focus) closeBtn.focus();
+}
+
+function closeAllotmentOverlay() {
+  const ov = document.getElementById('allotmentViewerOverlay');
+  if (ov) ov.style.display = 'none';
+}
+
+function setAllotmentOverlayStatus(msg) {
+  const el = document.getElementById('allotmentOverlayStatus');
+  if (el) el.textContent = msg || '';
+}
 
 function onTelemetrySnapshotSelectChange() {
   const sel = document.getElementById('telemetrySnapshotSelect');
@@ -2992,13 +3198,19 @@ async function copyActiveConsoleTab() {
   if (!text) return;
   try {
     await navigator.clipboard.writeText(text);
-    setMessage('telemetryStatusMsg', `Copied ${text.length} chars from tab '${activeConsoleTabId}'.`, false);
+    const okMsg = `Copied ${text.length} chars from tab '${activeConsoleTabId}'.`;
+    setMessage('telemetryStatusMsg', okMsg, false);
+    setAllotmentOverlayStatus(okMsg);
   } catch (err) {
-    setMessage('telemetryStatusMsg', 'Clipboard copy failed: ' + err.message, true);
+    const errMsg = 'Clipboard copy failed: ' + err.message;
+    setMessage('telemetryStatusMsg', errMsg, true);
+    setAllotmentOverlayStatus(errMsg);
   }
 }
 
 async function inspectTelemetrySnapshot(snapshotName) {
+  openAllotmentOverlay();
+  setAllotmentOverlayStatus(`Loading ${snapshotName}...`);
   const sel = document.getElementById('telemetrySnapshotSelect');
   if (sel && sel.value !== snapshotName) sel.value = snapshotName;
   try {
@@ -3062,9 +3274,13 @@ async function inspectTelemetrySnapshot(snapshotName) {
       },
     ];
     renderAllotmentConsole(tabs);
-    setMessage('telemetryStatusMsg', `Loaded snapshot ${snapshotName} (${sections.length} allotment tab(s)).`, false);
+    const loadedMsg = `Loaded ${snapshotName} (${sections.length} allotment tab(s)).`;
+    setMessage('telemetryStatusMsg', loadedMsg, false);
+    setAllotmentOverlayStatus(loadedMsg);
   } catch (err) {
-    setMessage('telemetryStatusMsg', 'Snapshot error: ' + err.message, true);
+    const errMsg = 'Snapshot error: ' + err.message;
+    setMessage('telemetryStatusMsg', errMsg, true);
+    setAllotmentOverlayStatus(errMsg);
   }
 }
 
@@ -3127,6 +3343,7 @@ function clearChat() {
   chatHistory = [];
   chatTranscript = [];
   messageRawStore.clear();
+  messageDebugStore.clear();
   const prevSession = activeSessionId;
   activeSessionId = "session-" + Date.now();
   const profileFilename = activeProfileData ? activeProfileData._filename : null;
@@ -3265,6 +3482,7 @@ async function sendMessage() {
 
 let msgRowIdCounter = 0;
 const messageRawStore = new Map();
+const messageDebugStore = new Map();
 
 function nextMsgRowId() {
   msgRowIdCounter += 1;
@@ -3382,9 +3600,80 @@ async function copySelectedRawMessages(triggerBtn) {
   }
 }
 
-function buildMessageHeaderHtml(metaHtml, selectable) {
+async function copyMessageDebug(triggerBtn) {
+  const row = triggerBtn ? triggerBtn.closest('.msg-row') : null;
+  if (!row) return;
+  const entry = messageDebugStore.get(row.id) || { message_row_id: row.id };
+  const payloadObj = {
+    message_row_id: row.id,
+    captured_at_utc: new Date().toISOString(),
+    response_debug: entry,
+  };
+  if (entry.snapshot_file) {
+    try {
+      const res = await fetch('/api/telemetry/snapshot/' + encodeURIComponent(entry.snapshot_file));
+      if (res.ok) {
+        const snapData = await res.json();
+        if (snapData && snapData.ok) {
+          payloadObj.telemetry_snapshot = snapData.snapshot || null;
+          payloadObj.parsed_sections = snapData.parsed_sections || [];
+        }
+      }
+    } catch (_snapErr) {
+      payloadObj.snapshot_fetch_error = 'Unable to fetch telemetry snapshot.';
+    }
+  }
+  const payload = JSON.stringify(payloadObj, null, 2);
+  let copied = false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(payload);
+      copied = true;
+    }
+  } catch (_clipErr) {
+    copied = false;
+  }
+  if (!copied) {
+    const ta = document.createElement('textarea');
+    ta.value = payload;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { copied = document.execCommand('copy'); } catch (_e) { copied = false; }
+    ta.remove();
+  }
+  if (triggerBtn) {
+    const orig = triggerBtn.innerHTML;
+    triggerBtn.innerHTML = copied ? '✓ Debug' : 'Failed';
+    setTimeout(() => { triggerBtn.innerHTML = orig; }, 1500);
+  }
+}
+
+function inspectMessageSnapshot(triggerBtn) {
+  const row = triggerBtn ? triggerBtn.closest('.msg-row') : null;
+  if (!row) return;
+  const entry = messageDebugStore.get(row.id);
+  const snap = entry && entry.snapshot_file ? String(entry.snapshot_file).trim() : '';
+  if (!snap) return;
+  const sel = document.getElementById('telemetrySnapshotSelect');
+  if (sel && sel.options.length <= 1) {
+    loadTelemetrySummary();
+  }
+  inspectTelemetrySnapshot(snap);
+}
+
+function buildMessageHeaderHtml(metaHtml, selectable, includeDebug, snapshotFile) {
+  const inspectBtnHtml = snapshotFile
+    ? `<button type="button" class="msg-raw-copy-btn msg-debug-copy-btn" onclick="inspectMessageSnapshot(this)" title="Open this turn in the Per-Allotment Bubble Console">Inspect</button>`
+    : '';
+  const debugBtnHtml = includeDebug
+    ? `<button type="button" class="msg-raw-copy-btn msg-debug-copy-btn" onclick="copyMessageDebug(this)" title="Copy debug payload and telemetry snapshot">Copy Debug</button>`
+    : '';
   const actionsHtml = selectable
     ? `<div class="msg-header-actions" onclick="event.stopPropagation()">
+        ${inspectBtnHtml}
+        ${debugBtnHtml}
         <button type="button" class="msg-raw-copy-btn" onclick="copySelectedRawMessages(this)" title="Copy selected raw response">Copy Raw</button>
         <input type="checkbox" class="msg-select-cb" onchange="toggleMessageSelect(this)" aria-label="Select message for raw copy" title="Select to copy raw response">
       </div>`
@@ -3424,7 +3713,7 @@ function appendAssistantSkeleton() {
   row.id = msgId;
   row.className = 'msg-row assistant';
   row.innerHTML = `
-    ${buildMessageHeaderHtml(`<span>${escapeHtml(activeProfileData ? activeProfileData.Name : 'Assistant')}</span> · <span>Generating...</span>`, false)}
+    ${buildMessageHeaderHtml(`<span class="msg-ai-name">${escapeHtml(activeProfileData ? activeProfileData.Name : 'Assistant')}</span> · <span>Generating...</span>`, false)}
     <div class="msg-bubble" style="color:var(--text-dim); font-style:italic;">
       Thinking & compiling response...
     </div>
@@ -3445,6 +3734,27 @@ function replaceAssistantMessage(msgId, data) {
   const bubbleBadge = bubbleInfo.turn ? ` · <span>[Turn ${bubbleInfo.turn}${bubbleInfo.rebuilt ? ' · Bubble Rebuilt' : ''}]</span>` : '';
   const renderedHtml = data.rendered_output || `<p class="chat-p">${escapeHtml(data.text || '')}</p>`;
   messageRawStore.set(msgId, String(data.text || ''));
+  const cpMeta = data.canvas_preview;
+  messageDebugStore.set(msgId, {
+    status: 'OK',
+    snapshot_file: String(data.telemetry_snapshot || ''),
+    session_id: data.session_id || (typeof currentSessionId !== 'undefined' ? currentSessionId : ''),
+    provider: data.provider || '',
+    model: data.model || '',
+    thinking_level: data.thinking_level || '',
+    latency_ms: data.latency_ms ?? null,
+    usage: data.usage || null,
+    telemetry: telemetry,
+    context_bubble: bubbleInfo,
+    tool_calls: Array.isArray(data.tool_calls) ? data.tool_calls : [],
+    canvas_preview: cpMeta ? {
+      enabled: Boolean(cpMeta.enabled),
+      action: cpMeta.action || '',
+      title: cpMeta.title || '',
+      bytes: cpMeta.bytes || 0,
+      code_block_count: Array.isArray(cpMeta.code_blocks) ? cpMeta.code_blocks.length : 0,
+    } : null,
+  });
   const toolCalls = Array.isArray(data.tool_calls) ? data.tool_calls : [];
   let toolTraceHtml = '';
   if (toolCalls.length) {
@@ -3481,9 +3791,9 @@ function replaceAssistantMessage(msgId, data) {
     }
   }
 
-  const headerMetaHtml = `<span>${escapeHtml(telemetry.name || (activeProfileData ? activeProfileData.Name : 'Assistant'))}</span> · <span>${now}</span>${telemetry.state_title ? ` · <span>[${escapeHtml(telemetry.state_title)}]</span>` : ''}${bubbleBadge}`;
+  const headerMetaHtml = `<span class="msg-ai-name">${escapeHtml(telemetry.name || (activeProfileData ? activeProfileData.Name : 'Assistant'))}</span> · <span>${now}</span>${telemetry.state_title ? ` · <span>[${escapeHtml(telemetry.state_title)}]</span>` : ''}${bubbleBadge}`;
   row.innerHTML = `
-    ${buildMessageHeaderHtml(headerMetaHtml, true)}
+    ${buildMessageHeaderHtml(headerMetaHtml, true, true, String(data.telemetry_snapshot || ''))}
     <div class="msg-bubble">
       ${toolTraceHtml}
       <div class="rendered-content">${renderedHtml}</div>
@@ -3499,8 +3809,13 @@ function replaceAssistantError(msgId, err) {
   const row = document.getElementById(msgId);
   if (!row) return;
   messageRawStore.set(msgId, String(err || ''));
+  messageDebugStore.set(msgId, {
+    status: 'ERROR',
+    error: String(err || ''),
+    timestamp_utc: new Date().toISOString(),
+  });
   row.innerHTML = `
-    ${buildMessageHeaderHtml('<span style="color:var(--red);">Error</span>', true)}
+    ${buildMessageHeaderHtml('<span class="msg-ai-name">Error</span>', true, true)}
     <div class="msg-bubble" style="border-color:var(--red); background:var(--red-dim); color:var(--red);">
       ${escapeHtml(err)}
     </div>
@@ -3796,6 +4111,16 @@ function fillProfileEditor(profile) {
   document.getElementById('editorTitle').textContent = isEdit ? 'Edit 105 Profile' : 'New 105 Profile';
 
   document.getElementById('profName').value = profile ? profile.Name : '';
+  const folderSel = document.getElementById('profFolder');
+  if (folderSel) {
+    const discovered = Array.from(new Set([...(profileFoldersCatalog || []), 'technical', 'persona', 'testing'])).sort();
+    folderSel.innerHTML = discovered.map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join('') + '<option value="root">(root)</option>';
+    const currentFolder = isEdit
+      ? ((profile && profile._folder) ? profile._folder : ((profile && profile._filename && profile._filename.includes('/')) ? profile._filename.split('/')[0] : 'root'))
+      : ((activeProfileFolder && activeProfileFolder !== 'all') ? activeProfileFolder : 'technical');
+    folderSel.value = currentFolder;
+    folderSel.disabled = isEdit;
+  }
   document.getElementById('profArchetype').value = profile ? profile.Archetype : '';
   document.getElementById('profJobType').value = (profile && profile.Job_Type) ? profile.Job_Type : 'standard';
   document.getElementById('profJobInstructions').value = (profile && profile.Job_Instructions) ? profile.Job_Instructions : '';
@@ -3988,8 +4313,10 @@ async function saveProfileData() {
   const irritations = document.getElementById('profIrritations').value.split(',').map(s => s.trim()).filter(Boolean);
   const pleasures = document.getElementById('profPleasures').value.split(',').map(s => s.trim()).filter(Boolean);
 
+  const selectedFolder = document.getElementById('profFolder')?.value || 'technical';
   const payload = {
     filename: editingProfileFilename || `${name.toLowerCase().replace(/\s+/g, '_')}.105.bejson`,
+    folder: editingProfileFilename ? '' : selectedFolder,
     Name: name,
     Archetype: document.getElementById('profArchetype').value.trim() || 'Custom',
     Job_Type: document.getElementById('profJobType').value.trim() || 'standard',
@@ -4014,9 +4341,10 @@ async function saveProfileData() {
     });
     const result = await res.json();
     if (res.ok) {
-      editingProfileFilename = payload.filename;
+      const savedFilename = result.filename || payload.filename;
+      editingProfileFilename = savedFilename;
       await loadProfiles();
-      await selectProfile(payload.filename);
+      await selectProfile(savedFilename);
       setMessage('profileEditorStatus', 'Profile saved.', false);
       setTimeout(() => closeProfileEditorModal(), 400);
     } else {
@@ -4047,6 +4375,7 @@ window.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     closeProfileEditorModal();
     closeAttachOverlayModal();
+    closeAllotmentOverlay();
   }
 });
 

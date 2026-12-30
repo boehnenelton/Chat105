@@ -1,4 +1,17 @@
+## 2026-12-28 - v2.3.12 (PKG144)
+- Refactored `Tooling System & Library Gates` (`#toolingConfigCard`) into a 3-column row-labeled grid with crisp horizontal row breaks and subtle `#DE2626` row labels (`Core & Dispatch`, `Loop & Logging`, `Sandbox & Context`, `Injection & Canvas`), eliminating 1-character vertical text wrapping on mobile.
+- Moved the Context Allotment Viewer (`Per-Allotment Bubble Console`) into a full-screen X-to-close overlay (`#allotmentViewerOverlay`) with Escape-key support, a compact launcher bar in History, and direct overlay opening from both History and Chat `Inspect` buttons.
+- Darkened primary black typography (heavier `Lora` / `JetBrains Mono` weights, `-webkit-font-smoothing: auto`, removed `.pulse-table th` 0.7 opacity) and applied subtle small `#DE2626` red labeling across tooling rows, telemetry sections, form labels, and table headers.
+
 # Chat105 Change Log
+
+## 2026-12-27 - v2.3.11 (PKG143)
+- **Fix (app.py):** `_make_job_ai_executor` referenced undefined `pre_parser`, so every Job AI step raised `NameError`; now uses `profile_pre_parser` (shared-parser telemetry/bubble save/restore works).
+- **Fix (app.py):** `/api/chat/logs` error path called undefined `sanitize_error_text`; now uses `_safe_error` (redacted JSON 500 instead of an unhandled exception).
+- **Fix (app.py, server_manager.py):** direct `python app.py` launch now dispatches via `server_manager.dispatch_browser` (clipboard + Chrome `am start`, AGENTS.md Law 13) instead of raw `termux-open`; `server_manager.start_server` sets `CHAT105_NO_BROWSER=1` so the browser no longer opens twice. `raise ... from exc` in `require_loopback_host`.
+- **Fix (templates/index.html):** mobile Profiles list overflowed its container (Edit/Delete clipped off-screen): grid track `minmax(0,1fr)`, `min-width:0` on cards, name row wraps badges below the name, temperature badge no longer wraps.
+- **Tests:** added `dev/test_audit_regressions.py` (4 tests, all fail on the previous code) and `dev/conftest.py` (pytest restores `data/`, `history/`, `debug.txt`, `lib/AI_Core/config` after a session; the suite previously left fake sessions/snapshots in live data).
+- Not changed (by instruction/scope): `lib/Core`, `lib/AI_Core`.
 
 ## 2026-12-24 - v2.3.10 (PKG142)
 - Moved `canvas_preview_enabled=true` into `Chat105/config/config.json` and defaulted `request_payload["canvas_preview_enabled"]` from `app_config` in `POST /api/chat` (`app.py`).

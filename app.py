@@ -358,10 +358,10 @@ def _make_tool_handler(tool_entry: Dict[str, Any]):
                 sys.path.insert(0, tool_mod_dir)
             from validate_profile import validate_profile_file
             raw_path = str(arguments.get("profile_path", "")).strip()
-            profiles_root = PROFILES_DIR.resolve()
-            candidate_path = (profiles_root / Path(raw_path).name).resolve()
-            if not candidate_path.is_relative_to(profiles_root):
-                return json.dumps({"valid": False, "errors": ["Profile path must reside inside Chat105/profiles/."]})
+            try:
+                _, candidate_path = _resolve_profile_path(raw_path)
+            except LocalGuardError:
+                return json.dumps({"valid": False, "errors": ["Profile path must reside inside Chat105/profiles/ (root or single subfolder)."]})
             validation_result = validate_profile_file(str(candidate_path))
             return json.dumps(validation_result)
 
@@ -584,8 +584,8 @@ initialize_secureenv()
 _PROFILE_FOLDER_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
 
 
-def _validate_profile_relative_path(filename: Any) -> str:
-    """Validate a profile path confined to PROFILES_DIR (root or single safe subfolder)."""
+def _resolve_profile_path(filename: Any) -> tuple[str, Path]:
+    """Validate and resolve a profile path confined to PROFILES_DIR (root or single safe subfolder)."""
     if not isinstance(filename, str) or not filename.strip():
         raise LocalGuardError("Invalid profile filename")
     raw = filename.strip()
@@ -593,17 +593,28 @@ def _validate_profile_relative_path(filename: Any) -> str:
         raise LocalGuardError("Invalid profile filename")
     parts = raw.split("/")
     if len(parts) == 1:
-        validate_simple_filename(parts[0], required_suffix=".105.bejson")
-        normalized = parts[0]
+        leaf = validate_simple_filename(parts[0], required_suffix=".105.bejson")
+        target_path = safe_child_path(PROFILES_DIR, leaf)
+        normalized = leaf
     elif len(parts) == 2:
-        folder, leaf = parts
+        folder, raw_leaf = parts
         if not _PROFILE_FOLDER_RE.fullmatch(folder):
             raise LocalGuardError("Invalid profile folder")
-        validate_simple_filename(leaf, required_suffix=".105.bejson")
+        leaf = validate_simple_filename(raw_leaf, required_suffix=".105.bejson")
+        folder_path = safe_child_path(PROFILES_DIR, folder)
+        target_path = safe_child_path(folder_path, leaf)
         normalized = f"{folder}/{leaf}"
     else:
         raise LocalGuardError("Profile path depth exceeds 1 subfolder")
-    safe_child_path(PROFILES_DIR, normalized)
+    profiles_root = PROFILES_DIR.resolve()
+    if profiles_root not in target_path.parents:
+        raise LocalGuardError("Path traversal detected")
+    return normalized, target_path
+
+
+def _validate_profile_relative_path(filename: Any) -> str:
+    """Validate a profile path confined to PROFILES_DIR (root or single safe subfolder)."""
+    normalized, _ = _resolve_profile_path(filename)
     return normalized
 
 
@@ -748,8 +759,7 @@ def api_profiles():
 def api_get_profile(filename: str):
     """Return full profile fields for the requested 105 profile document."""
     try:
-        normalized = _validate_profile_relative_path(filename)
-        profile_path = safe_child_path(PROFILES_DIR, normalized)
+        normalized, profile_path = _resolve_profile_path(filename)
     except LocalGuardError:
         return jsonify({"error": "Invalid profile filename"}), 400
 
@@ -785,8 +795,7 @@ def api_save_profile():
     if isinstance(filename, str) and raw_folder and raw_folder != "root" and "/" not in filename:
         filename = f"{raw_folder}/{filename}"
     try:
-        filename = _validate_profile_relative_path(filename)
-        target_path = safe_child_path(PROFILES_DIR, filename)
+        filename, target_path = _resolve_profile_path(filename)
     except LocalGuardError:
         return jsonify({"error": "Invalid filename"}), 400
 
@@ -861,8 +870,7 @@ def api_save_profile():
 def _delete_profile_by_filename(filename: str):
     """Validate and delete a single BEJSON 105 profile document while protecting the last profile."""
     try:
-        normalized = _validate_profile_relative_path(filename)
-        target_path = safe_child_path(PROFILES_DIR, normalized)
+        normalized, target_path = _resolve_profile_path(filename)
     except LocalGuardError:
         return jsonify({"error": "Invalid profile filename"}), 400
 
@@ -1272,8 +1280,7 @@ def api_context_bubble_simulate():
     profile_dict: Optional[Dict[str, Any]] = None
     effective_profile_filename = profile_filename or "technical/default.105.bejson"
     try:
-        normalized_sim_profile = _validate_profile_relative_path(effective_profile_filename)
-        target_path = safe_child_path(PROFILES_DIR, normalized_sim_profile)
+        normalized_sim_profile, target_path = _resolve_profile_path(effective_profile_filename)
     except LocalGuardError:
         return jsonify({"ok": False, "error": "Invalid profile filename"}), 400
     if target_path.exists():
@@ -1595,7 +1602,7 @@ def api_chat_logs():
             "logs": entries_list,
         })
     except Exception as exc:
-        return jsonify({"error": sanitize_error_text(exc)}), 500
+        return jsonify({"error": _safe_error(exc)}), 500
 
 
 def _resolve_target_provider(requested_provider: Optional[str], use_interactions: bool) -> str:
@@ -1677,8 +1684,7 @@ def api_chat():
     profile_doc: Optional[Dict[str, Any]] = None
     if profile_filename:
         try:
-            normalized_chat_profile = _validate_profile_relative_path(profile_filename)
-            profile_path = safe_child_path(PROFILES_DIR, normalized_chat_profile)
+            normalized_chat_profile, profile_path = _resolve_profile_path(profile_filename)
             if profile_path.exists():
                 doc = ai_profiles_load(profile_path)
                 profile_doc = doc
@@ -2194,8 +2200,8 @@ def _make_job_ai_executor(profile_key: str, profile_dict: Dict[str, Any], sessio
         }
         # Protect shared ProfileModularPreParser last_telemetry / last_bubble from background mutation
         with _JOB_DISPATCH_LOCK:
-            saved_telemetry = dict(getattr(pre_parser, "last_telemetry", {}) or {})
-            saved_bubble = dict(getattr(pre_parser, "last_bubble", {}) or {})
+            saved_telemetry = dict(getattr(profile_pre_parser, "last_telemetry", {}) or {})
+            saved_bubble = dict(getattr(profile_pre_parser, "last_bubble", {}) or {})
             try:
                 try:
                     resp = dispatcher.dispatch(payload, provider="geminiinteractions", tool_loop_enabled=False)
@@ -2210,10 +2216,10 @@ def _make_job_ai_executor(profile_key: str, profile_dict: Dict[str, Any], sessio
                         return text
                 raise RuntimeError(f"AI_Core returned empty response for job session {session_id}")
             finally:
-                if hasattr(pre_parser, "last_telemetry"):
-                    pre_parser.last_telemetry = saved_telemetry
-                if hasattr(pre_parser, "last_bubble"):
-                    pre_parser.last_bubble = saved_bubble
+                if hasattr(profile_pre_parser, "last_telemetry"):
+                    profile_pre_parser.last_telemetry = saved_telemetry
+                if hasattr(profile_pre_parser, "last_bubble"):
+                    profile_pre_parser.last_bubble = saved_bubble
 
     return _executor
 
@@ -2406,22 +2412,10 @@ if __name__ == "__main__":
     print(f" Local URL: {local_server_url}")
     print(DIVIDER_49)
 
-    def _launch_browser_and_clipboard(target_url: str) -> None:
-        import shutil
-        import subprocess
-        clipboard_bin = shutil.which("termux-clipboard-set")
-        if clipboard_bin:
-            try:
-                subprocess.run([clipboard_bin], input=target_url, text=True, timeout=3, check=False)
-            except Exception as clip_exc:
-                logger.warning(f"Clipboard copy skipped: {clip_exc}")
-        open_bin = shutil.which("termux-open")
-        if open_bin:
-            try:
-                subprocess.Popen([open_bin, target_url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            except Exception as open_exc:
-                logger.warning(f"Browser launch skipped: {open_exc}")
-
-    import threading
-    threading.Timer(0.8, _launch_browser_and_clipboard, args=(local_server_url,)).start()
+    if os.environ.get("CHAT105_NO_BROWSER") != "1":
+        # AGENTS.md Law 13: browser dispatch only via server_manager.dispatch_browser (clipboard + Chrome `am start`).
+        # server_manager.start_server sets CHAT105_NO_BROWSER=1 because it dispatches the browser itself.
+        from server_manager import dispatch_browser
+        import threading
+        threading.Timer(0.8, dispatch_browser, args=(local_server_url,)).start()
     app.run(host=DEFAULT_HOST, port=DEFAULT_PORT, debug=False, threaded=True)

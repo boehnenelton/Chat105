@@ -130,7 +130,7 @@ def require_loopback_host(host: str) -> None:
     try:
         enforce_loopback_bind(host)
     except LocalGuardError as exc:
-        raise SystemExit(f"ERROR: {exc}")
+        raise SystemExit(f"ERROR: {exc}") from exc
 
 
 def start_server(host: str = "127.0.0.1", port: int = 5050, open_browser: bool = True) -> int:
@@ -148,6 +148,7 @@ def start_server(host: str = "127.0.0.1", port: int = 5050, open_browser: bool =
     env = os.environ.copy()
     env["HOST"] = host
     env["PORT"] = str(port)
+    env["CHAT105_NO_BROWSER"] = "1"  # this manager dispatches the browser itself; avoid a second launch from app.py
 
     log_handle = open(LOG_FILE, "a", encoding="utf-8")
     proc = subprocess.Popen(

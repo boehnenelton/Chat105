@@ -3,8 +3,8 @@
   "Format_Version": "105a",
   "Format_Creator": "Elton Boehnen",
   "Project_Name": "Chat105",
-  "Project_Version": "2.3.10",
-  "Package_Version": "142",
+  "Project_Version": "2.3.12",
+  "Package_Version": "144",
   "Project_GUID": "GUID_PLACEHOLDER",
   "Type": "project",
   "Status": "Active",
@@ -247,9 +247,21 @@
       "Moved canvas_preview_enabled=true default into Chat105/config/config.json and synced ai_global_config.105a.bejson to libraries_105 default (false).",
       "2026-12-24",
       "2.3.10 / PKG142: Added canvas_preview_enabled=true to config/config.json, defaulted request_payload[\"canvas_preview_enabled\"] from app_config in POST /api/chat (app.py), and synced lib/AI_Core/config/ai_global_config.105a.bejson from libraries_105 so test_ai_gateway_prototypes.py passes 24/24."
+    ],
+    [
+      "b752041b-d51c-4dc5-a6b5-95bae4f2bbd6",
+      "Deep audit fixes (v2.3.11 / PKG143)",
+      "2026-12-27",
+      "2.3.11 / PKG143: Deep audit. Fixed NameError in Job AI executor (undefined pre_parser -> profile_pre_parser) and in /api/chat/logs error path (undefined sanitize_error_text -> _safe_error); app.py direct-run browser launch now goes through server_manager.dispatch_browser (Law 13) and server_manager sets CHAT105_NO_BROWSER=1 to stop double-launch; mobile Profiles grid/card overflow fixed (minmax(0,1fr), badge wrap); added dev/test_audit_regressions.py and dev/conftest.py (restores live data/history/config after pytest). No lib/Core or lib/AI_Core changes."
+    ],
+    [
+      "4b50c2e1-f496-4e3b-ba60-5490d4cf14a5",
+      "UI layout and typography polish: 3-column row-labeled Tooling System grid, full-screen X-to-close Context Allotment Viewer overlay, darker black font weights, and subtle small #DE2626 red labeling (v2.3.12 / PKG144).",
+      "2026-12-28",
+      "2.3.12 / PKG144: Replaced single-row flex wrapping in #toolingConfigCard with a 3-column row-labeled grid (.tooling-rows / .tooling-grid-3) with crisp row line-breaks and subtle #DE2626 section labels above each row; moved the Per-Allotment Bubble Console into a full-screen X-to-close overlay (#allotmentViewerOverlay, Escape-closable) with a compact launcher bar in History and direct Inspect opening from Chat and History; upgraded font weights (Lora 500-700, JetBrains Mono 400-700, -webkit-font-smoothing: auto) for darker black text and applied subtle small #DE2626 labels across tooling rows, telemetry sections, form labels, and table headers."
     ]
   ],
-  "Versioned_UUID": "2f8e0a24-ca80-4c40-aaa2-295dae6ab789",
-  "Project_Modified_Date": "2026-12-24",
-  "Last_Updated": "2026-12-24"
+  "Versioned_UUID": "037a05fd-049b-41f8-ad31-cbddb7545da5",
+  "Project_Modified_Date": "2026-12-28",
+  "Last_Updated": "2026-12-28"
 }
