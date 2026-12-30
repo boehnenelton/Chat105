@@ -2,9 +2,12 @@ __pycache__/
 *.pyc
 .pytest_cache/
 *.lock
+*.tmp
+.DS_Store
+.nomedia
 data/temp/
 .server.pid
-dev/screenshots/
+dev/
 *.log
 *.log.*
 logs/
@@ -15,3 +18,18 @@ history/
 data/telemetry/
 data/chat_logs/
 bubble_*.json
+
+# Agent Context & Non-README/LICENSE Markdown (POL_08_24A)
+*.md
+*.MD
+!README.md
+!README.MD
+!LICENSE
+!LICENSE.md
+!LICENSE.MD
+AGENTS.md
+AGENTS.MD
+GEMINI.md
+GEMINI.MD
+CLAUDE.md
+CLAUDE.MD
